@@ -177,3 +177,7 @@ fade-in.
 - 2026-11-07 Don't: a tinted background behind a setting row. Owner's standing preference.
 - 2026-11-07 Don't: a loading spinner in a state that is not loading. A spinner says work is in progress.
 - 2026-11-07 Do: every color in the stylesheets is a token in `src/styles/variables.css`, scoped to the app root. Owner approved naming the existing colors; the three dark card, runtime, and close-button fills became one `glass` token, and the two off-whites became `text`.
+- 2026-11-07 Do: the tracked uppercase "Redux" badge under the sidebar wordmark; it is part of the brand mark. Owner approved. `df-design-ignore: eyebrow-label #whtv-redux-app .whtv-sidebar .whtv-brand-edition`
+- 2026-11-07 Do: the skeleton count animation; the global rule in `animations.css` stops it under reduced motion. Owner approved. `df-design-ignore: reduced-motion #whtv-redux-app .whtv-count[data-loading='true']`
+- 2026-11-07 Do: muted help text under each settings heading; it is a description, not a label. Owner approved. `df-design-ignore: muted-heading #whtv-redux-app .whtv-settings-label p`
+- 2026-11-07 Do: the sidebar "Collections" heading in Title Case, main text color, and normal letter spacing. Owner's choice over the tracked uppercase label.
