@@ -159,8 +159,9 @@
   float: left;
   width: 100%;
   padding: 4px 8px 8px;
-  color: var(--muted);
+  color: var(--text);
   font-size: 12px;
+  font-weight: 650;
 }
 #whtv-redux-app .whtv-menu-align-start .whtv-choice-options {
   inset-inline: 0 auto;
@@ -229,6 +230,10 @@
   border: 0;
   outline: 0;
   font-size: 12px;
+}
+/* The search field has its own Clear Search button. */
+#whtv-redux-app .whtv-search input::-webkit-search-cancel-button {
+  appearance: none;
 }
 #whtv-redux-app .whtv-shortcut {
   font-size: 11px;
@@ -1053,16 +1058,21 @@
   gap: 12px 16px;
   margin-left: auto;
 }
-#whtv-redux-app .whtv-settings-foot .whtv-textbutton {
+#whtv-redux-app :is(.whtv-settings-foot, .whtv-footer) .whtv-textbutton {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
   font-size: 11px;
   color: var(--muted);
   text-decoration: none;
 }
-#whtv-redux-app .whtv-settings-foot .whtv-textbutton:hover,
-#whtv-redux-app .whtv-settings-foot .whtv-textbutton:focus-visible {
+#whtv-redux-app :is(.whtv-settings-foot, .whtv-footer) .whtv-textbutton:hover,
+#whtv-redux-app :is(.whtv-settings-foot, .whtv-footer) .whtv-textbutton:focus-visible {
   color: var(--text);
   text-decoration: underline;
 }

@@ -21,7 +21,8 @@ export function createCatalogView(context) {
     const item = series.activeSeries();
     refs.seriesActions.hidden = !item;
     refs.backBrowse.hidden = !item;
-    refs.breadcrumbSeparator.hidden = !item;
+    // An SVG element has no `hidden` property, so set the attribute.
+    refs.breadcrumbSeparator.toggleAttribute('hidden', !item);
     refs.typeButtons.forEach((button) => {
       button.parentElement.hidden = Boolean(item);
     });
@@ -106,7 +107,8 @@ export function createCatalogView(context) {
         ? `${items.length} videos`
         : `${items.length} titles${state.apiItems.length ? ' · Homepage selections' : ''}`,
     );
-    refs.pageCount.hidden = Boolean(active);
+    // On the personal lists this would count the whole catalog; the section count shows the list.
+    refs.pageCount.hidden = Boolean(active) || state.mode !== 'catalog';
     setText(
       refs.resultTitle,
       active
@@ -177,7 +179,7 @@ export function createCatalogView(context) {
           ? 'Videos from all collections, including videos without a named collection.'
           : state.mode === 'catalog'
             ? `${state.items.length} loaded titles · Homepage selections, not the full service catalog`
-            : 'Watchlist and watched marks are local. Export/import them in Display & data.',
+            : 'Watchlist and watched marks are local. Export or import them in Settings.',
     );
     if (preserveScroll) {
       if (before?.isConnected && !before.hidden)

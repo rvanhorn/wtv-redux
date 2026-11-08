@@ -744,6 +744,8 @@ for (const width of [1280, 375]) {
 test('loads deterministic series details', async ({ page }) => {
   await openFixture(page);
   await waitForCatalog(page);
+  // A top-level page has no parent, so the breadcrumb shows no separator.
+  await expect(page.locator('.whtv-breadcrumb-separator')).toBeHidden();
 
   await page
     .getByRole('navigation', { name: 'Collections on this page' })
@@ -860,6 +862,19 @@ test('recovers a catalog fragment attached to a native series route', async ({ p
   await expect(page).toHaveURL('https://warhammertv.com/#whtv-browse');
   await expect(page.getByRole('heading', { name: 'All Videos', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Details for Brush Control' })).toBeVisible();
+});
+
+// Realistic failure: an empty list showed a loading spinner and the whole catalog's title count.
+test('shows an empty watchlist as settled, with only the list count', async ({ page }) => {
+  await openFixture(page);
+  await waitForCatalog(page);
+
+  await page.locator('.whtv-sidebar [data-mode="library"]').click();
+  const empty = page.locator('.whtv-empty');
+  await expect(empty.getByRole('heading', { name: 'Your Watchlist Is Empty', level: 3 })).toBeVisible();
+  await expect(empty.locator('.whtv-loader')).toHaveCount(0);
+  await expect(page.locator('.whtv-pagecount')).toBeHidden();
+  await expect(page.locator('.whtv-resultcount')).toHaveText('0 titles');
 });
 
 test('keeps a saved title after a full reload', async ({ page }) => {
