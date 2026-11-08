@@ -6,6 +6,27 @@ test.beforeEach(async ({ page }) => {
   await installWarhammerRoutes(page);
 });
 
+// Realistic failure: the homepage embeds its catalog data, yet every reload downloaded the same
+// 2 MB again before the browse grid could leave its loading state.
+test('reads the homepage data the page embeds instead of downloading it again', async ({ page }) => {
+  const remixContext = JSON.stringify({ state: { loaderData: { 'routes/_index': homePayload } } });
+  await page.route('https://warhammertv.com/', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Warhammer TV fixture</title></head><body><main id="source-root"><h1>Original Warhammer TV fixture</h1></main><script>window.__remixContext = ${remixContext};</script></body></html>`,
+    }),
+  );
+  const homeDataRequests = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).searchParams.get('_data') === 'routes/_index') homeDataRequests.push(request.url());
+  });
+  await openFixture(page);
+  await waitForCatalog(page);
+
+  await expect(page.locator('.whtv-card:not([hidden])')).toHaveCount(29);
+  expect(homeDataRequests).toHaveLength(0);
+});
+
 test('mounts feed data and isolates the original page', async ({ page }) => {
   await openFixture(page);
   await waitForCatalog(page);
