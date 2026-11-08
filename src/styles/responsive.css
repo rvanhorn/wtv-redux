@@ -57,7 +57,7 @@
     left: 0;
     right: 0;
     z-index: 30;
-    background: #101217;
+    background: var(--sidebar-bg);
     border-top: 1px solid var(--line);
     padding: 5px 10px;
   }
