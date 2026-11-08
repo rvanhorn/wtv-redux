@@ -14,6 +14,9 @@ test('mounts feed data and isolates the original page', async ({ page }) => {
   await expect(page.locator('#source-root')).toHaveJSProperty('inert', true);
   await expect(page.getByRole('heading', { name: 'All Videos', level: 1 })).toBeVisible();
   await expect(page.locator('.whtv-card:not([hidden])')).toHaveCount(29);
+  // Realistic failure: the banner appearing during load used to push the page down by its height.
+  await expect(page.locator('.whtv-hero')).toBeVisible();
+  await expect(page.locator('.whtv-scroller')).toHaveJSProperty('scrollTop', 0);
   await expect(page.getByText('Battle Report ...Report?', { exact: true })).toHaveCount(0);
   await expect(page.locator('a[href*="/series/25852"]')).toHaveCount(0);
   await expect(page.locator('.whtv-sidebar .whtv-sidebottom')).toHaveCount(0);
