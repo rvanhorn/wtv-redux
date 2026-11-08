@@ -13,7 +13,19 @@ export function currentPayload() {
   }
 }
 
+// The homepage document embeds the same data the homepage data request returns. Only the homepage
+// route's entry counts: a tab opened on a series page embeds that series' data instead.
+function embeddedHomePayload() {
+  if (location.pathname !== '/') return null;
+  const context = window.__remixContext;
+  const payload = (context?.state?.loaderData || context?.loaderData)?.['routes/_index'];
+  return Array.isArray(payload?.serverLoadedFeeds) ? payload : null;
+}
+
 export function createCatalogClient({ state, onData, onFailure, isLive }) {
+  // The embedded data is as old as the document, so it serves only the first homepage load.
+  let embeddedPayloadUsed = false;
+
   function cancel() {
     state.apiEpoch += 1;
     const request = state.apiRequest;
@@ -29,8 +41,14 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
     if (state.apiRequest) return state.apiRequest.promise;
     if (state.apiAttempted && !force) return null;
     state.apiAttempted = true;
-    state.apiStatus = 'loading';
     state.apiError = '';
+    const embedded = force || embeddedPayloadUsed ? null : embeddedHomePayload();
+    if (embedded) {
+      embeddedPayloadUsed = true;
+      onData(normalizeHomeData(embedded));
+      return null;
+    }
+    state.apiStatus = 'loading';
     const request = {
       epoch: ++state.apiEpoch,
       route: state.routeKey,
