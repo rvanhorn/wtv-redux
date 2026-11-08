@@ -219,11 +219,14 @@ export function createCatalogView(context) {
     renderSeriesHeader();
     context.renderHero(visible);
     const reason = isAwaitingCatalog ? 'loading' : visible.length ? '' : emptyReason(store, active);
-    const isSkeleton = Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter');
+    // The episodes known before a collection loads are a partial list whose artwork and order the
+    // collection's own list can replace, so placeholder cards stand in until it settles.
+    const isAwaitingCollection = Boolean(active) && state.seriesData.get(series.seriesId(active))?.status === 'loading';
+    const isSkeleton = isAwaitingCollection || (Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter'));
     const wasHidden = refs.grid.hidden;
     renderEmpty(state, isSkeleton ? '' : reason);
     refs.grid.hidden = Boolean(reason) || isSkeleton;
-    refs.grid.setAttribute('aria-busy', String(reason === 'loading'));
+    refs.grid.setAttribute('aria-busy', String(reason === 'loading' || isAwaitingCollection));
     renderGridSkeleton(isSkeleton ? Math.min(visible.length || 3, MAX_SKELETON_CARDS) : 0);
     renderMediaGrid(state, visible, store, {
       knownItems: context.knownItems,
