@@ -63,11 +63,14 @@ export function createSourceLoader(context) {
     state.apiReport = result.report;
     state.apiStatus = result.items.length ? 'ready' : 'empty';
     const next = combinedSourceItems(state);
-    if (next.length) applySourceItems(next, { reset });
-    else {
+    if (next.length) {
+      if (applySourceItems(next, { reset })) return;
+    } else {
       state.items = [];
       state.sourceSignature = '';
     }
+    // The browse views wait for this result, so render even when the titles did not change.
+    context.renderCatalog({ preserveScroll: true });
   }
 
   function scanSource({ reset = false } = {}) {

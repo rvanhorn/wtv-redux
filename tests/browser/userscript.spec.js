@@ -332,6 +332,52 @@ test('keeps learned artwork and the featured banner across repeated reloads', as
   }
 });
 
+test('paints the settled catalog first after a reload', async ({ page }) => {
+  // Realistic failure: after a reload, learned videos painted in storage order, then the homepage
+  // data reordered the grid, so the first titles the viewer saw were replaced by different ones.
+  await openFixture(page);
+  await waitForCatalog(page);
+  const learnedVideoCount = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const request = indexedDB.open('whtv-redux-catalog');
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const countRequest = request.result.transaction('videos', 'readonly').objectStore('videos').count();
+            countRequest.onerror = () => reject(countRequest.error);
+            countRequest.onsuccess = () => resolve(countRequest.result);
+          };
+        }),
+    );
+  await expect.poll(learnedVideoCount).toBe(29);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    const snapshot = () => ({
+      hero: document.querySelector('.whtv-hero:not([hidden]) .whtv-herotitle')?.textContent || '',
+      cards: [...document.querySelectorAll('.whtv-card:not([hidden])')].map((card) => card.dataset.id),
+    });
+    window.whtvSnapshot = snapshot;
+    const observer = new MutationObserver(() => {
+      const value = snapshot();
+      if (!value.cards.length) return;
+      window.whtvFirstPaint = value;
+      observer.disconnect();
+    });
+    observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true });
+  });
+  await injectUserscript(page);
+  await waitForCatalog(page);
+  await expect(page.locator('.whtv-card:not([hidden])')).toHaveCount(29);
+
+  const firstPaint = await page.evaluate(() => window.whtvFirstPaint);
+  const settled = await page.evaluate(() => window.whtvSnapshot());
+  // Videos may be added after the first paint, but none that were shown may move or change.
+  expect(firstPaint.cards).toEqual(settled.cards.slice(0, firstPaint.cards.length));
+  expect(firstPaint.hero).toBe(settled.hero);
+});
+
 test('does not fetch a series again after a reload when its videos are already learned', async ({ page }) => {
   const seriesRequests = [];
   page.on('request', (request) => {

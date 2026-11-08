@@ -63,8 +63,11 @@ export function createCatalogView(context) {
     const anchorOffset = before ? before.getBoundingClientRect().top : 0;
     const store = readStore();
     const items = context.availableItems(store);
-    const visible = filterItems(state, items, store, context.filterOptions());
     const active = series.activeSeries();
+    // Learned videos are ready before the homepage data, which reorders them. Painting them first
+    // would show titles that the settled catalog then replaces, so the browse views wait for it.
+    const isAwaitingHomeData = state.mode === 'catalog' && !active && ['idle', 'loading'].includes(state.apiStatus);
+    const visible = isAwaitingHomeData ? [] : filterItems(state, items, store, context.filterOptions());
     const isAllVideos = state.mode === 'catalog' && !active && state.type !== 'Series';
     const name = active
       ? state.seriesData.get(series.seriesId(active))?.item?.title || active.title
@@ -154,7 +157,7 @@ export function createCatalogView(context) {
     context.renderCollections(active ? state.items : items, store);
     renderSeriesHeader();
     context.renderHero(visible);
-    const reason = visible.length ? '' : emptyReason(store, active);
+    const reason = isAwaitingHomeData ? 'loading' : visible.length ? '' : emptyReason(store, active);
     const wasHidden = refs.grid.hidden;
     renderEmpty(state, reason);
     refs.grid.hidden = Boolean(reason);
