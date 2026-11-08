@@ -196,7 +196,7 @@ export function createShell(state) {
   backBrowse.hidden = true;
   const breadcrumbSeparator = icon('right');
   breadcrumbSeparator.classList.add('whtv-breadcrumb-separator');
-  breadcrumbSeparator.hidden = true;
+  breadcrumbSeparator.toggleAttribute('hidden', true);
   const pageTitle = makeElement('h1', '', 'All Videos');
   pageTitle.tabIndex = -1;
   const pageDescription = makeElement('p', '', 'Browse your Warhammer TV catalog with WTV Redux.');

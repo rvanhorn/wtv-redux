@@ -11,6 +11,12 @@
 - [Repo] Pre-commit verification now finds pnpm when Git provides a reduced PATH.
 - [Userscript] Top-bar utility actions now use their compact icon layout at 1280 pixels, so they keep the required space from the
   centered search field.
+- [Userscript] The page footer's Local Watchlist · Settings link is now readable text instead of a gray browser button.
+- [Userscript] Top-level pages no longer show a breadcrumb arrow with nothing before it.
+- [Userscript] Empty Watchlist, Watched, and search results no longer show a loading spinner, and the empty lists explain
+  how to add titles. My Watchlist and Watched no longer show the whole catalog's title count in their header.
+- [Userscript] The Watchlist footer now points to Settings for export and import, and the search field shows one clear button.
+- [Userscript] Menu headings in the Sort, Display, and filter menus use the main text color.
 
 ## [0.5.0]
 
