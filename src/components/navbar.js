@@ -324,7 +324,11 @@ export function createShell(state) {
   const grid = makeElement('section', 'whtv-grid');
   grid.setAttribute('aria-label', 'Titles');
   grid.dataset.view = state.view;
-  main.append(empty, grid);
+  // Placeholder cards that stand in for the grid while a filter change settles.
+  const gridSkeleton = makeElement('div', 'whtv-grid-skeleton');
+  gridSkeleton.hidden = true;
+  gridSkeleton.setAttribute('aria-hidden', 'true');
+  main.append(empty, gridSkeleton, grid);
   const footer = makeElement('footer', 'whtv-footer');
   const footerScope = makeElement('span', '', 'Only titles loaded on this page are searchable.');
   footer.append(footerScope, actionButton('settings', 'Local Watchlist · Settings', '', 'whtv-textbutton'));
@@ -384,6 +388,7 @@ export function createShell(state) {
     heroRing,
     resultTitle,
     resultCount,
+    toolbar,
     sortMenu: sortControl.menu,
     sortInputs: sortControl.inputs,
     typeButtons,
@@ -394,6 +399,7 @@ export function createShell(state) {
     yearControl,
     statusControl,
     empty,
+    gridSkeleton,
     grid,
     footerScope,
     dialog,

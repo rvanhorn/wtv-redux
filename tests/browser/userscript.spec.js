@@ -811,6 +811,44 @@ for (const width of [1280, 375]) {
   });
 }
 
+// Owner's request: a filter change keeps the controls where they are on screen and shows
+// placeholder cards before the new results, instead of scrolling the page back to the top.
+test('keeps the catalog controls in place and shows placeholders when a filter changes', async ({ page }) => {
+  await openFixture(page);
+  await waitForCatalog(page);
+  const scroller = page.locator('.whtv-scroller');
+  const toolbarTop = () => page.locator('.whtv-toolbar').evaluate((toolbar) => toolbar.getBoundingClientRect().top);
+  await scroller.evaluate((element) => {
+    const toolbar = element.querySelector('.whtv-toolbar');
+    element.scrollTop += toolbar.getBoundingClientRect().top - element.getBoundingClientRect().top - 120;
+  });
+  expect(await scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  const startTop = await toolbarTop();
+
+  await page.locator('.whtv-choice-menu summary[aria-label="Viewing Status"]').click();
+  await page.getByRole('radio', { name: 'Unwatched', exact: true }).check();
+  await expect(page.locator('.whtv-grid-skeleton .whtv-skeleton-card').first()).toBeVisible();
+  await expect(page.locator('.whtv-grid')).toBeHidden();
+  await expect(page.locator('.whtv-grid')).toBeVisible();
+  await expect(page.locator('.whtv-grid-skeleton')).toBeHidden();
+  expect(await toolbarTop()).toBeCloseTo(startTop, 0);
+
+  // A collection chosen in a video's details while the controls are scrolled away brings them to
+  // the top of the scroller, and focus returns to the card that opened the details.
+  await scroller.evaluate((element) => {
+    const toolbar = element.querySelector('.whtv-toolbar');
+    element.scrollTop += toolbar.getBoundingClientRect().top - element.getBoundingClientRect().top + 400;
+  });
+  const details = page.getByRole('button', { name: 'Details for Painting Desk Video 10', exact: true });
+  await details.click();
+  await page.locator('dialog [data-action="detail-category"]').filter({ hasText: 'Painting Desk' }).click();
+  await expect(page.locator('.whtv-grid')).toBeVisible();
+  await expect(page.locator('.whtv-grid-skeleton')).toBeHidden();
+  const scrollerTop = await scroller.evaluate((element) => element.getBoundingClientRect().top);
+  expect(await toolbarTop()).toBeCloseTo(scrollerTop, 0);
+  await expect(details).toBeFocused();
+});
+
 test('loads deterministic series details', async ({ page }) => {
   await openFixture(page);
   await waitForCatalog(page);

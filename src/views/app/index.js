@@ -110,6 +110,8 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     state.seriesObserver?.disconnect();
     state.seriesObserver = null;
     clearTimeout(state.searchTimer);
+    clearTimeout(state.filterSkeletonTimer);
+    state.filterSkeletonTimer = null;
     clearTimeout(state.toastTimer);
     clearTimeout(state.scrollSaveTimer);
     if (state.refs.dialog?.open) state.refs.dialog.close();

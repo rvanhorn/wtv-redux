@@ -83,6 +83,7 @@ export function createState() {
     pendingImport: null,
     undoAction: null,
     searchTimer: null,
+    filterSkeletonTimer: null,
     toastTimer: null,
     refreshQueuedAt: 0,
     storageWarningShown: false,
