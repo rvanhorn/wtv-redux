@@ -181,7 +181,8 @@ export function createCatalogView(context) {
             ? `${state.items.length} loaded titles · Homepage selections, not the full service catalog`
             : 'Watchlist and watched marks are local. Export or import them in Settings.',
     );
-    if (preserveScroll) {
+    // A page still at the top stays there; anchoring would scroll past content added above the grid.
+    if (preserveScroll && scrollTop > 0) {
       if (before?.isConnected && !before.hidden)
         refs.scroller.scrollTop = scrollTop + (before.getBoundingClientRect().top - anchorOffset);
       else
