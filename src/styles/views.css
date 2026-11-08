@@ -4,7 +4,7 @@
   height: clamp(300px, 23vw, 365px);
   overflow: hidden;
   border-radius: 16px;
-  background: #171e25;
+  background: var(--hero-bg);
   margin-bottom: 32px;
 }
 #whtv-redux-app .whtv-hero[data-loading='true'] {
@@ -31,8 +31,14 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #10151bf5 0%, #10151be6 25%, #10151b85 55%, #10151b08 100%),
-    linear-gradient(0deg, #10151b99, transparent 55%);
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--hero-shade) 96%, transparent) 0%,
+      color-mix(in srgb, var(--hero-shade) 90%, transparent) 25%,
+      color-mix(in srgb, var(--hero-shade) 52%, transparent) 55%,
+      color-mix(in srgb, var(--hero-shade) 3%, transparent) 100%
+    ),
+    linear-gradient(0deg, color-mix(in srgb, var(--hero-shade) 60%, transparent), transparent 55%);
 }
 #whtv-redux-app .whtv-heroimg,
 #whtv-redux-app .whtv-herocopy {
@@ -80,7 +86,7 @@
   stroke-width: 3;
 }
 #whtv-redux-app .whtv-heroring-track {
-  stroke: #ffffff33;
+  stroke: var(--veil-strong);
 }
 #whtv-redux-app .whtv-heroring-progress {
   stroke: var(--accent);
@@ -136,16 +142,16 @@
   overflow: hidden;
   max-width: 620px;
   font-size: 13px;
-  color: #c1c6d0;
+  color: var(--hero-copy);
   line-height: 1.65;
 }
 #whtv-redux-app .whtv-hero .whtv-actions .whtv-button:not(.whtv-primary) {
-  background: #11161de6;
-  border-color: #ffffff40;
+  background: var(--hero-button);
+  border-color: var(--highlight);
 }
 #whtv-redux-app .whtv-hero .whtv-actions .whtv-button:not(.whtv-primary):hover {
-  background: #1d2530f2;
-  border-color: #ffffff66;
+  background: var(--hero-button-hover);
+  border-color: var(--highlight-strong);
 }
 #whtv-redux-app .whtv-heropager {
   display: flex;
@@ -153,23 +159,23 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border: 1px solid #ffffff2e;
+  border: 1px solid var(--pager-line);
   border-radius: 10px;
-  background: #090d13e6;
+  background: var(--hero-pager);
 }
 #whtv-redux-app .whtv-heropager > span {
-  color: #e4e7ed;
+  color: var(--pager-text);
   font-size: 11px;
   padding: 0 7px;
 }
 #whtv-redux-app .whtv-heropager .whtv-iconbutton,
 #whtv-redux-app .whtv-hero-pause {
-  color: #f5f6f8;
+  color: var(--text);
 }
 #whtv-redux-app .whtv-heropager .whtv-iconbutton:hover,
 #whtv-redux-app .whtv-hero-pause:hover,
 #whtv-redux-app .whtv-hero-pause[aria-pressed='true'] {
-  background: #ffffff1a;
+  background: var(--veil);
 }
 #whtv-redux-app .whtv-hero-pause[aria-pressed='true'] {
   background: var(--accent-wash);
@@ -195,5 +201,5 @@
   font-size: 11px;
   padding-top: 24px;
   margin-top: 34px;
-  border-top: 1px solid #20242c;
+  border-top: 1px solid var(--rule);
 }

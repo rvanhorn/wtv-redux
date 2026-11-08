@@ -3,8 +3,8 @@
   flex-direction: column;
   min-height: 0;
   padding: 28px 16px 18px;
-  background: #101217;
-  border-right: 1px solid #1d2129;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--chrome-line);
 }
 #whtv-redux-app .whtv-workspace {
   min-width: 0;
@@ -19,7 +19,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(120px, 490px) minmax(0, 1fr);
   align-items: center;
   gap: 20px;
-  border-bottom: 1px solid #1d2129;
+  border-bottom: 1px solid var(--chrome-line);
   background: var(--bg);
   z-index: 20;
 }
@@ -29,7 +29,7 @@
   overflow-anchor: none;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #363d49 var(--bg);
+  scrollbar-color: var(--scrollbar) var(--bg);
 }
 #whtv-redux-app .whtv-content {
   max-width: 1760px;

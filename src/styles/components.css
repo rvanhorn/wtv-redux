@@ -264,8 +264,8 @@
   border-color: var(--accent-border);
 }
 #whtv-redux-app :is(.whtv-button, .whtv-topbar-action) {
-  border: 1px solid #ffffff24;
-  background: #ffffff0d;
+  border: 1px solid var(--control-line);
+  background: var(--control-bg);
   border-radius: 8px;
   color: var(--text);
 }
@@ -281,8 +281,8 @@
   line-height: 1.4;
 }
 #whtv-redux-app :is(.whtv-button, .whtv-topbar-action):hover {
-  background: #ffffff1c;
-  border-color: #ffffff45;
+  background: var(--control-bg-hover);
+  border-color: var(--control-line-hover);
 }
 #whtv-redux-app .whtv-topbar-action {
   width: auto;
@@ -309,7 +309,7 @@
   display: inline-flex;
   padding: 3px;
   border-radius: 8px;
-  background: #15181f;
+  background: var(--segment-bg);
   gap: 2px;
 }
 #whtv-redux-app .whtv-segment button {
@@ -369,7 +369,7 @@
   overflow: hidden;
   border-radius: 10px;
   aspect-ratio: 16/9;
-  background: #1c232e;
+  background: var(--art-bg);
   isolation: isolate;
 }
 #whtv-redux-app .whtv-card-media {
@@ -419,7 +419,7 @@
   place-items: center;
   position: absolute;
   inset: 0;
-  background: #04070b50;
+  background: var(--scrim-soft);
   opacity: 0;
   transition: opacity 0.2s;
 }
@@ -431,9 +431,9 @@
 #whtv-redux-app .whtv-card-detail {
   position: absolute;
   z-index: 2;
-  background: #0b0f17cf;
-  border: 1px solid #ffffff2b;
-  color: #f5f6f8;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  color: var(--text);
 }
 #whtv-redux-app .whtv-card-bookmark[aria-pressed='true'] {
   background: var(--accent);
@@ -462,8 +462,8 @@
   padding: 3px 6px;
   border-radius: 4px;
   font-size: 10px;
-  color: #f4f5f7;
-  background: #070b14d4;
+  color: var(--text);
+  background: var(--glass);
   pointer-events: none;
 }
 #whtv-redux-app .whtv-card-body {
@@ -521,9 +521,9 @@
   left: 9px;
   top: 9px;
   padding: 4px 7px;
-  background: #091a14e8;
+  background: var(--success-surface);
   border-radius: 5px;
-  color: #aae0c6;
+  color: var(--success-text);
   font-size: 10px;
   pointer-events: none;
 }
@@ -534,7 +534,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: #ffffff33;
+  background: var(--veil-strong);
   pointer-events: none;
 }
 #whtv-redux-app .whtv-progress span {
@@ -551,7 +551,7 @@
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 24px;
   padding: 18px 0;
-  border-bottom: 1px solid #20242c;
+  border-bottom: 1px solid var(--rule);
 }
 #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-description {
   display: -webkit-box;
@@ -597,7 +597,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: rgb(4 6 10 / 62%);
+  background: var(--backdrop);
   backdrop-filter: blur(10px);
   color: var(--text);
   font: inherit;
@@ -615,12 +615,12 @@
   width: min(820px, 100%);
   max-height: min(90dvh, 940px);
   overflow: auto;
-  background: #151920;
-  border: 1px solid #343b47;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
   border-radius: 18px;
   box-shadow:
-    0 1px 0 #ffffff0a inset,
-    0 30px 90px #020610c0;
+    0 1px 0 var(--inset-highlight) inset,
+    0 30px 90px var(--shadow-dialog);
   transform: translateY(0) scale(1);
   transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -645,9 +645,9 @@
   right: 14px;
   z-index: 2;
   border-radius: 50%;
-  background: #080c14c9;
-  color: white;
-  border: 1px solid #ffffff33;
+  background: var(--glass);
+  color: var(--text);
+  border: 1px solid var(--veil-strong);
 }
 #whtv-redux-app .whtv-dialogart {
   position: relative;
@@ -775,7 +775,7 @@
 }
 #whtv-redux-app .whtv-taglist button,
 #whtv-redux-app .whtv-detailcollections button {
-  background: #232a35;
+  background: var(--chip);
   border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 11px;
@@ -790,11 +790,11 @@
   align-items: center;
   gap: 18px;
   max-width: calc(100% - var(--sidebar) - 56px);
-  background: #282f3a;
-  border: 1px solid #46515f;
+  background: var(--toast-bg);
+  border: 1px solid var(--toast-line);
   border-radius: 10px;
   padding: 11px 12px 11px 18px;
-  box-shadow: 0 12px 32px #0005;
+  box-shadow: 0 12px 32px var(--shadow);
   font-size: 12px;
 }
 #whtv-redux-app .whtv-toast button {
@@ -815,7 +815,7 @@
 #whtv-redux-app .whtv-loader-orbit {
   width: 18px;
   height: 18px;
-  border: 2px solid #ffffff28;
+  border: 2px solid var(--spinner-track);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: whtv-spin 1s linear infinite;
@@ -834,7 +834,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 22px;
-  border-bottom: 1px solid #ffffff12;
+  border-bottom: 1px solid var(--hairline);
 }
 #whtv-redux-app .whtv-settings-head .whtv-dialogclose {
   position: static;
@@ -853,7 +853,7 @@
   grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
   gap: 18px 32px;
   padding: 26px 0;
-  border-bottom: 1px solid #ffffff12;
+  border-bottom: 1px solid var(--hairline);
 }
 #whtv-redux-app .whtv-settings-label h3 {
   font-size: 14px;
@@ -879,7 +879,7 @@
   padding: 10px 0;
 }
 #whtv-redux-app .whtv-setting + .whtv-setting {
-  border-top: 1px solid #ffffff0c;
+  border-top: 1px solid var(--hairline-faint);
 }
 #whtv-redux-app .whtv-setting-text {
   display: grid;
@@ -957,7 +957,7 @@
   border-radius: 50%;
   background: var(--swatch);
   color: var(--swatch-text);
-  box-shadow: 0 1px 0 #ffffff40 inset;
+  box-shadow: 0 1px 0 var(--highlight) inset;
 }
 #whtv-redux-app .whtv-accent-swatch .whtv-icon {
   width: 12px;
@@ -981,8 +981,8 @@
   margin: 0;
   flex: 0 0 auto;
   border-radius: 999px;
-  background: #ffffff1a;
-  border: 1px solid #ffffff22;
+  background: var(--veil);
+  border: 1px solid var(--veil-line);
   cursor: pointer;
   transition:
     background 0.18s ease,
@@ -996,8 +996,8 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #f5f6f8;
-  box-shadow: 0 1px 3px #0008;
+  background: var(--text);
+  box-shadow: 0 1px 3px var(--shadow-strong);
   transition:
     transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1),
     background 0.18s ease;
@@ -1048,7 +1048,7 @@
   padding: 1px 6px;
   border-radius: 5px;
   border: 1px solid var(--line);
-  background: #ffffff08;
+  background: var(--kbd-bg);
   color: var(--muted);
 }
 #whtv-redux-app .whtv-settings-about {

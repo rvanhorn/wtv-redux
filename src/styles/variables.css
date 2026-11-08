@@ -12,5 +12,58 @@
   --accent-surface-strong: color-mix(in srgb, var(--accent) 22%, var(--surface));
   --accent-wash: color-mix(in srgb, var(--accent) 9%, transparent);
   --accent-border: color-mix(in srgb, var(--accent) 42%, var(--line));
+
+  /* Shell and surfaces */
+  --sidebar-bg: #101217;
+  --chrome-line: #1d2129;
+  --rule: #20242c;
+  --scrollbar: #363d49;
+  --segment-bg: #15181f;
+  --art-bg: #1c232e;
+  --panel: #151920;
+  --panel-line: #343b47;
+  --chip: #232a35;
+  --toast-bg: #282f3a;
+  --toast-line: #46515f;
+  --success-surface: #091a14e8;
+  --success-text: #aae0c6;
+
+  /* Light overlays on dark surfaces */
+  --control-bg: #ffffff0d;
+  --control-bg-hover: #ffffff1c;
+  --control-line: #ffffff24;
+  --control-line-hover: #ffffff45;
+  --kbd-bg: #ffffff08;
+  --inset-highlight: #ffffff0a;
+  --hairline-faint: #ffffff0c;
+  --hairline: #ffffff12;
+  --veil: #ffffff1a;
+  --veil-line: #ffffff22;
+  --spinner-track: #ffffff28;
+  --glass-line: #ffffff2b;
+  --pager-line: #ffffff2e;
+  --veil-strong: #ffffff33;
+  --highlight: #ffffff40;
+  --highlight-strong: #ffffff66;
+
+  /* Scrims and controls over artwork */
+  --scrim-soft: #04070b50;
+  --glass: #0b0f17cf;
+  --backdrop: #04060a9e;
+
+  /* Featured banner */
+  --hero-bg: #171e25;
+  --hero-shade: #10151b;
+  --hero-copy: #c1c6d0;
+  --hero-button: #11161de6;
+  --hero-button-hover: #1d2530f2;
+  --hero-pager: #090d13e6;
+  --pager-text: #e4e7ed;
+
+  /* Shadows */
+  --shadow: #0005;
+  --shadow-strong: #0008;
+  --shadow-dialog: #020610c0;
+
   --sidebar: 216px;
 }

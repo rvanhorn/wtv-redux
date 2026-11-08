@@ -12,6 +12,48 @@ colors:
   subtle: '#808a99'
   accent: '#f4ce68'
   accent-text: '#17140d'
+  sidebar-bg: '#101217'
+  chrome-line: '#1d2129'
+  rule: '#20242c'
+  scrollbar: '#363d49'
+  segment-bg: '#15181f'
+  art-bg: '#1c232e'
+  panel: '#151920'
+  panel-line: '#343b47'
+  chip: '#232a35'
+  toast-bg: '#282f3a'
+  toast-line: '#46515f'
+  success-surface: '#091a14e8'
+  success-text: '#aae0c6'
+  control-bg: '#ffffff0d'
+  control-bg-hover: '#ffffff1c'
+  control-line: '#ffffff24'
+  control-line-hover: '#ffffff45'
+  kbd-bg: '#ffffff08'
+  inset-highlight: '#ffffff0a'
+  hairline-faint: '#ffffff0c'
+  hairline: '#ffffff12'
+  veil: '#ffffff1a'
+  veil-line: '#ffffff22'
+  spinner-track: '#ffffff28'
+  glass-line: '#ffffff2b'
+  pager-line: '#ffffff2e'
+  veil-strong: '#ffffff33'
+  highlight: '#ffffff40'
+  highlight-strong: '#ffffff66'
+  scrim-soft: '#04070b50'
+  glass: '#0b0f17cf'
+  backdrop: '#04060a9e'
+  hero-bg: '#171e25'
+  hero-shade: '#10151b'
+  hero-copy: '#c1c6d0'
+  hero-button: '#11161de6'
+  hero-button-hover: '#1d2530f2'
+  hero-pager: '#090d13e6'
+  pager-text: '#e4e7ed'
+  shadow: '#00000055'
+  shadow-strong: '#00000088'
+  shadow-dialog: '#020610c0'
 typography:
   page-title:
     fontFamily: ui-sans-serif, system-ui, sans-serif
@@ -53,6 +95,33 @@ components:
     textColor: '{colors.accent-text}'
     rounded: '{rounded.md}'
     padding: 7px 14px
+  card-control:
+    backgroundColor: '{colors.glass}'
+    textColor: '{colors.text}'
+  watched-flag:
+    backgroundColor: '{colors.success-surface}'
+    textColor: '{colors.success-text}'
+  hero-copy:
+    backgroundColor: '{colors.hero-shade}'
+    textColor: '{colors.hero-copy}'
+  hero-pager:
+    backgroundColor: '{colors.hero-pager}'
+    textColor: '{colors.pager-text}'
+  page-description:
+    backgroundColor: '{colors.bg}'
+    textColor: '{colors.muted}'
+  page-count:
+    backgroundColor: '{colors.bg}'
+    textColor: '{colors.subtle}'
+  settings-help:
+    backgroundColor: '{colors.panel}'
+    textColor: '{colors.subtle}'
+  tag-chip:
+    backgroundColor: '{colors.chip}'
+    textColor: '{colors.text}'
+  toast:
+    backgroundColor: '{colors.toast-bg}'
+    textColor: '{colors.text}'
 ---
 
 ## Overview
@@ -107,3 +176,4 @@ fade-in.
 - 2026-11-07 Don't: muted text for headings, labels, or options; muted is for descriptions and help text. Owner's standing preference.
 - 2026-11-07 Don't: a tinted background behind a setting row. Owner's standing preference.
 - 2026-11-07 Don't: a loading spinner in a state that is not loading. A spinner says work is in progress.
+- 2026-11-07 Do: every color in the stylesheets is a token in `src/styles/variables.css`, scoped to the app root. Owner approved naming the existing colors; the three dark card, runtime, and close-button fills became one `glass` token, and the two off-whites became `text`.
