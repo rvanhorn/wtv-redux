@@ -5,6 +5,7 @@
 ### Changed
 
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.
+- [Userscript] The sidebar Collections heading now uses Title Case and the main text color instead of small spaced capitals.
 
 ### Fixed
 
