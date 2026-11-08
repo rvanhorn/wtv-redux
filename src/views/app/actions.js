@@ -37,7 +37,8 @@ export function createActionHandlers(context) {
       return;
     }
     if (!FILTER_KEYS_FROM_CONTROLS.includes(key)) return;
-    if (key === 'category' && state.activeSeriesId) context.router.navigate('catalog');
+    const isLeavingSeries = key === 'category' && Boolean(state.activeSeriesId);
+    if (isLeavingSeries) context.router.navigate('catalog');
     state[key] = target.value;
     if (key === 'sort' || key === 'view') savePreference(state, key, target.value, context.showToast);
     const choiceMenu = target.closest('.whtv-choice-menu');
@@ -45,7 +46,9 @@ export function createActionHandlers(context) {
       choiceMenu.open = false;
       choiceMenu.querySelector('summary').focus();
     }
-    context.renderCatalog({ preserveScroll: key === 'view' });
+    if (key === 'view') context.renderCatalog({ preserveScroll: true });
+    else if (isLeavingSeries) context.renderCatalog({ preserveScroll: false });
+    else context.renderFilterChange();
   }
 
   function leaveForOriginalSite() {
@@ -106,12 +109,14 @@ export function createActionHandlers(context) {
     } else if (action === 'series' && item) router.navigate('catalog', series.seriesId(item));
     else if (action === 'category' || action === 'detail-category') {
       closeDialog();
-      if (state.activeSeriesId) router.navigate('catalog');
+      const isLeavingSeries = Boolean(state.activeSeriesId);
+      if (isLeavingSeries) router.navigate('catalog');
       state.category = button.dataset.category;
-      renderCatalog({ preserveScroll: false });
+      if (isLeavingSeries) renderCatalog({ preserveScroll: false });
+      else context.renderFilterChange();
     } else if (action === 'type') {
       state.type = button.dataset.value === 'all' && state.mode === 'catalog' ? 'Episode' : button.dataset.value;
-      renderCatalog({ preserveScroll: false });
+      context.renderFilterChange();
     } else if (action === 'clear-search') {
       state.query = '';
       renderCatalog({ preserveScroll: false });
@@ -119,7 +124,7 @@ export function createActionHandlers(context) {
     } else if (action === 'reset') {
       resetFilters(state);
       state.season = 'all';
-      renderCatalog({ preserveScroll: false });
+      context.renderFilterChange();
     } else if (action === 'keyword') {
       router.navigate('catalog');
       resetFilters(state);

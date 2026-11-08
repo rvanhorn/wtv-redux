@@ -6,10 +6,27 @@ import { renderMediaGrid } from '../../components/media-grid.js';
 import { syncChoiceMenu } from '../../components/navbar.js';
 import { filterItems, renderMetadata } from '../../features/metadata.js';
 import { readStore } from '../../state/store.js';
+import { makeElement } from '../../utils/dom.js';
 import { dedupeStrings } from '../../utils/text.js';
 import { homeDescription } from '../home.js';
 import { libraryDescription } from '../library.js';
 import { renderEmpty } from './_components/empty-state.js';
+
+const FILTER_SKELETON_MS = 280;
+const MAX_SKELETON_CARDS = 12;
+
+function skeletonCard() {
+  const card = makeElement('div', 'whtv-skeleton-card');
+  const body = makeElement('div', 'whtv-card-body');
+  // One bar each for the title, the details, and the collection name of a real card.
+  body.append(
+    makeElement('span', 'whtv-skeleton whtv-skeleton-line'),
+    makeElement('span', 'whtv-skeleton whtv-skeleton-line'),
+    makeElement('span', 'whtv-skeleton whtv-skeleton-line'),
+  );
+  card.append(makeElement('div', 'whtv-skeleton whtv-skeleton-art'), body);
+  return card;
+}
 
 /** The page-level render pass: header, filters, collections, hero, grid, and empty state. */
 export function createCatalogView(context) {
@@ -54,8 +71,47 @@ export function createCatalogView(context) {
     return 'filter';
   }
 
-  function renderCatalog({ preserveScroll = false } = {}) {
+  function cancelFilterSkeleton() {
+    clearTimeout(state.filterSkeletonTimer);
+    state.filterSkeletonTimer = null;
+  }
+
+  function renderGridSkeleton(count) {
+    const skeleton = state.refs.gridSkeleton;
+    skeleton.hidden = !count;
+    skeleton.dataset.view = state.view;
+    if (skeleton.childElementCount !== count) skeleton.replaceChildren(...Array.from({ length: count }, skeletonCard));
+  }
+
+  /**
+   * Render after a filter, sort, or type change without moving the controls on screen. Filtering
+   * finishes at once, so the skeleton is a short deliberate pause that marks the results as new.
+   */
+  function renderFilterChange() {
+    cancelFilterSkeleton();
+    const { toolbar, scroller } = state.refs;
+    // Measured once: short placeholders can clamp the scroll, and the results must undo that.
+    const offset = Math.max(0, toolbar.getBoundingClientRect().top - scroller.getBoundingClientRect().top);
+    const anchor = { element: toolbar, offset };
+    state.filterSkeletonTimer = setTimeout(() => {
+      state.filterSkeletonTimer = null;
+      renderCatalog({ anchor });
+      // A dialog that closed during the pause could not return focus to a card in the hidden grid.
+      const trigger = state.dialogTrigger;
+      if (document.activeElement === document.body && trigger?.isConnected && !trigger.closest('[hidden]'))
+        trigger.focus({ preventScroll: true });
+    }, FILTER_SKELETON_MS);
+    renderCatalog({ anchor });
+  }
+
+  /**
+   * `anchor` puts `anchor.element` at `anchor.offset` pixels below the top of the scroller.
+   * Without it, `preserveScroll` keeps the first card in place.
+   */
+  function renderCatalog({ preserveScroll = false, anchor = null } = {}) {
     if (!state.mounted) return;
+    // A render that resets the scroll is a navigation or a search, which ends a filter skeleton.
+    if (!preserveScroll && !anchor) cancelFilterSkeleton();
     const { series } = context;
     const refs = state.refs;
     const before = refs.grid?.querySelector(':not([hidden])');
@@ -158,10 +214,12 @@ export function createCatalogView(context) {
     renderSeriesHeader();
     context.renderHero(visible);
     const reason = isAwaitingHomeData ? 'loading' : visible.length ? '' : emptyReason(store, active);
+    const isSkeleton = Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter');
     const wasHidden = refs.grid.hidden;
-    renderEmpty(state, reason);
-    refs.grid.hidden = Boolean(reason);
+    renderEmpty(state, isSkeleton ? '' : reason);
+    refs.grid.hidden = Boolean(reason) || isSkeleton;
     refs.grid.setAttribute('aria-busy', String(reason === 'loading'));
+    renderGridSkeleton(isSkeleton ? Math.min(visible.length || 3, MAX_SKELETON_CARDS) : 0);
     renderMediaGrid(state, visible, store, {
       knownItems: context.knownItems,
       sourceSignature,
@@ -172,7 +230,7 @@ export function createCatalogView(context) {
       accessLabel,
       renderMetadata,
     });
-    if (wasHidden && !reason && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (wasHidden && !refs.grid.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       refs.grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
     setText(
       refs.footerScope,
@@ -184,8 +242,11 @@ export function createCatalogView(context) {
             ? `${state.items.length} loaded titles · Homepage selections, not the full service catalog`
             : 'Watchlist and watched marks are local. Export or import them in Settings.',
     );
+    if (anchor)
+      refs.scroller.scrollTop +=
+        anchor.element.getBoundingClientRect().top - refs.scroller.getBoundingClientRect().top - anchor.offset;
     // A page still at the top stays there; anchoring would scroll past content added above the grid.
-    if (preserveScroll && scrollTop > 0) {
+    else if (preserveScroll && scrollTop > 0) {
       if (before?.isConnected && !before.hidden)
         refs.scroller.scrollTop = scrollTop + (before.getBoundingClientRect().top - anchorOffset);
       else
@@ -198,5 +259,5 @@ export function createCatalogView(context) {
     series.observeCards(context.itemById);
   }
 
-  return { renderCatalog };
+  return { renderCatalog, renderFilterChange };
 }
