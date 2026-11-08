@@ -122,8 +122,13 @@ export function createCatalogView(context) {
     const active = series.activeSeries();
     // Learned videos are ready before the homepage data, which reorders them. Painting them first
     // would show titles that the settled catalog then replaces, so the browse views wait for it.
-    const isAwaitingHomeData = state.mode === 'catalog' && !active && ['idle', 'loading'].includes(state.apiStatus);
-    const visible = isAwaitingHomeData ? [] : filterItems(state, items, store, context.filterOptions());
+    // They also wait for the stored catalog: homepage data that arrives first lacks its videos and
+    // artwork, so the grid would grow under the viewer and the banner would appear late.
+    const isAwaitingCatalog =
+      state.mode === 'catalog' &&
+      !active &&
+      (['idle', 'loading'].includes(state.apiStatus) || state.catalogStatus === 'seeded');
+    const visible = isAwaitingCatalog ? [] : filterItems(state, items, store, context.filterOptions());
     const isAllVideos = state.mode === 'catalog' && !active && state.type !== 'Series';
     const name = active
       ? state.seriesData.get(series.seriesId(active))?.item?.title || active.title
@@ -213,7 +218,7 @@ export function createCatalogView(context) {
     context.renderCollections(active ? state.items : items, store);
     renderSeriesHeader();
     context.renderHero(visible);
-    const reason = isAwaitingHomeData ? 'loading' : visible.length ? '' : emptyReason(store, active);
+    const reason = isAwaitingCatalog ? 'loading' : visible.length ? '' : emptyReason(store, active);
     const isSkeleton = Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter');
     const wasHidden = refs.grid.hidden;
     renderEmpty(state, isSkeleton ? '' : reason);
