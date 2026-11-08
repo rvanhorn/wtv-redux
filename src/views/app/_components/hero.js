@@ -61,6 +61,12 @@ function heroTopics(item, collection) {
 export function createHero(context) {
   const { state } = context;
 
+  /** Show the shimmer placeholder until the banner artwork decodes, so it fades in instead of popping. */
+  function syncHeroImageLoading() {
+    const image = state.refs.heroImage;
+    state.refs.hero.dataset.imageLoading = String(!image.hidden && !image.classList.contains('whtv-img-loaded'));
+  }
+
   function renderHero(items) {
     const { series } = context;
     const refs = state.refs;
@@ -70,16 +76,16 @@ export function createHero(context) {
     const eligible = active
       ? [selectCollectionHeroItem(context.availableItems(store), store)].filter(Boolean)
       : items.filter((item) => item.image);
-    const isLoading = Boolean(
-      active && state.seriesData.get(series.seriesId(active))?.status === 'loading' && !eligible.length,
-    );
+    // The episodes known before a collection loads are a partial list, so a pick made from them
+    // can differ from the settled pick. Hold the placeholder until the collection settles.
+    const isLoading = Boolean(active && state.seriesData.get(series.seriesId(active))?.status === 'loading');
     state.heroCandidates = eligible.map((item) => item.id);
     refs.hero.hidden = !state.showHero || (!eligible.length && !isLoading);
     refs.hero.dataset.loading = String(isLoading);
     refs.hero.setAttribute('aria-busy', String(isLoading));
     if (isLoading) refs.hero.setAttribute('aria-label', 'Loading Featured Title from This Collection');
     refs.hero.inert = isLoading;
-    if (!eligible.length) return;
+    if (isLoading || !eligible.length) return;
     if (!state.heroCandidates.includes(state.heroId)) state.heroId = state.heroCandidates[0];
     const item = eligible.find((candidate) => candidate.id === state.heroId) || context.itemById(state.heroId);
     const collection = collectionForItem(context, item, active);
@@ -93,6 +99,7 @@ export function createHero(context) {
     );
     state.heroId = item.id;
     setImage(refs.heroImage, item.image);
+    syncHeroImageLoading();
     refs.heroEyebrow.hidden = !collection;
     if (collection) {
       refs.heroEyebrow.href = collection.href;
@@ -155,6 +162,8 @@ export function createHero(context) {
     refs.hero.style.setProperty('--hero-cycle', `${HERO_CYCLE_MS}ms`);
     refs.hero.style.setProperty('--hero-swap', `${HERO_SWAP_MS}ms`);
     refs.hero.dataset.paused = String(Boolean(state.heroPaused));
+    refs.heroImage.addEventListener('load', syncHeroImageLoading);
+    refs.heroImage.addEventListener('error', syncHeroImageLoading);
     // Hover, focus, and the pause button hold the ring animation in CSS, so its end is the only tick.
     refs.heroRing.addEventListener('animationend', () => {
       if (!state.mounted || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
