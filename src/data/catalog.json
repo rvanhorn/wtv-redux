@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T15:33:14.602Z",
+  "updatedAt": "2026-12-02T02:33:30.204Z",
   "series": [
     {
       "id": "24905",
@@ -32,7 +32,7 @@
     {
       "id": "25054",
       "title": "Deep Strike",
-      "lastKnownVideoCount": 24,
+      "lastKnownVideoCount": 25,
       "videoCountIsExact": false,
       "year": 2022
     },
