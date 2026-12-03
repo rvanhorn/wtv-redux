@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T02:33:30.204Z",
+  "updatedAt": "2026-12-03T07:24:05.096Z",
   "series": [
     {
       "id": "24905",
@@ -125,6 +125,13 @@
       "title": "Warhammer+ Trailers",
       "lastKnownVideoCount": 45,
       "videoCountIsExact": false
+    },
+    {
+      "id": "31273",
+      "title": "Victory Pointers",
+      "lastKnownVideoCount": 10,
+      "videoCountIsExact": false,
+      "year": 2025
     },
     {
       "id": "31316",
