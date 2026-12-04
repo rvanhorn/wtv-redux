@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T07:24:05.096Z",
+  "updatedAt": "2026-12-04T14:52:55.638Z",
   "series": [
     {
       "id": "24905",
@@ -18,7 +18,7 @@
     {
       "id": "24992",
       "title": "Warhammer Colour Masterclass",
-      "lastKnownVideoCount": 122,
+      "lastKnownVideoCount": 130,
       "videoCountIsExact": false,
       "year": 2021
     },
@@ -46,7 +46,7 @@
     {
       "id": "25337",
       "title": "Blacktalon",
-      "lastKnownVideoCount": 12,
+      "lastKnownVideoCount": 13,
       "videoCountIsExact": false,
       "year": 2023
     },
@@ -73,7 +73,7 @@
     {
       "id": "25751",
       "title": "Painting Desk",
-      "lastKnownVideoCount": 32,
+      "lastKnownVideoCount": 33,
       "videoCountIsExact": false,
       "releaseDate": "2025-06-01",
       "year": 2025
@@ -136,8 +136,8 @@
     {
       "id": "31316",
       "title": "Battle Report",
-      "lastKnownVideoCount": 126,
-      "videoCountIsExact": false,
+      "lastKnownVideoCount": 139,
+      "videoCountIsExact": true,
       "year": 2022
     },
     {
