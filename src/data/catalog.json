@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T14:52:55.638Z",
+  "updatedAt": "2026-12-09T21:00:39.650Z",
   "series": [
     {
       "id": "24905",
@@ -25,7 +25,7 @@
     {
       "id": "25010",
       "title": "Loremasters",
-      "lastKnownVideoCount": 163,
+      "lastKnownVideoCount": 164,
       "videoCountIsExact": false,
       "year": 2021
     },
@@ -136,7 +136,7 @@
     {
       "id": "31316",
       "title": "Battle Report",
-      "lastKnownVideoCount": 139,
+      "lastKnownVideoCount": 140,
       "videoCountIsExact": true,
       "year": 2022
     },
