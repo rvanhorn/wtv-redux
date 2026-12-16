@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T02:21:02.200Z",
+  "updatedAt": "2026-12-16T17:15:34.527Z",
   "series": [
     {
       "id": "24905",
@@ -123,7 +123,7 @@
     {
       "id": "25865",
       "title": "Armies of Renown",
-      "lastKnownVideoCount": 10,
+      "lastKnownVideoCount": 11,
       "videoCountIsExact": false,
       "year": 2025
     },
@@ -136,7 +136,7 @@
     {
       "id": "31273",
       "title": "Victory Pointers",
-      "lastKnownVideoCount": 10,
+      "lastKnownVideoCount": 11,
       "videoCountIsExact": false,
       "year": 2025
     },
