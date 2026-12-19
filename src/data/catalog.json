@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T17:15:34.527Z",
+  "updatedAt": "2026-12-19T12:10:32.925Z",
   "series": [
     {
       "id": "24905",
@@ -130,7 +130,7 @@
     {
       "id": "25871",
       "title": "Warhammer+ Trailers",
-      "lastKnownVideoCount": 45,
+      "lastKnownVideoCount": 46,
       "videoCountIsExact": false
     },
     {
