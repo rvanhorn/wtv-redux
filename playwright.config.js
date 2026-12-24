@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { firefoxLaunchOptions } from './scripts/browser-launch.mjs';
 import { readBrowserServerEndpoint } from './scripts/browser-server-endpoint.mjs';
 
 const browserServerEndpoint = readBrowserServerEndpoint();
@@ -12,6 +13,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'line',
   use: {
     browserName: 'firefox',
+    launchOptions: firefoxLaunchOptions,
     viewport: { width: 1280, height: 900 },
     reducedMotion: 'reduce',
     locale: 'en-US',

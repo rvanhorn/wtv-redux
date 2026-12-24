@@ -19,7 +19,7 @@ export function readBrowserServerEndpoint() {
   } catch {
     return '';
   }
-  if (typeof record?.wsEndpoint !== 'string' || !Number.isInteger(record.pid)) return '';
+  if (record?.headless !== true || typeof record.wsEndpoint !== 'string' || !Number.isInteger(record.pid)) return '';
   try {
     process.kill(record.pid, 0);
   } catch {

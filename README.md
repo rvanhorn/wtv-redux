@@ -92,8 +92,8 @@ commit so the same failure does not reach GitHub Actions. Run `pnpm run hooks:in
 repository to enable the tracked hook.
 
 The browser suite does not contact the live service or require an account. If Firefox cannot start in the current
-environment, run `pnpm run browser` from a normal terminal. Test commands connect to that browser while its endpoint
-file exists. See `REPOSITORY.md` for the browser-server details.
+environment, run `pnpm run browser` from a normal terminal. It runs Firefox in the background.
+Tests connect to that server while its endpoint file exists and ignore older servers with visible windows.
 
 ### Build
 

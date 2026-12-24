@@ -1,7 +1,17 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import net from 'node:net';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { firefox } from '@playwright/test';
 import { browserServerEndpointFile, readBrowserServerEndpoint } from './browser-server-endpoint.mjs';
+
+// The shared macOS launcher gives tests a profile separate from the user's Firefox data.
+const wrapper = join(homedir(), '.claude', 'dotfiles', 'playwright', 'firefox', 'firefox');
+export const firefoxLaunchOptions = {
+  headless: true,
+  ...(process.platform === 'darwin' && existsSync(wrapper) ? { executablePath: wrapper } : {}),
+};
 
 // Playwright's Firefox registers with the macOS window server during startup and aborts when a
 // sandbox denies that mach lookup, even in headless mode. macOS then shows a crash dialog for every
@@ -87,5 +97,5 @@ export async function assertFirefoxCanStart() {
 export async function openFirefox(launchOptions = {}) {
   await assertFirefoxCanStart();
   const endpoint = readBrowserServerEndpoint();
-  return endpoint ? firefox.connect(endpoint) : firefox.launch(launchOptions);
+  return endpoint ? firefox.connect(endpoint) : firefox.launch({ ...launchOptions, ...firefoxLaunchOptions });
 }
