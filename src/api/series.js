@@ -43,7 +43,8 @@ function isMissingSeason(feed) {
   return !feed?.error && Number(feed?.statusCode) === 404 && feed.message === 'Season not found';
 }
 
-const SEASON_NAME = /^(?:episodes|season \d+)$/i;
+// Some seasons carry the name of their collection, such as "Painting Desk: Season 1".
+const SEASON_NAME = /^(?:.+: )?(?:episodes|season \d+)$/i;
 
 function isNewestFirst(episodes) {
   return (

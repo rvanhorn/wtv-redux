@@ -15,7 +15,7 @@ function truncateDescription(text) {
 /** The video a collection's banner offers. A `isStory` collection starts at its first episode. */
 export function selectCollectionHeroItem(items, store, { isStory = false } = {}) {
   const eligible = items.filter((item) => item.image);
-  const inProgress = eligible.find((item) => item.progress > 0 && item.progress < 100);
+  const inProgress = eligible.find((item) => item.progress > 0 && item.progress < 100 && !isWatched(store, item));
   if (inProgress) return inProgress;
   const hasHistory = items.some((item) => item.progress >= 100 || isWatched(store, item));
   const next = isStory || hasHistory ? nextUnwatched(eligible, store) : null;

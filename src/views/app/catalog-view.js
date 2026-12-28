@@ -13,6 +13,8 @@ import { renderEmpty } from './_components/empty-state.js';
 
 const FILTER_SKELETON_MS = 280;
 const MAX_SKELETON_CARDS = 12;
+const FIRST_CARD_SELECTOR =
+  '.whtv-shelves:not([hidden]) article:not([hidden]), .whtv-grid:not([hidden]) article:not([hidden])';
 
 const countText = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
@@ -129,7 +131,7 @@ export function createCatalogView(context) {
     if (!preserveScroll && !anchor) cancelFilterSkeleton();
     const { series } = context;
     const refs = state.refs;
-    const before = refs.grid?.querySelector(':not([hidden])');
+    const before = refs.main?.querySelector(FIRST_CARD_SELECTOR);
     const scrollTop = refs.scroller?.scrollTop || 0;
     const anchorOffset = before ? before.getBoundingClientRect().top : 0;
     const store = readStore();
