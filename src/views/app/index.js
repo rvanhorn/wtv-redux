@@ -22,6 +22,7 @@ import { createDetailsDialog } from './_components/details-dialog.js';
 import { createDialogHost } from './_components/dialog.js';
 import { createHero } from './_components/hero.js';
 import { createHomePage } from './_components/home-page.js';
+import { readScrollPlace, restoreScrollPlace } from './_components/scroll-place.js';
 import { createSearchPage } from './_components/search-page.js';
 import { createSettingsDialog } from './_components/settings-dialog.js';
 import { createShelves } from './_components/shelves.js';
@@ -198,8 +199,9 @@ export function createApplication({ state = createState(), styleText = '' } = {}
   context.router = createRouter(state, {
     snapshot: () => ({
       filters: Object.fromEntries(FILTER_KEYS.map((key) => [key, state[key]])),
-      scroll: state.refs.scroller?.scrollTop || 0,
+      place: readScrollPlace(state.refs),
     }),
+    restorePlace: (place) => restoreScrollPlace(state.refs, place),
     resetFilters: () => resetFilters(state),
     queueSeries,
     seriesItem: context.series.seriesItem,

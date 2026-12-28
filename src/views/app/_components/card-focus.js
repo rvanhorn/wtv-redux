@@ -48,14 +48,18 @@ export function moveBetweenCards(main, key) {
   return true;
 }
 
+/** The first of `cards` that starts on screen, or the last one when the page is scrolled past them all. */
+export function firstCardOnScreen(cards, scroller) {
+  const screenTop = scroller.getBoundingClientRect().top;
+  return cards.find((card) => card.getBoundingClientRect().top >= screenTop - 1) || cards.at(-1);
+}
+
 /**
  * Focus the first card that starts on screen, so that a viewer who scrolled down or came back keeps the
  * place. At the top of a page that is its first card. Returns false on a page without cards.
  */
 export function focusFirstCardOnScreen(main, scroller) {
-  const cards = visibleCards(main);
-  const screenTop = scroller.getBoundingClientRect().top;
-  const card = cards.find((candidate) => candidate.getBoundingClientRect().top >= screenTop - 1) || cards.at(-1);
+  const card = firstCardOnScreen(visibleCards(main), scroller);
   card?.querySelector(MEDIA_SELECTOR).focus({ preventScroll: true });
   card?.scrollIntoView({ block: 'nearest' });
   return Boolean(card);
