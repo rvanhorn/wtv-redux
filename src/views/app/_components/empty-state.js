@@ -7,6 +7,7 @@ const TITLES = {
   library: 'Your Watchlist Is Empty',
   watched: 'No Watched Entries Yet',
   filter: 'No Titles Match These Filters',
+  search: 'Nothing Found',
 };
 
 const MESSAGES = {
@@ -15,6 +16,7 @@ const MESSAGES = {
   library: 'Use the bookmark on any title to save it here.',
   watched: 'Titles you mark as watched appear here.',
   filter: 'Clear a filter or search for another title.',
+  search: 'Check the spelling, or try fewer words.',
 };
 
 /** Fill the empty-state panel for `reason`, or hide it when `reason` is empty. `series` is the open collection. */
@@ -22,7 +24,7 @@ export function renderEmpty(state, reason, series = null) {
   const empty = state.refs.empty;
   // Loading renders the page every few hundred milliseconds. New buttons each time would drop the
   // viewer's focus and swallow a press that a render interrupts.
-  const signature = `${reason}|${series?.id || ''}`;
+  const signature = `${reason}|${state.mode}|${series?.id || ''}`;
   if (empty.dataset.signature === signature) return;
   empty.dataset.signature = signature;
   empty.hidden = !reason;
@@ -37,6 +39,14 @@ export function renderEmpty(state, reason, series = null) {
     actions.append(actionButton('retry-series', 'Retry', 'refresh', 'whtv-button', series.id));
   if (reason === 'loading' || reason === 'source') actions.append(actionButton('refresh', 'Retry', 'refresh'));
   if (reason === 'filter') actions.append(actionButton('reset', 'Clear Filters', 'refresh'));
+  if (reason === 'search') {
+    if (series || state.mode !== 'catalog') {
+      const everywhere = actionButton('scope', 'Search Everywhere', 'search');
+      everywhere.dataset.scope = 'catalog';
+      actions.append(everywhere);
+    }
+    actions.append(actionButton('reset', 'Clear Search', 'close'));
+  }
   actions.append(actionButton('original', 'Original Site', 'external'));
   empty.append(actions);
 }

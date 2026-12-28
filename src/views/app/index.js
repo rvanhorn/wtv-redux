@@ -21,6 +21,7 @@ import { createCollectionsNav } from './_components/collections.js';
 import { createDetailsDialog } from './_components/details-dialog.js';
 import { createDialogHost } from './_components/dialog.js';
 import { createHero } from './_components/hero.js';
+import { createSearchPage } from './_components/search-page.js';
 import { createSettingsDialog } from './_components/settings-dialog.js';
 import { createShelves } from './_components/shelves.js';
 import { createToast } from './_components/toast.js';
@@ -89,6 +90,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     state.refs.app.addEventListener('change', context.handleFilterChange);
     state.refs.searchInput.addEventListener('input', () => {
       state.query = state.refs.searchInput.value;
+      state.isMatchRowExpanded = false;
       clearTimeout(state.searchTimer);
       state.searchTimer = setTimeout(() => {
         if (state.mounted) context.renderCatalog({ preserveScroll: false });
@@ -157,6 +159,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     createCollectionsNav(context),
     createCollectionPage(context),
     createShelves(context),
+    createSearchPage(context),
     createDetailsDialog(context),
     createSettingsDialog(context),
     createCatalogView(context),

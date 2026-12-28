@@ -1,5 +1,6 @@
 import { ALL_TITLES, OTHER_VIDEOS } from '../../constants.js';
 import { accessLabel, mergeItemData } from '../../api/normalize.js';
+import { isSearching } from '../../features/search.js';
 import { isSaved, isWatched, matchingStoreKey, readStore, storedItem } from '../../state/store.js';
 import { durationSeconds, episodeKey } from '../../utils/url.js';
 
@@ -31,7 +32,8 @@ export function createCatalogItems(context) {
   function availableItems(store = readStore()) {
     if (state.mode === 'catalog' && state.activeSeriesId)
       return allVideoItems().filter((item) => item.parentSeriesId === state.activeSeriesId);
-    if (state.mode === 'catalog') return state.type === 'Series' ? knownSeriesItems() : allVideoItems();
+    if (state.mode === 'catalog')
+      return state.type === 'Series' && !isSearching(state) ? knownSeriesItems() : allVideoItems();
     const map = new Map(state.items.map((item) => [item.id, item]));
     if (state.mode !== 'catalog') {
       const bucket = state.mode === 'library' ? store.saved : store.watched;

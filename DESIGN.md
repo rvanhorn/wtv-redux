@@ -198,4 +198,5 @@ repeating animation.
 - 2026-12-28 Do: a numbered series runs from its first episode, the banner offers the next unwatched one, and every row has its own Mark Watched button. Owner's pick.
 - 2026-12-28 Do: a collection of several parts opens on what it is about and one shelf per part, not on a banner for one of its videos. Owner's pick.
 - 2026-12-28 Do: nothing but the site's own artwork on a card at rest; facts go below it and the three actions appear together. Owner's pick.
+- 2026-12-28 Do: search results lead the page: the count in the title, where it looked, matching collections, then videos, and no banner. Owner's pick.
 - 2026-12-28 Do: 14px as the smallest text, so that lengths, counts, and menus are read without leaning in. Owner's pick.

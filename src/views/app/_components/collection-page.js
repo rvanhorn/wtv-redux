@@ -2,7 +2,7 @@ import { setImage, setText } from '../../../components/icons.js';
 import { patchSaveButton } from '../../../components/media-card.js';
 import { syncChoiceMenu } from '../../../components/navbar.js';
 import { collectionSections, watchedCount } from '../../../features/collection-parts.js';
-import { renderMetadata } from '../../../features/metadata.js';
+import { filterItems, renderMetadata } from '../../../features/metadata.js';
 
 const countVideos = (count) => `${count} ${count === 1 ? 'video' : 'videos'}`;
 
@@ -15,9 +15,17 @@ export function createCollectionPage(context) {
   /**
    * The videos to list, narrowed to the chosen part, and the shelves that divide them. There are no
    * shelves for a collection without parts or a story, or while a search or a sort has its own order.
+   * `items` holds the whole collection, which decides its parts and its banner, and `videos` those that
+   * passed the search, in the chosen order.
    */
-  function collectionLayout(series, videos, store) {
-    const sections = collectionSections(videos, titleOf(series));
+  function collectionLayout(series, items, videos, store) {
+    const wholeCollection = filterItems(
+      { ...state, query: '', sort: 'recommended' },
+      items,
+      store,
+      context.filterOptions(),
+    );
+    const sections = collectionSections(wholeCollection, titleOf(series));
     const chosen = sections.find((section) => section.title === state.season);
     const shown = chosen ? [chosen] : sections;
     const hasPageOrder = state.sort === 'recommended' && !state.query.trim();
@@ -30,7 +38,7 @@ export function createCollectionPage(context) {
       videos: chosen ? videos.filter((item) => chosen.items.includes(item)) : videos,
       shelves: isDivided ? shown.map((section) => shelfOf(section, store)) : [],
       hasBanner,
-      hasIntro: !hasBanner && !chosen,
+      hasIntro: !hasBanner && !chosen && !state.query.trim(),
     };
   }
 

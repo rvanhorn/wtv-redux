@@ -23,9 +23,10 @@ function createShelf(spec) {
 }
 
 /**
- * Titled rows of videos: the parts of a collection. Each shelf is
- * `{ key, title, note, items, layout, more }`. `layout` is `cards`, which shows one row, or
- * `episodes`, which shows them all. `more` is the button that opens the rest: `{ action, label, data }`.
+ * Titled rows of cards, such as the parts of a collection or the collections that match a search. Each
+ * shelf is `{ key, title, note, items, layout, more, isExpanded, options }`. `layout` is `cards`, which
+ * shows one row unless `isExpanded`, or `episodes`, which shows them all. `more` is the button that opens
+ * the rest: `{ action, label, data, isAlwaysShown }`. `options` replaces entries of `cardOptions()`.
  */
 export function createShelves(context) {
   const { state } = context;
@@ -45,7 +46,7 @@ export function createShelves(context) {
 
   function renderShelf(ref, spec, store) {
     const isPreview = spec.layout !== 'episodes';
-    const items = isPreview ? spec.items.slice(0, previewLength()) : spec.items;
+    const items = isPreview && !spec.isExpanded ? spec.items.slice(0, previewLength()) : spec.items;
     setText(ref.heading, spec.title);
     setText(ref.note, spec.note);
     ref.note.hidden = !spec.note;
@@ -59,6 +60,7 @@ export function createShelves(context) {
     ref.grid.style.setProperty('--columns', columns);
     renderMediaGrid(ref, items, store, {
       ...context.cardOptions(),
+      ...spec.options,
       ...(isPreview ? {} : { createCard: createEpisodeRow, updateCard: updateEpisodeRow }),
     });
   }

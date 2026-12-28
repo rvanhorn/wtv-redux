@@ -3,8 +3,10 @@ import { setText } from '../../components/icons.js';
 import { applyAccent } from '../../features/accent.js';
 import { toggleSaved } from '../../features/favorites.js';
 import { applyImport, exportData } from '../../features/import-export.js';
+import { filterItems } from '../../features/metadata.js';
+import { isSearching, matchesSearch, searchTerms } from '../../features/search.js';
 import { toggleWatched } from '../../features/watched.js';
-import { resetFilters, savePreference } from '../../state/store.js';
+import { readStore, resetFilters, savePreference } from '../../state/store.js';
 
 const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view', 'season'];
 const CARD_SELECTOR = '.whtv-card, .whtv-episode';
@@ -115,6 +117,31 @@ export function createActionHandlers(context) {
     clearSeriesCountCache('Stored artwork cleared. Series fetch their artwork again when opened.');
   }
 
+  /** Look for the same words somewhere else. The filters of the place the viewer leaves do not apply there. */
+  function moveSearch(mode) {
+    const { query, refs } = state;
+    context.router.navigate(mode);
+    resetFilters(state);
+    state.query = query;
+    context.renderCatalog({ preserveScroll: false });
+    refs.scopeButtons.find((button) => button.dataset.scope === mode).focus({ preventScroll: true });
+  }
+
+  /**
+   * Open a collection from the search results. It shows only its matches, unless the search names the
+   * collection or matches all of it.
+   */
+  function openMatchingCollection(id) {
+    const { query } = state;
+    const isNamed = matchesSearch(searchTerms(query), context.series.seriesItem(id)?.title || '');
+    const videos = context.allVideoItems().filter((item) => item.parentSeriesId === id);
+    const matches = filterItems(state, videos, readStore(), context.filterOptions());
+    context.router.navigate('catalog', id);
+    if (isNamed || matches.length === videos.length) return;
+    state.query = query;
+    context.renderCatalog({ preserveScroll: false });
+  }
+
   function handleAction(event) {
     const button = event.target.closest('button[data-action]');
     if (!button || !state.refs.app?.contains(button)) return;
@@ -147,6 +174,11 @@ export function createActionHandlers(context) {
     } else if (action === 'type') {
       state.type = button.dataset.value === 'all' && state.mode === 'catalog' ? 'Episode' : button.dataset.value;
       context.renderFilterChange();
+    } else if (action === 'scope') {
+      if (button.getAttribute('aria-pressed') !== 'true') moveSearch(button.dataset.scope);
+    } else if (action === 'expand-matches') {
+      state.isMatchRowExpanded = !state.isMatchRowExpanded;
+      renderCatalog({ preserveScroll: true });
     } else if (action === 'clear-search') {
       state.query = '';
       renderCatalog({ preserveScroll: false });
@@ -236,7 +268,8 @@ export function createActionHandlers(context) {
     if (id) {
       event.preventDefault();
       event.stopPropagation();
-      context.router.navigate('catalog', id);
+      if (isSearching(state) && state.refs.shelves.contains(anchor)) openMatchingCollection(id);
+      else context.router.navigate('catalog', id);
     }
   }
 

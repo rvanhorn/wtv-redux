@@ -111,7 +111,7 @@ export function updateMediaCard(ref, item, store, options) {
   const isInOpenSeries = Boolean(options.openSeriesId) && item.parentSeriesId === options.openSeriesId;
   const facts =
     item.type === 'Series'
-      ? [seriesCountLabel(item), record?.year || item.year]
+      ? [seriesCountLabel(item), options.hasNoSeriesYear ? '' : record?.year || item.year]
       : [runtimeText(item), isInOpenSeries ? item.year : item.series === item.title ? '' : item.series];
   renderFacts(ref.meta, flags, facts, options.renderMetadata);
   setText(ref.description, record?.description || item.description);

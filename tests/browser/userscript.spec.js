@@ -706,14 +706,43 @@ test('renders bundled icons with decorative SVG semantics', async ({ page }) => 
   expect(iconSummary.invalidCount).toBe(0);
 });
 
-test('filters visible titles through the search field', async ({ page }) => {
+// Owner's pick: a search leads with its results. Matching collections come first, then the videos,
+// and the page says how many there are and where it looked.
+test('searches videos and collections and says where it looks', async ({ page }) => {
   await openFixture(page);
   await waitForCatalog(page);
+  const videos = page.locator('.whtv-grid .whtv-card:not([hidden])');
+  const collections = page.locator('.whtv-shelf .whtv-card:not([hidden])');
+  const scopes = page.getByRole('group', { name: 'Search In' });
+  await expect(scopes).toBeHidden();
 
-  await page.getByRole('searchbox', { name: /Search Titles Loaded/ }).fill('Brush');
+  await page.getByRole('searchbox', { name: 'Search All Videos' }).fill('reinforcements');
 
-  await expect(page.locator('.whtv-card:not([hidden])')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Details for Brush Control' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '1 Video for “reinforcements”', level: 1 })).toBeVisible();
+  await expect(videos).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Details for Example Reinforcements' })).toBeVisible();
+  await expect(collections).toHaveCount(1);
+  await expect(collections).toContainText('Example Series');
+  await expect(collections).toContainText('1 matching video');
+  await expect(page.locator('.whtv-hero')).toBeHidden();
+  await expect(scopes.getByRole('button', { name: 'Everywhere' })).toHaveAttribute('aria-pressed', 'true');
+
+  await scopes.getByRole('button', { name: 'My Watchlist' }).click();
+  await expect(page).toHaveURL(/#whtv-watchlist$/);
+  await expect(page.getByRole('searchbox', { name: 'Search My Watchlist' })).toHaveValue('reinforcements');
+  await expect(videos).toHaveCount(0);
+  await scopes.getByRole('button', { name: 'Everywhere' }).click();
+  await expect(videos).toHaveCount(1);
+
+  await collections.locator('a').click();
+  await expect(page).toHaveURL(/#whtv-series=101$/);
+  await expect(page.getByRole('searchbox', { name: 'Search Example Series' })).toHaveValue('reinforcements');
+  await expect(videos).toHaveCount(1);
+
+  await page.getByRole('searchbox').fill('no such title');
+  await expect(page.getByRole('heading', { name: 'Nothing Found' })).toBeVisible();
+  await page.getByRole('button', { name: 'Search Everywhere' }).click();
+  await expect(page.getByRole('heading', { name: 'No Videos for “no such title”', level: 1 })).toBeVisible();
 });
 
 test('uses compact controls and icon menus for catalog display choices', async ({ page }) => {
@@ -1055,7 +1084,10 @@ test('applies the chosen accent to selected controls', async ({ page }) => {
   const app = page.locator('#whtv-redux-app');
   await expect(app).toHaveAttribute('data-accent', 'crimson');
   await expect(app.locator('.whtv-navbutton[aria-current="page"]').first()).toHaveCSS('color', 'rgb(255, 107, 107)');
-  await expect(app.locator('.whtv-segment button[aria-pressed="true"]')).toHaveCSS('color', 'rgb(255, 107, 107)');
+  await expect(app.locator('.whtv-segment:not([hidden]) button[aria-pressed="true"]')).toHaveCSS(
+    'color',
+    'rgb(255, 107, 107)',
+  );
   await app.locator('.whtv-choice-menu summary[aria-label="Display"]').click();
   await expect(app.locator('.whtv-choice-options label:has(input[value="grid"]:checked)')).toHaveCSS(
     'color',

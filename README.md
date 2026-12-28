@@ -46,7 +46,7 @@ _Review synopsis, content guidance, topics, and watchlist actions before playbac
 
 ## Features
 
-- Searchable All Videos, My Watchlist, Watched, and collection views.
+- One search for collections and videos, in every video, My Watchlist, Watched, or one collection.
 - Series that run from the first episode, offer the next unwatched one, and mark each episode watched in place.
 - Large collections divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones.
 - Grid, compact, and detailed list layouts with filters and sorting.

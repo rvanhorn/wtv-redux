@@ -101,6 +101,18 @@ function makeChoiceMenu(label, iconName, entries, key, value) {
   return control;
 }
 
+export function sortEntries(isSearch) {
+  return [
+    ['recommended', isSearch ? 'Best Match' : 'Page Order', 'browse'],
+    ['alphabetical', 'Title: A–Z', 'alphabetical'],
+    ['year', 'Year: Newest', 'calendar'],
+    ['duration', 'Runtime: Shortest', 'clock'],
+    ['saved', 'Recently Saved', 'bookmark'],
+    ['unwatched', 'Unwatched First', 'watched'],
+    ['category', 'Collection', 'film'],
+  ];
+}
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // The ring's stroke animation is the rotation timer: app.js advances the slide on its animationend event.
@@ -180,10 +192,8 @@ export function createShell(state) {
   search.append(icon('search'));
   const searchInput = makeElement('input');
   searchInput.type = 'search';
-  searchInput.placeholder = 'Search Titles, Series, Factions, Techniques…';
   searchInput.autocomplete = 'off';
   searchInput.spellcheck = false;
-  searchInput.setAttribute('aria-label', 'Search Titles Loaded on This Page or in Your Selected List');
   const searchKey = makeElement('kbd', 'whtv-shortcut', '/');
   searchKey.setAttribute('aria-hidden', 'true');
   const searchClear = iconButton('clear-search', 'Clear Search', 'close');
@@ -308,21 +318,23 @@ export function createShell(state) {
     types.append(button);
     return button;
   });
-  const sortControl = makeChoiceMenu(
-    'Sort',
-    'sort',
-    [
-      ['recommended', 'Page Order', 'browse'],
-      ['alphabetical', 'Title: A–Z', 'alphabetical'],
-      ['year', 'Year: Newest', 'calendar'],
-      ['duration', 'Runtime: Shortest', 'clock'],
-      ['saved', 'Recently Saved', 'bookmark'],
-      ['unwatched', 'Unwatched First', 'watched'],
-      ['category', 'Collection', 'film'],
-    ],
-    'sort',
-    state.sort,
-  );
+  // Where a search looks. These stand in for the content types while there is a query.
+  const scopes = makeElement('div', 'whtv-segment');
+  scopes.setAttribute('role', 'group');
+  scopes.setAttribute('aria-label', 'Search In');
+  scopes.hidden = true;
+  const scopeButtons = [
+    ['collection', 'This Collection'],
+    ['catalog', 'Everywhere'],
+    ['library', 'My Watchlist'],
+    ['watched', 'Watched'],
+  ].map(([scope, label]) => {
+    const button = actionButton('scope', label);
+    button.dataset.scope = scope;
+    scopes.append(button);
+    return button;
+  });
+  const sortControl = makeChoiceMenu('Sort', 'sort', sortEntries(false), 'sort', state.sort);
   const viewControl = makeChoiceMenu(
     'Display',
     'browse',
@@ -353,6 +365,7 @@ export function createShell(state) {
   choiceMenus.push(categoryControl.menu, statusControl.menu, yearControl.menu, sortControl.menu, viewControl.menu);
   toolbar.append(
     seriesActions,
+    scopes,
     types,
     filterPanel,
     seasonControl.menu,
@@ -372,7 +385,7 @@ export function createShell(state) {
   gridSkeleton.setAttribute('aria-hidden', 'true');
   const shelves = makeElement('div', 'whtv-shelves');
   shelves.hidden = true;
-  main.append(empty, shelves, gridSkeleton, grid);
+  main.append(shelves, empty, gridSkeleton, grid);
   const footer = makeElement('footer', 'whtv-footer');
   const footerScope = makeElement('span', '', 'Only titles loaded on this page are searchable.');
   footer.append(footerScope, actionButton('settings', 'Local Watchlist · Settings', '', 'whtv-textbutton'));
@@ -444,7 +457,10 @@ export function createShell(state) {
     resultCount,
     toolbar,
     sortControl,
+    types,
     typeButtons,
+    scopes,
+    scopeButtons,
     viewControl,
     filterPanel,
     categoryControl,
