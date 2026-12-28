@@ -380,6 +380,19 @@
   background: transparent;
   border-radius: 10px;
 }
+/* The browser skips the layout of cards outside the view, which keeps search and sorting quick with
+   hundreds of titles. The sizes stand in for the content height of a card not yet drawn. Skipping
+   also clips a card at its edge, so the padding leaves room for focus rings and the margin takes it
+   back. */
+#whtv-redux-app .whtv-grid .whtv-card {
+  margin: -6px;
+  padding: 6px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 268px;
+}
+#whtv-redux-app .whtv-grid[data-view='compact'] .whtv-card {
+  contain-intrinsic-size: auto 227px;
+}
 #whtv-redux-app .whtv-card-art {
   position: relative;
   overflow: hidden;
@@ -594,6 +607,15 @@
   gap: 24px;
   padding: 18px 0;
   border-bottom: 1px solid var(--rule);
+}
+/* The line under a card is drawn as a background, so it ends with the content and not the padding. */
+#whtv-redux-app .whtv-grid[data-view='list'] .whtv-card {
+  margin: 0 -6px;
+  padding: 18px 6px;
+  border-bottom-color: transparent;
+  border-radius: 0;
+  background: linear-gradient(var(--rule), var(--rule)) center bottom / calc(100% - 12px) 1px no-repeat border-box;
+  contain-intrinsic-size: auto 135px;
 }
 #whtv-redux-app .whtv-skeleton {
   background: linear-gradient(90deg, var(--raised) 25%, var(--line) 50%, var(--raised) 75%);
