@@ -5,7 +5,7 @@ import { clearOpened, rememberOpened } from '../../features/continue-watching.js
 import { toggleSaved } from '../../features/favorites.js';
 import { applyImport, exportData } from '../../features/import-export.js';
 import { filterItems } from '../../features/metadata.js';
-import { isSearching, matchesSearch, searchTerms, shownMode } from '../../features/search.js';
+import { isSearching, matchesSearch, searchTerms } from '../../features/search.js';
 import { toggleWatched } from '../../features/watched.js';
 import { placeOf } from '../../router/routes.js';
 import { readStore, resetFilters, savePreference } from '../../state/store.js';
@@ -117,6 +117,12 @@ export function createActionHandlers(context) {
     clearSeriesCountCache('Stored artwork cleared. Series fetch their artwork again when opened.');
   }
 
+  /** Home shows no filters, so those of a search made there end with it. */
+  function setQuery(query) {
+    state.query = query;
+    if (!query.trim() && state.mode === 'home') resetFilters(state);
+  }
+
   /** Look for the same words somewhere else. The filters of the place the viewer leaves do not apply there. */
   function moveSearch(mode) {
     const { query, refs } = state;
@@ -153,7 +159,7 @@ export function createActionHandlers(context) {
     if (action === 'skip-to-videos') {
       if (!focusFirstCard(state.refs.main)) state.refs.pageTitle.focus({ preventScroll: true });
     } else if (action === 'mode') router.navigate(button.dataset.mode);
-    else if (action === 'browse') router.navigate(router.previousPlace());
+    else if (action === 'browse') router.returnToPreviousPlace();
     else if (action === 'other-videos') {
       router.navigate('catalog');
       resetFilters(state);
@@ -164,8 +170,9 @@ export function createActionHandlers(context) {
     } else if (action === 'series' && item) router.navigate('catalog', series.seriesId(item));
     else if (action === 'category' || action === 'detail-category') {
       closeDialog();
-      // A category narrows All Videos or a personal list. Other pages have no list to narrow.
-      const isLeaving = Boolean(state.activeSeriesId) || shownMode(state) === 'home' || action === 'category';
+      // A category narrows All Videos or a personal list. Home and an empty list have nothing to narrow,
+      // and no controls that would show the category.
+      const isLeaving = Boolean(state.activeSeriesId) || state.refs.toolbar.hidden || action === 'category';
       if (isLeaving) router.navigate('catalog');
       state.category = button.dataset.category;
       if (isLeaving) renderCatalog({ preserveScroll: false });
@@ -185,7 +192,7 @@ export function createActionHandlers(context) {
       state.expandedShelf = state.expandedShelf === shelf ? '' : shelf;
       renderCatalog({ preserveScroll: true });
     } else if (action === 'clear-search') {
-      state.query = '';
+      setQuery('');
       renderCatalog({ preserveScroll: false });
       state.refs.searchInput.focus({ preventScroll: true });
     } else if (action === 'reset') {
@@ -253,7 +260,7 @@ export function createActionHandlers(context) {
       // Without a card in that direction the arrow scrolls the page as usual.
       if (!hasModifier && !event.shiftKey && moveBetweenCards(state.refs.main, event.key)) event.preventDefault();
       if (event.key === 'Escape' && active === state.refs.searchInput && state.query) {
-        state.query = '';
+        setQuery('');
         context.renderCatalog({ preserveScroll: false });
       }
     });
@@ -312,5 +319,12 @@ export function createActionHandlers(context) {
     }
   }
 
-  return { handleAction, handleFilterChange, installKeyboardShortcuts, interceptCatalogLinks, noteOpenedVideo };
+  return {
+    handleAction,
+    handleFilterChange,
+    installKeyboardShortcuts,
+    interceptCatalogLinks,
+    noteOpenedVideo,
+    setQuery,
+  };
 }

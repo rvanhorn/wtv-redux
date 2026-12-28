@@ -54,23 +54,24 @@ function continueCollection(items, title, store) {
  * started once the viewer opened it here, marked it watched, or played part of it on the site.
  * The site reports no position to this app, so an opened video stays until it is marked watched.
  *
- * @param {(id: string) => string} titleOf The title of a collection by its id.
+ * @param {Map<string, object>} collections The known collections by their ids. One that is marked watched itself is done.
  */
-export function continueWatching(videos, store, titleOf) {
-  const collections = new Map();
+export function continueWatching(videos, store, collections) {
+  const groups = new Map();
   for (const video of videos) {
     const key = video.parentSeriesId || video.id;
-    if (collections.has(key)) collections.get(key).push(video);
-    else collections.set(key, [video]);
+    if (groups.has(key)) groups.get(key).push(video);
+    else groups.set(key, [video]);
   }
   const placeOf = (item) => item.position ?? Number.MAX_SAFE_INTEGER;
-  return [...collections]
-    .filter(([, items]) =>
-      items.some((item) => item.progress > 0 || isWatched(store, item) || matchingStoreKey(store.opened, item)),
-    )
-    .map(([, items]) => {
+  return [...groups]
+    .filter(([id, items]) => {
+      if (collections.has(id) && isWatched(store, collections.get(id))) return false;
+      return items.some((item) => item.progress > 0 || isWatched(store, item) || matchingStoreKey(store.opened, item));
+    })
+    .map(([id, items]) => {
       const ordered = [...items].sort((a, b) => placeOf(a) - placeOf(b) || a.order - b.order);
-      return continueCollection(ordered, items[0].parentSeriesId ? titleOf(items[0].parentSeriesId) : '', store);
+      return continueCollection(ordered, collections.get(id)?.title || '', store);
     })
     .filter(Boolean)
     .sort((a, b) => b.at - a.at);

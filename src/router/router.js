@@ -27,16 +27,23 @@ export function createRouter(state, handlers) {
     return snapshot?.address === overlayHash(place, seriesId) ? snapshot : null;
   }
 
-  /** Open a place, or the collection `seriesId`. `place` is one of those `placeOf` names. */
-  function navigate(place, seriesId = '', push = true) {
+  /**
+   * Open a place, or the collection `seriesId`. `place` is one of those `placeOf` names. Only
+   * `isReturn` and the browser's history bring back the search, filters, and scroll left there.
+   */
+  function navigate(place, seriesId = '', push = true, isReturn = false) {
     if (isExcludedSeriesId(seriesId)) seriesId = '';
     if (state.refs.dialog?.open) state.refs.dialog.close();
-    const left = { ...handlers.snapshot(), address: overlayHash(placeOf(state), state.activeSeriesId) };
+    const left = {
+      ...handlers.snapshot(),
+      address: overlayHash(placeOf(state), state.activeSeriesId),
+      openedFrom: state.activeSeriesId ? state.browseSnapshot : null,
+    };
     state.stepSnapshots.set(state.historyStep, left);
-    if (seriesId && !state.activeSeriesId) state.browseSnapshot = left;
-    const isReturnByLink =
-      push && !seriesId && state.activeSeriesId && state.browseSnapshot?.address === overlayHash(place);
-    const snapshot = isReturnByLink ? state.browseSnapshot : push ? null : snapshotOfStep(place, seriesId);
+    const snapshot = isReturn ? state.browseSnapshot : push ? null : snapshotOfStep(place, seriesId);
+    // Back into a collection leads on to the page it was opened from, not to the page just left.
+    if (seriesId && snapshot) state.browseSnapshot = snapshot.openedFrom;
+    else if (seriesId && !state.activeSeriesId) state.browseSnapshot = left;
     state.mode = place === 'collections' ? 'catalog' : place;
     state.activeSeriesId = seriesId;
     state.season = 'all';
@@ -68,6 +75,11 @@ export function createRouter(state, handlers) {
   /** The page the viewer opened the current collection from. */
   function previousPlace() {
     return state.browseSnapshot ? placeOf(state.browseSnapshot.filters) : 'catalog';
+  }
+
+  /** Leave the current collection for the page it was opened from, as the viewer left it. */
+  function returnToPreviousPlace() {
+    navigate(previousPlace(), '', true, true);
   }
 
   /** Put the current place in the address after a control changed it without a navigation. */
@@ -166,5 +178,5 @@ export function createRouter(state, handlers) {
     });
   }
 
-  return { navigate, previousPlace, updateAddress, openAddress, install };
+  return { navigate, previousPlace, returnToPreviousPlace, updateAddress, openAddress, install };
 }

@@ -87,6 +87,11 @@ export function createCatalogItems(context) {
     return [...items.values()];
   }
 
+  /** The collection with this id, or null. `series.seriesItem` makes a placeholder for an unknown one. */
+  function knownSeriesItem(id) {
+    return knownSeriesItems().find((item) => context.series.seriesId(item) === id) || null;
+  }
+
   function refreshKnownSeries() {
     knownSeriesItems().forEach((item) => context.series.queue(item));
   }
@@ -100,5 +105,14 @@ export function createCatalogItems(context) {
     return { allTitles: ALL_TITLES, isSaved, isWatched, accessLabel, durationSeconds, savedAt };
   }
 
-  return { allVideoItems, availableItems, knownItems, itemById, knownSeriesItems, refreshKnownSeries, filterOptions };
+  return {
+    allVideoItems,
+    availableItems,
+    knownItems,
+    itemById,
+    knownSeriesItem,
+    knownSeriesItems,
+    refreshKnownSeries,
+    filterOptions,
+  };
 }

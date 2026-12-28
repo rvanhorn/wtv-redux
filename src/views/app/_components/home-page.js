@@ -65,8 +65,8 @@ export function createHomePage(context) {
    * the video to watch next, as `upNext`, in place of the new releases.
    */
   function homeLayout(videos, store) {
-    const titleOf = (id) => context.series.seriesItem(id)?.title || '';
-    const entries = continueWatching(videos, store, titleOf);
+    const collections = new Map(context.knownSeriesItems().map((item) => [context.series.seriesId(item), item]));
+    const entries = continueWatching(videos, store, collections);
     const releases = newReleases(videos);
     const canLead = state.showHero && matchMedia(PHONE_QUERY).matches;
     const upNext = canLead ? entries.find((entry) => entry.item.image) || null : null;

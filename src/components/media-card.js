@@ -123,6 +123,7 @@ export function updateMediaCard(ref, item, store, options) {
     isWatched(store, item),
     options.openSeriesId,
     options.isWatchlist,
+    options.isWatchedList,
   ]);
   if (signature === ref.signature) return;
   ref.signature = signature;
@@ -130,8 +131,10 @@ export function updateMediaCard(ref, item, store, options) {
   updateCardArtwork(ref.artwork, item);
   setText(ref.title, own?.title || item.title);
   ref.title.title = own?.title || item.title;
+  // A list does not repeat its own name on every card.
   const flags = [];
-  if (isWatched(store, item)) flags.push({ label: 'Watched', iconName: 'check', className: 'whtv-watchedflag' });
+  if (isWatched(store, item) && !options.isWatchedList)
+    flags.push({ label: 'Watched', iconName: 'check', className: 'whtv-watchedflag' });
   if (isSaved(store, item) && !options.isWatchlist)
     flags.push({ label: 'Saved', iconName: 'bookmark', className: 'whtv-savedflag' });
   // On the page of its own collection a video shows its year, because every card there has the same series.

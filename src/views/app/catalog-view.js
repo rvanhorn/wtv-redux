@@ -95,6 +95,7 @@ export function createCatalogView(context) {
       renderMetadata,
       openSeriesId: state.activeSeriesId,
       isWatchlist: state.mode === 'library',
+      isWatchedList: state.mode === 'watched',
     };
   }
 
@@ -275,7 +276,10 @@ export function createCatalogView(context) {
     context.renderIntro(active, layout, store);
     // With no title to show, the empty panel offers its own Retry.
     refs.homeNotice.hidden =
-      Boolean(active) || !['home', 'catalog'].includes(mode) || state.apiStatus !== 'failed' || !items.length;
+      Boolean(active) ||
+      !['home', 'catalog'].includes(mode) ||
+      state.apiStatus !== 'failed' ||
+      !(items.length || hasResults);
     context.renderHero(isRowList ? [] : visible, layout, home);
     const isSkeleton = isAwaitingCollection || (Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter'));
     const wasHidden = refs.grid.hidden;
