@@ -74,13 +74,12 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--muted);
+  color: var(--text);
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 #whtv-redux-app .whtv-navbutton:hover {
-  color: var(--text);
   background: var(--raised);
 }
 #whtv-redux-app .whtv-navbutton[aria-current='page'],
@@ -94,8 +93,8 @@
   min-width: 3ch;
   text-align: right;
   white-space: nowrap;
-  color: var(--subtle);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 #whtv-redux-app .whtv-count[data-loading='true'] {
@@ -108,7 +107,7 @@
 }
 #whtv-redux-app .whtv-sideheading {
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   padding: 0 10px;
   margin: 0;
@@ -158,7 +157,7 @@
   width: 100%;
   padding: 4px 8px 8px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 #whtv-redux-app .whtv-menu-align-start .whtv-choice-options {
@@ -171,7 +170,7 @@
   min-height: 36px;
   padding: 6px 8px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 #whtv-redux-app :is(.whtv-sort-options, .whtv-choice-options) label:hover {
@@ -235,14 +234,14 @@
   background: transparent;
   border: 0;
   outline: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 /* The search field has its own Clear Search button. */
 #whtv-redux-app .whtv-search input::-webkit-search-cancel-button {
   appearance: none;
 }
 #whtv-redux-app .whtv-shortcut {
-  font-size: 12px;
+  font-size: 14px;
   border: 1px solid var(--line);
   padding: 0 6px;
   border-radius: 4px;
@@ -282,7 +281,7 @@
   gap: 9px;
   min-height: 36px;
   padding: 7px 14px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -294,7 +293,7 @@
   width: auto;
   gap: 6px;
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   line-height: 1.4;
   white-space: nowrap;
@@ -327,7 +326,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   padding: 7px 13px;
   min-height: 34px;
   font-weight: 550;
@@ -358,12 +357,6 @@
   border-color: var(--accent-border);
   background: var(--accent-surface);
 }
-#whtv-redux-app .whtv-field {
-  display: grid;
-  gap: 7px;
-  font-size: 11px;
-  color: var(--muted);
-}
 #whtv-redux-app .whtv-grid,
 #whtv-redux-app .whtv-grid-skeleton {
   display: grid;
@@ -388,10 +381,10 @@
   margin: -6px;
   padding: 6px;
   content-visibility: auto;
-  contain-intrinsic-size: auto 268px;
+  contain-intrinsic-size: auto 265px;
 }
 #whtv-redux-app .whtv-grid[data-view='compact'] .whtv-card {
-  contain-intrinsic-size: auto 227px;
+  contain-intrinsic-size: auto 178px;
 }
 #whtv-redux-app .whtv-card-art {
   position: relative;
@@ -464,48 +457,63 @@
 #whtv-redux-app .whtv-card:focus-within .whtv-card-play {
   opacity: 1;
 }
-#whtv-redux-app .whtv-card-bookmark,
-#whtv-redux-app .whtv-card-detail {
+/* The artwork stays clear until the viewer points at the card or reaches it with the keyboard. */
+#whtv-redux-app .whtv-card-actions {
   position: absolute;
-  z-index: 2;
-  background: var(--glass);
+  z-index: 3;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
   border: 1px solid var(--glass-line);
-  color: var(--text);
-}
-#whtv-redux-app .whtv-card-bookmark[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-#whtv-redux-app .whtv-card-bookmark {
-  right: 9px;
-  top: 9px;
-  width: 33px;
-  height: 33px;
-  border-radius: 8px;
-}
-#whtv-redux-app .whtv-card-detail {
-  right: 9px;
-  bottom: 9px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-}
-#whtv-redux-app .whtv-card-runtime {
-  position: absolute;
-  z-index: 2;
-  left: 9px;
-  bottom: 9px;
-  padding: 3px 6px;
-  border-radius: 4px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--text);
+  border-radius: 10px;
   background: var(--glass);
-  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+#whtv-redux-app .whtv-card:is(:hover, :focus-within) .whtv-card-actions {
+  opacity: 1;
+}
+#whtv-redux-app .whtv-card-actions .whtv-iconbutton {
+  color: var(--text);
+}
+#whtv-redux-app .whtv-card-actions .whtv-iconbutton:hover {
+  background: var(--veil-strong);
+}
+#whtv-redux-app .whtv-card-actions .whtv-iconbutton:focus-visible {
+  outline-offset: -2px;
+}
+#whtv-redux-app .whtv-card-actions .whtv-iconbutton[aria-pressed='true'] {
+  color: var(--accent);
+}
+#whtv-redux-app .whtv-card-more {
+  display: none;
+}
+/* Without a pointer to hover, and on narrow artwork, one button opens the details with every action. */
+@media (hover: none), (max-width: 560px) {
+  #whtv-redux-app .whtv-card-actions {
+    padding: 0;
+    opacity: 1;
+  }
+  #whtv-redux-app .whtv-card-actions .whtv-iconbutton:not(.whtv-card-detail) {
+    display: none;
+  }
+  #whtv-redux-app .whtv-card-detail .whtv-icon {
+    display: none;
+  }
+  #whtv-redux-app .whtv-card-detail .whtv-card-more {
+    display: block;
+  }
+  /* The finger's target is 44 pixels, larger than the button drawn on the artwork. */
+  #whtv-redux-app .whtv-card-detail::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
 }
 #whtv-redux-app .whtv-card-body {
-  padding: 11px 1px 0;
+  padding: 12px 1px 0;
 }
 #whtv-redux-app .whtv-card h3 {
   font-size: 14px;
@@ -539,7 +547,7 @@
   margin-inline-start: -17px;
   clip-path: inset(-20px -20px -20px 17px);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-metadata span {
   position: relative;
@@ -554,31 +562,25 @@
   color: var(--subtle);
 }
 #whtv-redux-app .whtv-card .whtv-metadata {
-  margin-top: 6px;
-}
-#whtv-redux-app .whtv-card-series {
-  color: var(--subtle);
-  font-size: 12px;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 #whtv-redux-app .whtv-card-description {
   display: none;
 }
-#whtv-redux-app .whtv-watchedflag {
-  z-index: 2;
-  display: flex;
+#whtv-redux-app :is(.whtv-watchedflag, .whtv-savedflag) {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  position: absolute;
-  left: 9px;
-  top: 9px;
-  padding: 4px 7px;
-  background: var(--success-surface);
-  border-radius: 5px;
+}
+#whtv-redux-app .whtv-watchedflag {
   color: var(--success-text);
-  font-size: 12px;
-  line-height: 1.3;
-  pointer-events: none;
+}
+#whtv-redux-app .whtv-savedflag {
+  color: var(--accent);
+}
+#whtv-redux-app :is(.whtv-watchedflag, .whtv-savedflag) .whtv-icon {
+  width: 16px;
+  height: 16px;
 }
 #whtv-redux-app .whtv-progress {
   position: absolute;
@@ -636,16 +638,13 @@
 #whtv-redux-app .whtv-skeleton-line:nth-child(2) {
   width: 55%;
 }
-#whtv-redux-app .whtv-skeleton-line:nth-child(3) {
-  width: 35%;
-}
 #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-description {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
   margin-top: 10px;
 }
@@ -659,7 +658,7 @@
   color: var(--muted);
   max-width: 490px;
   margin: 10px auto 22px;
-  font-size: 13px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-empty .whtv-actions {
   justify-content: center;
@@ -690,7 +689,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-notice .whtv-button {
   flex: none;
@@ -788,7 +787,7 @@
 }
 #whtv-redux-app .whtv-details-header {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
   align-items: start;
   gap: 28px;
 }
@@ -809,7 +808,7 @@
   gap: 4px;
   margin-block-start: 10px;
   color: var(--accent);
-  font-size: 13px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-details-series:hover {
   text-decoration: underline;
@@ -817,7 +816,7 @@
 }
 #whtv-redux-app .whtv-details .whtv-metadata {
   margin-block-start: 12px;
-  font-size: 12px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-details-actions {
   display: flex;
@@ -831,7 +830,7 @@
   white-space: nowrap;
   gap: 5px;
   padding: 6px;
-  font-size: 12px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-details-actions .whtv-icon {
   width: 16px;
@@ -849,7 +848,7 @@
 }
 #whtv-redux-app .whtv-details h3 {
   margin-block: 24px 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
 }
 #whtv-redux-app .whtv-details-content > section > h3:first-child {
@@ -863,7 +862,7 @@
 }
 #whtv-redux-app .whtv-details-overview .whtv-details-classification {
   margin-block-start: 16px;
-  font-size: 12px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-details-intro .whtv-detailcollections {
   margin-block-start: 12px;
@@ -880,11 +879,11 @@
 }
 #whtv-redux-app .whtv-dialogbody p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
 }
 #whtv-redux-app .whtv-dialogbody h3 {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   margin: 24px 0 9px;
 }
@@ -899,7 +898,7 @@
   background: var(--chip);
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 14px;
   padding: 6px 10px;
 }
 #whtv-redux-app .whtv-taglist button:hover,
@@ -920,7 +919,7 @@
   border-radius: 10px;
   padding: 11px 12px 11px 18px;
   box-shadow: 0 12px 32px var(--shadow);
-  font-size: 12px;
+  font-size: 14px;
 }
 /* Centered like the dialog panel, whose edge it would otherwise straddle. */
 #whtv-redux-app .whtv-dialog > .whtv-toast {
@@ -935,7 +934,7 @@
   border: 0;
   color: var(--accent);
   font-weight: 650;
-  font-size: 12px;
+  font-size: 14px;
 }
 #whtv-redux-app .whtv-toast button:hover {
   background: var(--control-bg-hover);
@@ -975,7 +974,7 @@
   letter-spacing: -0.01em;
 }
 #whtv-redux-app .whtv-settings-head p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 #whtv-redux-app .whtv-settings-section {
@@ -992,7 +991,7 @@
   line-height: 1.3;
 }
 #whtv-redux-app .whtv-settings-label p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--subtle);
 }
@@ -1020,12 +1019,12 @@
   cursor: pointer;
 }
 #whtv-redux-app .whtv-setting-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
 }
 #whtv-redux-app .whtv-setting-description {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
 }
@@ -1039,7 +1038,7 @@
   padding: 7px 14px;
 }
 #whtv-redux-app .whtv-setting-value {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -1149,7 +1148,7 @@
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   background: color-mix(in srgb, var(--accent) 9%, transparent);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 #whtv-redux-app .whtv-settings-foot {
@@ -1158,7 +1157,7 @@
   align-items: center;
   gap: 12px 20px;
   padding-top: 20px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
 }
 #whtv-redux-app .whtv-keyhints {
@@ -1172,7 +1171,7 @@
 }
 #whtv-redux-app .whtv-keyhint kbd {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   min-width: 22px;
   text-align: center;
   padding: 1px 6px;
@@ -1197,7 +1196,7 @@
   border: 0;
   background: transparent;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   text-decoration: none;
 }

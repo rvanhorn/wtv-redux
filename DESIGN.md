@@ -23,7 +23,6 @@ colors:
   chip: '#232a35'
   toast-bg: '#282f3a'
   toast-line: '#46515f'
-  success-surface: '#091a14e8'
   success-text: '#aae0c6'
   control-bg: '#ffffff0d'
   control-bg-hover: '#ffffff1c'
@@ -71,7 +70,7 @@ typography:
     lineHeight: 1.5
   control:
     fontFamily: ui-sans-serif, system-ui, sans-serif
-    fontSize: 12px
+    fontSize: 14px
     fontWeight: 650
 rounded:
   sm: 4px
@@ -99,7 +98,7 @@ components:
     backgroundColor: '{colors.glass}'
     textColor: '{colors.text}'
   watched-flag:
-    backgroundColor: '{colors.success-surface}'
+    backgroundColor: '{colors.bg}'
     textColor: '{colors.success-text}'
   hero-copy:
     backgroundColor: '{colors.hero-shade}'
@@ -138,8 +137,8 @@ the current page, selected filters, primary actions, and focus rings. Settings o
 
 ## Typography
 
-The system UI face. Page titles 30px, section titles 20px, body 14px, controls 12px at weight 650.
-Display sizes appear only in the featured banner title. Only the "Redux" badge is smaller than 12px.
+The system UI face. Page titles 30px, section titles 20px, body 14px, controls 14px at weight 650.
+Display sizes appear only in the featured banner title. Only the "Redux" badge is smaller than 14px.
 
 ## Layout
 
@@ -158,6 +157,10 @@ Radii: 4px for small chips, 8px for controls, 10px for cards, 16px for the banne
 Native elements first: `<details>` menus with radio inputs, `<dialog>` for details and settings,
 and plain buttons. Every control shows hover, focus-visible (accent outline), and pressed or
 selected states.
+
+A card keeps its artwork clear. Watched, Saved, the runtime, and the series stand in one line below the
+title. Hover or keyboard focus shows one bar with Watchlist, Mark Watched, and Details. Touch screens and
+two-column phone grids have no hover, so they keep one More button that opens the details.
 
 A shelf is a section title with its count, one row of cards, and an accent button that opens the rest.
 Numbered episodes are rows instead: number, artwork, title and summary, runtime, and Mark Watched.
@@ -194,3 +197,5 @@ repeating animation.
 - 2026-11-07 Do: the sidebar "Collections" heading in Title Case, main text color, and normal letter spacing. Owner's choice over the tracked uppercase label.
 - 2026-12-28 Do: a numbered series runs from its first episode, the banner offers the next unwatched one, and every row has its own Mark Watched button. Owner's pick.
 - 2026-12-28 Do: a collection of several parts opens on what it is about and one shelf per part, not on a banner for one of its videos. Owner's pick.
+- 2026-12-28 Do: nothing but the site's own artwork on a card at rest; facts go below it and the three actions appear together. Owner's pick.
+- 2026-12-28 Do: 14px as the smallest text, so that lengths, counts, and menus are read without leaning in. Owner's pick.

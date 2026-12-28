@@ -34,36 +34,36 @@ export function createMediaCard(item) {
   const article = makeElement('article', 'whtv-card');
   article.dataset.id = item.id;
   const artwork = createCardArtwork();
-  const { art } = artwork;
-  const save = iconButton('save', `Save ${item.title}`, 'bookmark', 'whtv-card-bookmark', item.id);
+  const save = iconButton('save', `Save ${item.title}`, 'bookmark', '', item.id);
+  const watched = iconButton('watched', `Mark Watched: ${item.title}`, 'check', '', item.id);
   const details = iconButton('details', `Details for ${item.title}`, 'info', 'whtv-card-detail', item.id);
-  const runtime = makeElement('span', 'whtv-card-runtime');
-  const flag = makeElement('span', 'whtv-watchedflag');
-  flag.append(icon('check'), makeElement('span', '', 'Watched'));
-  art.append(save, runtime, details, flag);
-  article.append(art);
+  const more = icon('more');
+  more.classList.add('whtv-card-more');
+  details.append(more);
+  const actions = makeElement('div', 'whtv-card-actions');
+  actions.append(save, watched, details);
+  artwork.art.append(actions);
+  article.append(artwork.art);
   const body = makeElement('div', 'whtv-card-body');
   const heading = makeElement('h3');
   const title = actionButton('details', '', '', 'whtv-card-title', item.id);
   heading.append(title);
   const meta = makeElement('div', 'whtv-metadata');
-  const series = makeElement('div', 'whtv-card-series');
   const description = makeElement('p', 'whtv-card-description');
-  body.append(heading, meta, series, description);
+  body.append(heading, meta, description);
   article.append(body);
-  return {
-    article,
-    artwork,
-    save,
-    details,
-    runtime,
-    flag,
-    title,
-    meta,
-    series,
-    description,
-    signature: '',
-  };
+  return { article, artwork, save, watched, title, meta, description, signature: '' };
+}
+
+/** The line under a card's title. Each flag, such as Watched, leads the facts with an icon of its own. */
+function renderFacts(container, flags, facts, renderMetadata) {
+  renderMetadata(container, [...flags.map((flag) => flag.label), ...facts]);
+  flags.forEach(({ iconName, className }, index) => {
+    const node = container.children[index];
+    if (node.classList.contains(className)) return;
+    node.classList.add(className);
+    node.prepend(icon(iconName));
+  });
 }
 
 export function patchSaveButton(button, item, store, withText = false) {
@@ -94,6 +94,8 @@ export function updateMediaCard(ref, item, store, options) {
     record?.description,
     isSaved(store, item),
     isWatched(store, item),
+    options.openSeriesId,
+    options.isWatchlist,
   ]);
   if (signature === ref.signature) return;
   ref.signature = signature;
@@ -101,27 +103,19 @@ export function updateMediaCard(ref, item, store, options) {
   updateCardArtwork(ref.artwork, item);
   setText(ref.title, item.title);
   ref.title.title = item.title;
-  const category =
-    (item.categories || []).find(
-      (entry) => !['New Releases', 'Top Ten This Week', ...PLACEHOLDER_CATEGORIES].includes(entry),
-    ) || item.category;
-  options.renderMetadata(ref.meta, [
-    item.type === 'Series' ? 'Series' : 'Video',
-    record?.year || item.year,
-    item.episodeLabel || (PLACEHOLDER_CATEGORIES.includes(category) ? '' : category),
-  ]);
-  setText(ref.series, item.series);
-  ref.series.hidden = !item.series || item.series === item.title;
+  const flags = [];
+  if (isWatched(store, item)) flags.push({ label: 'Watched', iconName: 'check', className: 'whtv-watchedflag' });
+  if (isSaved(store, item) && !options.isWatchlist)
+    flags.push({ label: 'Saved', iconName: 'bookmark', className: 'whtv-savedflag' });
+  // On the page of its own collection a video shows its year, because every card there has the same series.
+  const isInOpenSeries = Boolean(options.openSeriesId) && item.parentSeriesId === options.openSeriesId;
+  const facts =
+    item.type === 'Series'
+      ? [seriesCountLabel(item), record?.year || item.year]
+      : [runtimeText(item), isInOpenSeries ? item.year : item.series === item.title ? '' : item.series];
+  renderFacts(ref.meta, flags, facts, options.renderMetadata);
   setText(ref.description, record?.description || item.description);
   ref.description.hidden = !(record?.description || item.description);
-  ref.runtime.hidden = item.type === 'Series' ? false : !item.duration;
-  setText(ref.runtime, item.type === 'Series' ? seriesCountLabel(item) : runtimeText(item));
-  ref.runtime.title =
-    item.type === 'Series'
-      ? 'Episode count from the series page.'
-      : item.durationApproximate
-        ? 'Approximate runtime in minutes, as reported in the feed.'
-        : item.duration;
   patchSaveButton(ref.save, item, store);
-  ref.flag.hidden = !isWatched(store, item);
+  patchWatchedButton(ref.watched, item, store);
 }

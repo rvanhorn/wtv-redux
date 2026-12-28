@@ -1,7 +1,7 @@
 #whtv-redux-app .whtv-hero {
   position: relative;
-  min-height: 300px;
-  height: clamp(300px, 23vw, 365px);
+  min-height: 312px;
+  height: clamp(312px, 23vw, 365px);
   overflow: hidden;
   border-radius: 16px;
   background: var(--hero-bg);
@@ -122,12 +122,9 @@
   }
 }
 #whtv-redux-app .whtv-eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--accent);
-  font-weight: 700;
-  margin-bottom: 13px;
+  font-weight: 650;
 }
 #whtv-redux-app .whtv-hero .whtv-metadata {
   line-height: 1.375;
@@ -159,7 +156,7 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
   max-width: 620px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--hero-copy);
   line-height: 1.65;
 }
@@ -183,7 +180,7 @@
 }
 #whtv-redux-app .whtv-heropager > span {
   color: var(--pager-text);
-  font-size: 12px;
+  font-size: 14px;
   padding: 0 7px;
 }
 #whtv-redux-app .whtv-heropager .whtv-iconbutton,
@@ -208,7 +205,7 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 #whtv-redux-app .whtv-footer {
@@ -216,7 +213,7 @@
   justify-content: space-between;
   gap: 14px;
   color: var(--subtle);
-  font-size: 12px;
+  font-size: 14px;
   padding-top: 24px;
   margin-top: 34px;
   border-top: 1px solid var(--rule);
