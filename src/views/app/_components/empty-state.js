@@ -13,7 +13,7 @@ const TITLES = {
 const MESSAGES = {
   loading: 'Warhammer TV is still providing catalog data.',
   'series-source': 'The catalog remains available. Retry the series or open the original page.',
-  library: 'Use the bookmark on any title to save it here.',
+  library: 'Save a title from its card or its details, and it waits here.',
   watched: 'Titles you mark as watched appear here.',
   filter: 'Clear a filter or search for another title.',
   search: 'Check the spelling, or try fewer words.',

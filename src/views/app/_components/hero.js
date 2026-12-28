@@ -31,7 +31,7 @@ export function selectCollectionHeroItem(items, store, { isStory = false } = {})
 }
 
 function collectionForItem(context, item, active) {
-  const collection = active || (item.parentSeriesId ? context.series.seriesItem(item.parentSeriesId) : null);
+  const collection = active || context.knownSeriesItem(item.parentSeriesId);
   const title = collection?.title || item.series || '';
   const href = collection?.href || item.seriesHref || '';
   return title && href ? { title, href } : null;
@@ -149,7 +149,8 @@ export function createHero(context) {
             ? `Watch Episode ${episodeOf(item).number}`
             : 'Watch Now',
     );
-    refs.heroWatched.hidden = !active;
+    // Up Next stays on an opened video until it is marked watched, so its banner has the button for that.
+    refs.heroWatched.hidden = !active && !home?.upNext;
     refs.heroWatched.dataset.id = item.id;
     patchWatchedButton(refs.heroWatched, item, store, true);
     refs.hero.dataset.upNext = String(Boolean(home?.upNext));

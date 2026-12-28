@@ -92,7 +92,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     state.refs.app.addEventListener('click', context.handleAction);
     state.refs.app.addEventListener('change', context.handleFilterChange);
     state.refs.searchInput.addEventListener('input', () => {
-      state.query = state.refs.searchInput.value;
+      context.setQuery(state.refs.searchInput.value);
       state.expandedShelf = '';
       clearTimeout(state.searchTimer);
       state.searchTimer = setTimeout(() => {
