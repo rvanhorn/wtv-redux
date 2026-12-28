@@ -29,6 +29,8 @@
   the end of Home or from the Collections page.
 - [Userscript] On a phone, search and Settings share the top bar, and the buttons there and above the videos are large enough
   for a finger. Settings holds the button that shows the original site.
+- [Userscript] The banner on a phone is about half as tall. It shows the title, the main facts, and the buttons in one row;
+  the description and topics are in the details.
 - [Userscript] On a phone, one Filters button holds the filters and the Display menu, so the videos start higher up. A filter
   that is on stays in view, and a menu opens above the bottom navigation instead of behind it.
 - [Userscript] Cards show the whole artwork. The length, Watched, and Saved stand below it, beside the series name.

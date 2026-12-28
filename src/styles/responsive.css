@@ -151,23 +151,56 @@
   #whtv-redux-app .whtv-breadcrumb-link {
     font-size: 24px;
   }
+  /* A compact banner: where the video is from, a title of up to two lines, its facts, and one row of
+     buttons. The height fits the longest of these, so that the page below stays put as titles rotate. */
+  #whtv-redux-app .whtv-hero {
+    min-height: 184px;
+    height: auto;
+    margin-bottom: 24px;
+  }
   #whtv-redux-app .whtv-herocopy {
-    padding: 24px;
+    min-height: 184px;
+    padding: 16px;
+    gap: 4px;
+  }
+  #whtv-redux-app .whtv-hero p,
+  #whtv-redux-app .whtv-heropager > span,
+  #whtv-redux-app .whtv-hero .whtv-actions [data-action='save'] {
+    display: none;
+  }
+  #whtv-redux-app .whtv-hero .whtv-eyebrow {
+    max-width: calc(100% - 32px);
+  }
+  #whtv-redux-app .whtv-herotitle {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
   #whtv-redux-app .whtv-heroring {
-    top: 14px;
-    right: 14px;
+    top: 12px;
+    right: 12px;
   }
-  #whtv-redux-app .whtv-hero {
-    min-height: 300px;
-    height: auto;
+  #whtv-redux-app .whtv-herofooter {
+    gap: 8px;
+    padding-top: 8px;
   }
-  /* The next video has no description, so its banner can leave more room for the shelves. */
-  #whtv-redux-app .whtv-hero[data-up-next='true'] {
-    min-height: 248px;
+  #whtv-redux-app .whtv-hero .whtv-actions {
+    gap: 8px;
   }
-  #whtv-redux-app .whtv-hero[data-up-next='true'] .whtv-herocopy {
-    min-height: 248px;
+  #whtv-redux-app .whtv-hero .whtv-actions .whtv-button {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  #whtv-redux-app .whtv-heropager {
+    gap: 0;
+    padding: 0;
+  }
+  #whtv-redux-app .whtv-heropager .whtv-iconbutton {
+    width: 44px;
+    height: 42px;
+  }
+  #whtv-redux-app .whtv-hero-pause {
+    min-height: 42px;
   }
   #whtv-redux-app .whtv-grid,
   #whtv-redux-app .whtv-grid[data-view='compact'],
@@ -367,9 +400,18 @@
   #whtv-redux-app .whtv-segment button {
     padding-inline: 8px;
   }
-  /* Without icons, Filters and Sort still fit beside All and Collections. */
-  #whtv-redux-app .whtv-toolbar .whtv-button .whtv-icon {
+  /* Without icons, Filters and Sort still fit beside All and Collections, and the banner's buttons in one row. */
+  #whtv-redux-app :is(.whtv-toolbar, .whtv-hero .whtv-actions) .whtv-button .whtv-icon {
     display: none;
+  }
+  #whtv-redux-app .whtv-herocopy {
+    padding-inline: 12px;
+  }
+  #whtv-redux-app .whtv-hero .whtv-actions .whtv-button {
+    padding-inline: 8px;
+  }
+  #whtv-redux-app .whtv-hero-pause {
+    padding-inline: 4px;
   }
   #whtv-redux-app .whtv-details-actions {
     flex-direction: column;

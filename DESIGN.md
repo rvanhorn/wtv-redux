@@ -146,7 +146,8 @@ A fixed overlay over the host page: a 216px sidebar and a workspace with a 76px 
 960px the sidebar is replaced by a bottom navigation bar, and the toast sits above it. Below 560px
 the grid shows two columns, the page header stacks, and only search and Settings stay in the top bar.
 Targets in the bars and the toolbar are 44px there. The toolbar's filters and Display fold behind one
-Filters button; a filter that is on stays in view beside it.
+Filters button; a filter that is on stays in view beside it. The banner is a compact 184px there: a 20px
+title of up to two lines, one line of facts, and one row of buttons. Details holds the description and topics.
 
 ## Shapes
 
@@ -204,4 +205,5 @@ repeating animation.
 - 2026-12-28 Do: the app opens on Home: a banner for the new releases, then rows for Continue Watching, New Releases, and Collections. A phone's banner offers the next episode instead. Owner's pick.
 - 2026-12-28 Do: an empty Watchlist or Watched page suggests new releases and collections below its message. Owner's pick.
 - 2026-12-28 Do: the bottom navigation holds Home, Collections, Watchlist, and Watched, and a phone lists the collections as rows of artwork, name, and count, with no banner. Owner's pick.
+- 2026-12-28 Do: a phone's banner is a compact version of its own, so that the videos start on the first screen. Owner's request.
 - 2026-12-28 Do: 14px as the smallest text, so that lengths, counts, and menus are read without leaning in. Owner's pick.

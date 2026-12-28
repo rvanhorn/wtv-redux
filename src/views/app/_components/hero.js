@@ -4,6 +4,7 @@ import { patchSaveButton, patchWatchedButton } from '../../../components/media-c
 import { episodeOf, episodeTitle, nextUnwatched, watchedCount } from '../../../features/collection-parts.js';
 import { renderMetadata } from '../../../features/metadata.js';
 import { isWatched, readStore } from '../../../state/store.js';
+import { PHONE_QUERY } from '../../../utils/dom.js';
 
 function truncateDescription(text) {
   if (text.length <= HERO_DESCRIPTION_MAX_CHARS) return text;
@@ -123,7 +124,9 @@ export function createHero(context) {
       setText(refs.heroEyebrow, collection.title);
     }
     setText(refs.heroTitle, isStory ? episodeTitle(item) : item.title);
-    const topics = heroTopics(item, collection);
+    // The compact banner of a phone leaves the topics to the details, and the episode's number to the title.
+    const isCompact = matchMedia(PHONE_QUERY).matches;
+    const topics = isCompact ? [] : heroTopics(item, collection);
     const seen = isStory ? watchedCount(collectionItems, store) : 0;
     const isUpNext = isStory && !isWatched(store, item);
     if (isUpNext) setText(refs.heroEyebrow, `${seen ? 'Up Next in' : 'Start'} ${collection.title}`);
@@ -135,7 +138,7 @@ export function createHero(context) {
       topics.length && !isStory ? `Topics: ${topics.join(', ')}` : '',
     ]);
     if (home) renderHomeCopy(home, item, collection);
-    setText(refs.heroDescription, home?.upNext ? '' : truncateDescription(item.description || ''));
+    setText(refs.heroDescription, truncateDescription(item.description || ''));
     refs.heroPlay.href = item.href;
     const isSeries = item.type === 'Series';
     refs.heroPlay.querySelector('.whtv-icon').replaceWith(icon(isSeries ? 'film' : 'play'));
@@ -145,7 +148,7 @@ export function createHero(context) {
         ? 'View Episodes'
         : item.progress > 0 && item.progress < 100
           ? 'Resume'
-          : isUpNext
+          : isUpNext && !isCompact
             ? `Watch Episode ${episodeOf(item).number}`
             : 'Watch Now',
     );
@@ -153,8 +156,7 @@ export function createHero(context) {
     refs.heroWatched.hidden = !active && !home?.upNext;
     refs.heroWatched.dataset.id = item.id;
     patchWatchedButton(refs.heroWatched, item, store, true);
-    refs.hero.dataset.upNext = String(Boolean(home?.upNext));
-    refs.heroSave.hidden = !home || Boolean(home.upNext);
+    refs.heroSave.hidden = !home;
     refs.heroSave.dataset.id = item.id;
     patchSaveButton(refs.heroSave, item, store, true);
     setText(refs.heroPosition, `${state.heroCandidates.indexOf(item.id) + 1} of ${state.heroCandidates.length}`);
