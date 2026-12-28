@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T13:50:53.405Z",
+  "updatedAt": "2026-12-28T12:22:46.168Z",
   "series": [
     {
       "id": "24905",
@@ -44,6 +44,37 @@
       "year": 2022
     },
     {
+      "id": "25113",
+      "title": "Interrogator",
+      "lastKnownVideoCount": 10,
+      "videoCountIsExact": false,
+      "year": 2022
+    },
+    {
+      "id": "25161",
+      "title": "Angels of Death Original Score",
+      "lastKnownVideoCount": 33,
+      "videoCountIsExact": false
+    },
+    {
+      "id": "25163",
+      "title": "Interrogator Original Score",
+      "lastKnownVideoCount": 15,
+      "videoCountIsExact": false
+    },
+    {
+      "id": "25242",
+      "title": "Hammer & Bolter Original Score",
+      "lastKnownVideoCount": 10,
+      "videoCountIsExact": false
+    },
+    {
+      "id": "25244",
+      "title": "The Exodite Original Score",
+      "lastKnownVideoCount": 13,
+      "videoCountIsExact": false
+    },
+    {
       "id": "25337",
       "title": "Blacktalon",
       "lastKnownVideoCount": 13,
@@ -51,9 +82,22 @@
       "year": 2023
     },
     {
+      "id": "25352",
+      "title": "Iron Within Original Score",
+      "lastKnownVideoCount": 7,
+      "videoCountIsExact": false
+    },
+    {
       "id": "25401",
       "title": "Pariah Nexus",
       "lastKnownVideoCount": 4,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
+      "id": "25502",
+      "title": "Broken Lance",
+      "lastKnownVideoCount": 1,
       "videoCountIsExact": false,
       "year": 2025
     },
@@ -69,6 +113,20 @@
       "title": "Iron Within",
       "lastKnownVideoCount": 1,
       "videoCountIsExact": false
+    },
+    {
+      "id": "25647",
+      "title": "Arena of Death",
+      "lastKnownVideoCount": 9,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
+      "id": "25749",
+      "title": "Questing Nights",
+      "lastKnownVideoCount": 9,
+      "videoCountIsExact": false,
+      "year": 2025
     },
     {
       "id": "25751",
@@ -107,9 +165,22 @@
       "year": 2025
     },
     {
+      "id": "25799",
+      "title": "The Enemy Without: A Deathwatch Vignette",
+      "lastKnownVideoCount": 1,
+      "videoCountIsExact": false
+    },
+    {
       "id": "25828",
       "title": "Brainboyz",
       "lastKnownVideoCount": 9,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
+      "id": "25843",
+      "title": "Trazyn's Tesseract Trials",
+      "lastKnownVideoCount": 6,
       "videoCountIsExact": false,
       "year": 2025
     },
@@ -134,9 +205,23 @@
       "videoCountIsExact": false
     },
     {
+      "id": "29989",
+      "title": "Kill Lupercal",
+      "lastKnownVideoCount": 4,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
       "id": "31273",
       "title": "Victory Pointers",
       "lastKnownVideoCount": 11,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
+      "id": "31276",
+      "title": "Weapons & Wargear",
+      "lastKnownVideoCount": 6,
       "videoCountIsExact": false,
       "year": 2025
     },
@@ -157,13 +242,20 @@
     {
       "id": "31474",
       "title": "Astartes",
-      "lastKnownVideoCount": 2,
+      "lastKnownVideoCount": 3,
       "videoCountIsExact": false
     },
     {
       "id": "31477",
       "title": "Sigmar's Toll",
       "lastKnownVideoCount": 4,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
+      "id": "31488",
+      "title": "Tale of Four Painters",
+      "lastKnownVideoCount": 3,
       "videoCountIsExact": false,
       "year": 2025
     },
@@ -201,6 +293,12 @@
       "lastKnownVideoCount": 3,
       "videoCountIsExact": false,
       "year": 2026
+    },
+    {
+      "id": "31961",
+      "title": "Kill Lupercal – Original Score",
+      "lastKnownVideoCount": 1,
+      "videoCountIsExact": false
     }
   ],
   "videos": []
