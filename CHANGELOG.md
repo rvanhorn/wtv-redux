@@ -21,7 +21,7 @@
 - [Userscript] Pointing at a card, or reaching it with the keyboard, shows Watchlist, Mark Watched, and Details together.
   Until now a title could be marked watched only from its details.
 - [Userscript] The arrow keys move from one video to the next, across the rows of a page, and Tab offers Skip to Videos
-  before the navigation and the banner.
+  before the navigation and the banner. It goes to the first video on screen, so it keeps your place further down a page.
 
 ### Changed
 

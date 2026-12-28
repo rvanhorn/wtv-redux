@@ -48,9 +48,14 @@ export function moveBetweenCards(main, key) {
   return true;
 }
 
-/** Focus the first card, past the navigation and the controls. Returns false on a page without cards. */
-export function focusFirstCard(main) {
-  const card = visibleCards(main)[0];
+/**
+ * Focus the first card that starts on screen, so that a viewer who scrolled down or came back keeps the
+ * place. At the top of a page that is its first card. Returns false on a page without cards.
+ */
+export function focusFirstCardOnScreen(main, scroller) {
+  const cards = visibleCards(main);
+  const screenTop = scroller.getBoundingClientRect().top;
+  const card = cards.find((candidate) => candidate.getBoundingClientRect().top >= screenTop - 1) || cards.at(-1);
   card?.querySelector(MEDIA_SELECTOR).focus({ preventScroll: true });
   card?.scrollIntoView({ block: 'nearest' });
   return Boolean(card);
