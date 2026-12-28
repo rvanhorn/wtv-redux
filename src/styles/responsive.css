@@ -135,22 +135,22 @@
   #whtv-redux-app .whtv-grid:not([data-view='list']) .whtv-card {
     contain-intrinsic-size: auto 178px;
   }
-  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card,
+  #whtv-redux-app :is(.whtv-grid, .whtv-shelf-grid)[data-view='list'] .whtv-card,
   #whtv-redux-app .whtv-grid-skeleton[data-view='list'] .whtv-skeleton-card {
     grid-template-columns: 120px minmax(0, 1fr);
     gap: 12px;
   }
   /* A smaller button leaves the small artwork clear. The finger's target stays 44 pixels. */
-  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-actions {
+  #whtv-redux-app [data-view='list'] .whtv-card-actions {
     top: 4px;
     right: 4px;
     border-radius: 8px;
   }
-  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-detail {
+  #whtv-redux-app [data-view='list'] .whtv-card-detail.whtv-iconbutton {
     width: 28px;
     height: 28px;
   }
-  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-detail::after {
+  #whtv-redux-app [data-view='list'] .whtv-card-detail::after {
     inset: -8px;
   }
   #whtv-redux-app .whtv-sectionhead {

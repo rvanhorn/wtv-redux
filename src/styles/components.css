@@ -597,12 +597,12 @@
   height: 100%;
   background: var(--accent);
 }
-#whtv-redux-app .whtv-grid[data-view='list'],
+#whtv-redux-app :is(.whtv-grid, .whtv-shelf-grid)[data-view='list'],
 #whtv-redux-app .whtv-grid-skeleton[data-view='list'] {
   grid-template-columns: 1fr;
   gap: 0;
 }
-#whtv-redux-app .whtv-grid[data-view='list'] .whtv-card,
+#whtv-redux-app :is(.whtv-grid, .whtv-shelf-grid)[data-view='list'] .whtv-card,
 #whtv-redux-app .whtv-grid-skeleton[data-view='list'] .whtv-skeleton-card {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -611,7 +611,7 @@
   border-bottom: 1px solid var(--rule);
 }
 /* The line under a card is drawn as a background, so it ends with the content and not the padding. */
-#whtv-redux-app .whtv-grid[data-view='list'] .whtv-card {
+#whtv-redux-app :is(.whtv-grid, .whtv-shelf-grid)[data-view='list'] .whtv-card {
   margin: 0 -6px;
   padding: 18px 6px;
   border-bottom-color: transparent;
@@ -638,7 +638,7 @@
 #whtv-redux-app .whtv-skeleton-line:nth-child(2) {
   width: 55%;
 }
-#whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-description {
+#whtv-redux-app :is(.whtv-grid, .whtv-shelf-grid)[data-view='list'] .whtv-card-description {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

@@ -4,6 +4,7 @@ import { renderMediaGrid } from '../../../components/media-grid.js';
 import { makeElement } from '../../../utils/dom.js';
 
 const CARD_MIN_WIDTH = 240;
+const COMPACT_CARD_MIN_WIDTH = 180;
 const CARD_GAP = 20;
 const MIN_COLUMNS = 2;
 const LIST_PREVIEW = 4;
@@ -35,7 +36,8 @@ export function createShelves(context) {
 
   function measureColumns() {
     const width = state.refs.shelves.clientWidth;
-    return Math.max(MIN_COLUMNS, Math.floor((width + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP)));
+    const cardWidth = state.view === 'compact' ? COMPACT_CARD_MIN_WIDTH : CARD_MIN_WIDTH;
+    return Math.max(MIN_COLUMNS, Math.floor((width + CARD_GAP) / (cardWidth + CARD_GAP)));
   }
 
   function previewLength() {

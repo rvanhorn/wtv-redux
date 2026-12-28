@@ -3,6 +3,7 @@ import { isWatched, matchingStoreKey } from '../state/store.js';
 const NAMED_EPISODE = /^(?:Episode\s+)?(\d{1,3})\s*[-–—:]\s*(\S.*)$/i;
 const PLAIN_EPISODE = /^Episode\s+(\d{1,3})$/i;
 const DEFAULT_PART = 'Episodes';
+const UNKNOWN_PART = 'More Videos';
 
 /**
  * The number and name of an episode whose title starts with its number, such as "3 - Trail of Blood",
@@ -25,7 +26,14 @@ export function episodeTitle(item) {
 
 function partTitle(part, collectionTitle) {
   const prefix = `${collectionTitle}: `;
-  return (part.startsWith(prefix) ? part.slice(prefix.length) : part) || DEFAULT_PART;
+  return part.startsWith(prefix) ? part.slice(prefix.length) : part;
+}
+
+/** Where a video goes whose part is not known yet, such as one the homepage lists before its collection does. */
+function fallbackPart(titles) {
+  const named = [...new Set(titles.filter(Boolean))];
+  if (named.length < 2) return named[0] || DEFAULT_PART;
+  return named.includes(DEFAULT_PART) ? DEFAULT_PART : UNKNOWN_PART;
 }
 
 /**
@@ -37,8 +45,10 @@ function partTitle(part, collectionTitle) {
  */
 export function collectionSections(items, collectionTitle) {
   const parts = new Map();
+  const titleOf = (item) => partTitle(item.part || '', collectionTitle);
+  const fallback = fallbackPart(items.map(titleOf));
   for (const item of items) {
-    const title = partTitle(item.part || '', collectionTitle);
+    const title = titleOf(item) || fallback;
     if (parts.has(title)) parts.get(title).push(item);
     else parts.set(title, [item]);
   }
@@ -55,12 +65,13 @@ export function collectionSections(items, collectionTitle) {
   return sections;
 }
 
-export function watchedCount(items, store) {
-  return items.filter((item) => isWatched(store, item)).length;
-}
-
 function isFinished(item, store) {
   return isWatched(store, item) || item.progress >= 100;
+}
+
+/** How many videos are done: marked watched here, or played to the end on the site. */
+export function watchedCount(items, store) {
+  return items.filter((item) => isFinished(item, store)).length;
 }
 
 /** The next video to watch: the first unfinished one after the latest finished one, or else the first unfinished one. */

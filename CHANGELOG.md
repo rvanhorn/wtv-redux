@@ -24,6 +24,7 @@
   esbuild, Lucide, Playwright, oxlint, oxfmt, and the GitHub workflow actions.
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.
 - [Userscript] The sidebar Collections heading now uses Title Case and the main text color instead of small spaced capitals.
+- [Userscript] The Display menu also changes the shelves of a collection.
 - [Userscript] Searching, sorting, and saving stay quick with long Watchlist and Watched lists. With 330 titles in them, each
   of these actions froze the page for 5 to 28 seconds; now none freezes it for more than one second in total.
 - [Userscript] Searching, clearing a search, and sorting freeze the page for much less time when hundreds of videos are
