@@ -368,6 +368,7 @@ export function createCatalogView(context) {
         );
     } else refs.scroller.scrollTop = 0;
     if (state.detailId) context.updateDetailActions();
+    if (state.settingsOpen) context.updateSettings();
     series.observeCards(context.itemById);
   }
 

@@ -9,9 +9,11 @@ import {
   isExcludedSeriesId,
 } from '../utils/url.js';
 import { sourceKeywords } from '../api/normalize.js';
+import { COLLECTION_SORTS } from '../constants.js';
 import { makeElement } from '../utils/dom.js';
 import { actionButton } from '../components/icons.js';
 import { isAccentId } from './accent.js';
+import { usePreferences } from './preferences.js';
 import { matchingStoreKey, readStore, writeStore } from '../storage/storage.js';
 
 const BACKUP_FORMAT = 'whtv-redux';
@@ -94,8 +96,21 @@ export function validateBackup(data) {
     result.prefs.sort = prefs.sort;
   if (typeof prefs.showHero === 'boolean') result.prefs.showHero = prefs.showHero;
   if (isAccentId(prefs.accent)) result.prefs.accent = prefs.accent;
+  if (COLLECTION_SORTS.includes(prefs.collectionSort)) result.prefs.collectionSort = prefs.collectionSort;
   return result;
 }
+
+const sizeOf = (bucket) => Object.keys(bucket).length;
+const titleCount = (count, list) => `${count} ${list} ${count === 1 ? 'title' : 'titles'}`;
+
+/** What a backup holds, in words. */
+function contentsText({ saved, watched, prefs }) {
+  const lists = [titleCount(sizeOf(saved), 'Watchlist'), titleCount(sizeOf(watched), 'Watched')];
+  return sizeOf(prefs) ? `${lists.join(', ')}, and your display settings` : lists.join(' and ');
+}
+
+const skippedText = ({ skipped }) =>
+  skipped ? `. ${skipped} damaged ${skipped === 1 ? 'entry was' : 'entries were'} left out` : '';
 
 export function exportData(state, { showToast }) {
   try {
@@ -115,17 +130,17 @@ export function exportData(state, { showToast }) {
     link.download = 'WarhammerTV-lists.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(
-      `Exported ${Object.keys(clean.saved).length} favorites and ${Object.keys(clean.watched).length} watched entries${clean.skipped ? `; ${clean.skipped} invalid entries skipped` : ''}.`,
-    );
+    showToast(`Saved a backup with ${contentsText(clean)}${skippedText(clean)}`);
   } catch {
     showToast('The lists could not be exported. No data was changed.');
   }
 }
 
-export async function readImportFile(state, file, { showToast }) {
+/** Read a chosen backup and show in `area` what it holds, or what is wrong with it. Nothing is stored yet. */
+export async function readImportFile(state, file, area) {
   if (!file) return;
   state.pendingImport = null;
+  const message = makeElement('p');
   try {
     if (file.size > 5 * 1024 * 1024) throw new Error('Choose a JSON backup smaller than 5 MB.');
     let data;
@@ -136,45 +151,55 @@ export async function readImportFile(state, file, { showToast }) {
     }
     const clean = validateBackup(data);
     state.pendingImport = clean;
-    const area = state.refs.dialog.querySelector('[data-import-preview]');
-    if (!area) return;
-    area.replaceChildren(
-      makeElement(
-        'p',
-        '',
-        `${Object.keys(clean.saved).length} watchlist entries · ${Object.keys(clean.watched).length} watched entries · ${clean.skipped} invalid entries skipped. Existing lists will be kept.`,
-      ),
-      actionButton('confirm-import', 'Merge Into My Lists', 'check', 'whtv-button whtv-primary'),
+    const change = sizeOf(clean.prefs) ? ' Your display settings change to those in the file.' : '';
+    message.textContent = `${file.name} holds ${contentsText(clean)}${skippedText(clean)}. Nothing in your lists is removed.${change}`;
+    const actions = makeElement('div', 'whtv-actions');
+    actions.append(
+      actionButton('confirm-import', 'Add to My Lists', 'check', 'whtv-button whtv-primary'),
+      actionButton('cancel-import', 'Cancel'),
     );
-    area.hidden = false;
+    area.replaceChildren(message, actions);
   } catch (error) {
-    const area = state.refs.dialog?.querySelector('[data-import-preview]');
-    if (area) {
-      area.hidden = false;
-      area.textContent = error.message;
-    }
-    showToast(error.message);
+    message.setAttribute('role', 'alert');
+    message.textContent = `${file.name} was not added. ${error.message}`;
+    area.replaceChildren(message);
   }
+  area.dataset.failed = String(!state.pendingImport);
+  area.hidden = false;
 }
 
-export function applyImport(state, { renderCatalog, showToast, closeDialog }) {
+export function applyImport(state, { renderCatalog, showToast }) {
   const data = state.pendingImport;
-  if (!data) return;
+  if (!data) return false;
+  const before = readStore();
   const store = readStore();
+  const added = { saved: 0, watched: 0 };
   for (const bucket of ['saved', 'watched'])
     for (const [id, entry] of Object.entries(data[bucket])) {
       const key = matchingStoreKey(store[bucket], entry.snapshot);
       const old = key ? store[bucket][key] : null;
+      if (!old) added[bucket] += 1;
       const stamp = bucket === 'saved' ? 'savedAt' : 'watchedAt';
       if (!old || Number(entry[stamp]) >= Number(old[stamp] || 0)) {
         if (key && key !== id) delete store[bucket][key];
         store[bucket][id] = entry;
       }
     }
-  if (!writeStore(state, store, showToast)) return;
+  Object.assign(store.prefs, data.prefs);
+  if (!writeStore(state, store, showToast)) return false;
   state.pendingImport = null;
-  if (closeDialog) closeDialog();
-  else state.refs.dialog.close();
+  usePreferences(state, store.prefs);
   renderCatalog({ preserveScroll: true });
-  showToast('Watchlist and watched entries imported. Existing entries retained.');
+  const message =
+    added.saved || added.watched
+      ? `Added ${titleCount(added.saved, 'Watchlist')} and ${titleCount(added.watched, 'Watched')}`
+      : 'Your lists already held every title in the file';
+  showToast(message, () => {
+    const { saved, watched, prefs } = before;
+    if (!writeStore(state, { ...readStore(), saved, watched, prefs }, showToast)) return;
+    usePreferences(state, prefs);
+    renderCatalog({ preserveScroll: true });
+    showToast('Change undone');
+  });
+  return true;
 }

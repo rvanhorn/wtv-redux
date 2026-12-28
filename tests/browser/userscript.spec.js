@@ -502,12 +502,10 @@ test('refreshes stored artwork from settings', async ({ page }) => {
   await expect.poll(() => storedArtworkHrefs(page)).toEqual([artworkHref(201), '']);
 
   await page.getByRole('button', { name: 'Settings' }).first().click();
-  await page
-    .getByRole('dialog', { name: 'Settings' })
-    .locator('.whtv-setting', { hasText: 'Artwork' })
-    .getByRole('button', { name: 'Refresh' })
-    .click();
-  await expect(page.locator('.whtv-toast')).toContainText('Stored artwork cleared');
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  await dialog.getByRole('tab', { name: 'Catalog' }).click();
+  await dialog.getByRole('button', { name: 'Load Images Again' }).click();
+  await expect(page.locator('.whtv-toast')).toContainText('Each collection loads its images again');
   await expect.poll(() => seriesRequests).toEqual(['/series/101.data', '/series/101.data']);
   await expect(page.locator('.whtv-card[data-id^="video:201:"] .whtv-card-img')).toHaveClass(/whtv-img-loaded/);
   await expect.poll(() => storedArtworkHrefs(page)).toEqual([artworkHref(201), '']);
@@ -1177,9 +1175,11 @@ test('applies the chosen accent to selected controls', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText('Loaded on this page')).toHaveCount(0);
-  await expect(dialog.getByRole('button', { name: 'Original Site' })).toHaveCount(0);
+  await dialog.getByRole('tab', { name: 'Help and About' }).click();
+  await dialog.getByRole('button', { name: 'About', exact: true }).click();
   await expect(dialog.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', /^https:\/\/github\.com\//);
-  await expect(dialog.getByRole('link', { name: 'Changelog' })).toHaveAttribute('href', /\/CHANGELOG\.md$/);
+  await expect(dialog.getByRole('link', { name: "What's New" })).toHaveAttribute('href', /\/CHANGELOG\.md$/);
+  await dialog.getByRole('tab', { name: 'Display' }).click();
   await dialog.getByRole('radio', { name: 'Crimson' }).check({ force: true });
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -1187,7 +1187,7 @@ test('applies the chosen accent to selected controls', async ({ page }) => {
   const app = page.locator('#whtv-redux-app');
   await expect(app).toHaveAttribute('data-accent', 'crimson');
   await expect(app.locator('.whtv-navbutton[aria-current="page"]').first()).toHaveCSS('color', 'rgb(255, 107, 107)');
-  await expect(app.locator('.whtv-segment:not([hidden]) button[aria-pressed="true"]')).toHaveCSS(
+  await expect(app.locator('.whtv-toolbar .whtv-segment:not([hidden]) button[aria-pressed="true"]')).toHaveCSS(
     'color',
     'rgb(255, 107, 107)',
   );

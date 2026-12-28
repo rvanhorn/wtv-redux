@@ -121,6 +121,18 @@ export function sortEntries(isSearch) {
   ];
 }
 
+export const COLLECTION_SORT_ENTRIES = [
+  ['page', 'Page Order'],
+  ['alphabetical', 'Title: A–Z'],
+  ['updated', 'Recently Updated'],
+];
+
+export const VIEW_ENTRIES = [
+  ['grid', 'Comfortable Grid', 'browse'],
+  ['compact', 'Compact Grid', 'compact'],
+  ['list', 'Detailed List', 'list'],
+];
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // The ring's stroke animation is the rotation timer: app.js advances the slide on its animationend event.
@@ -169,11 +181,7 @@ export function createShell(state) {
   sortToggle.append(icon('sort'));
   const sortOptions = makeElement('fieldset', 'whtv-sort-options');
   sortOptions.append(makeElement('legend', '', 'Sort Collections'));
-  for (const [value, label] of [
-    ['page', 'Page Order'],
-    ['alphabetical', 'Title: A–Z'],
-    ['updated', 'Recently Updated'],
-  ]) {
+  for (const [value, label] of COLLECTION_SORT_ENTRIES) {
     const option = makeElement('label');
     const input = makeElement('input');
     input.type = 'radio';
@@ -349,17 +357,7 @@ export function createShell(state) {
     return button;
   });
   const sortControl = makeChoiceMenu('Sort', 'sort', sortEntries(false), 'sort', state.sort);
-  const viewControl = makeChoiceMenu(
-    'Display',
-    'browse',
-    [
-      ['grid', 'Comfortable Grid', 'browse'],
-      ['compact', 'Compact Grid', 'compact'],
-      ['list', 'Detailed List', 'list'],
-    ],
-    'view',
-    state.view,
-  );
+  const viewControl = makeChoiceMenu('Display', 'browse', VIEW_ENTRIES, 'view', state.view);
   const filterPanel = makeElement('div', 'whtv-filterpanel');
   const categoryControl = makeChoiceMenu('Category', 'film', [], 'category', state.category);
   const yearControl = makeChoiceMenu('Year', 'calendar', [], 'year', state.year);

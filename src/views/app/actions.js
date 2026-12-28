@@ -1,19 +1,34 @@
 import { COLLECTION_SORTS, OTHER_VIDEOS, PLAYER_PATH, SERIES_CACHE_KEY, STORAGE_KEY } from '../../constants.js';
 import { setText } from '../../components/icons.js';
 import { applyAccent } from '../../features/accent.js';
-import { clearOpened, rememberOpened } from '../../features/continue-watching.js';
+import { clearList } from '../../features/clear-list.js';
+import { rememberOpened } from '../../features/continue-watching.js';
 import { toggleSaved } from '../../features/favorites.js';
 import { applyImport, exportData } from '../../features/import-export.js';
 import { filterItems } from '../../features/metadata.js';
+import { resetDisplay } from '../../features/preferences.js';
 import { isSearching, matchesSearch, searchTerms } from '../../features/search.js';
 import { toggleWatched } from '../../features/watched.js';
 import { placeOf } from '../../router/routes.js';
 import { readStore, resetFilters, savePreference } from '../../state/store.js';
 import { PHONE_QUERY } from '../../utils/dom.js';
-import { stableItemId } from '../../utils/url.js';
+import { episodeKey, stableItemId } from '../../utils/url.js';
 import { CARD_SELECTOR, focusFirstCardOnScreen, moveBetweenCards, visibleCards } from './_components/card-focus.js';
 
 const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view', 'season'];
+// These can take away or replace the button that ran them.
+const FOCUS_KEEPING_ACTIONS = [
+  'save',
+  'watched',
+  'reset',
+  'undo',
+  'dismiss-toast',
+  'refresh',
+  'retry-series',
+  'clear-list',
+  'confirm-import',
+  'cancel-import',
+];
 
 /** Event handlers for buttons, filter controls, keyboard shortcuts, and in-app catalog links. */
 export function createActionHandlers(context) {
@@ -62,7 +77,8 @@ export function createActionHandlers(context) {
     if (key === 'collectionSort') {
       state.collectionSort = COLLECTION_SORTS.includes(target.value) ? target.value : 'page';
       savePreference(state, key, state.collectionSort, context.showToast);
-      closeChosenMenu(state.refs.collectionSort);
+      const sortMenu = target.closest('.whtv-collection-sort');
+      if (sortMenu) closeChosenMenu(sortMenu);
       context.renderCatalog({ preserveScroll: true });
       return;
     }
@@ -97,7 +113,25 @@ export function createActionHandlers(context) {
     setText(button.querySelector('span'), state.heroPaused ? 'Resume' : 'Pause');
   }
 
-  function clearSeriesCountCache(message = 'Series count cache cleared. Visible series will be checked again.') {
+  /** Ask Warhammer TV for its homepage again and say how many videos that added. */
+  async function checkForNewVideos() {
+    if (state.isCheckingCatalog) return;
+    const known = new Set(context.allVideoItems().map(episodeKey));
+    state.isCheckingCatalog = true;
+    context.beginLoading({ forceApi: true });
+    await context.client.load();
+    state.isCheckingCatalog = false;
+    if (!state.mounted) return;
+    context.renderCatalog({ preserveScroll: true });
+    if (state.apiStatus === 'failed') {
+      context.showToast('Warhammer TV could not be reached. Try again in a moment.');
+      return;
+    }
+    const added = context.allVideoItems().filter((item) => !known.has(episodeKey(item))).length;
+    context.showToast(added ? `${added} new ${added === 1 ? 'video' : 'videos'} found` : 'No new videos');
+  }
+
+  function clearSeriesCountCache(message = 'Episodes are being counted again') {
     const { series } = context;
     for (const [key, value] of state.seriesData)
       if (!state.seriesPending.has(key) && value.status !== 'loading') state.seriesData.delete(key);
@@ -105,7 +139,6 @@ export function createActionHandlers(context) {
       localStorage.removeItem(SERIES_CACHE_KEY);
     } catch {}
     state.seriesAutoCount = 0;
-    context.closeDialog();
     context.renderCatalog({ preserveScroll: true });
     if (state.activeSeriesId) series.queue(series.activeSeries(), true);
     context.refreshKnownSeries();
@@ -114,7 +147,7 @@ export function createActionHandlers(context) {
 
   async function refreshArtwork() {
     await context.catalog.clearArtwork();
-    clearSeriesCountCache('Stored artwork cleared. Series fetch their artwork again when opened.');
+    clearSeriesCountCache('Each collection loads its images again when you open it');
   }
 
   /** Home shows no filters, so those of a search made there end with it. */
@@ -204,13 +237,12 @@ export function createActionHandlers(context) {
       // Without its search Home has no list, so there is nothing to keep in place.
       if (state.mode === 'home') renderCatalog({ preserveScroll: false });
       else context.renderFilterChange();
-    } else if (action === 'clear-opened') {
-      if (clearOpened(state, showToast)) {
-        closeDialog();
-        renderCatalog({ preserveScroll: true });
-        showToast('Opened videos cleared.');
-      }
-    } else if (action === 'keyword') {
+    } else if (action === 'clear-list') clearList(state, button.dataset.list, { renderCatalog, showToast });
+    else if (action === 'reset-display') resetDisplay(state, { renderCatalog, showToast });
+    else if (action === 'settings-group') context.showSettingsGroup(button.dataset.group);
+    else if (action === 'help-page') context.showHelpPage(button.dataset.page);
+    else if (action === 'check-catalog') void checkForNewVideos();
+    else if (action === 'keyword') {
       router.navigate('catalog');
       resetFilters(state);
       state.query = button.dataset.keyword || '';
@@ -221,10 +253,8 @@ export function createActionHandlers(context) {
     else if (action === 'close-dialog') closeDialog();
     else if (action === 'settings') context.openSettings(button);
     else if (action === 'original') leaveForOriginalSite();
-    else if (action === 'refresh') {
-      closeDialog();
-      context.beginLoading('Refreshing catalog…', false, true);
-    } else if (action === 'hero-prev' || action === 'hero-next') context.advanceHero(action === 'hero-next' ? 1 : -1);
+    else if (action === 'refresh') context.beginLoading({ forceApi: true });
+    else if (action === 'hero-prev' || action === 'hero-next') context.advanceHero(action === 'hero-next' ? 1 : -1);
     else if (action === 'hero-pause') toggleHeroPause(button);
     else if (action === 'dismiss-toast') {
       state.refs.toast.hidden = true;
@@ -235,8 +265,12 @@ export function createActionHandlers(context) {
       if (undo) undo();
     } else if (action === 'export') exportData(state, { showToast });
     else if (action === 'import') state.refs.dialog.querySelector('[data-import-file]')?.click();
-    else if (action === 'confirm-import') applyImport(state, { renderCatalog, showToast, closeDialog });
-    else if (action === 'retry-series' && item) {
+    else if (action === 'confirm-import') {
+      if (applyImport(state, { renderCatalog, showToast })) context.hideImportPreview();
+    } else if (action === 'cancel-import') {
+      state.pendingImport = null;
+      context.hideImportPreview();
+    } else if (action === 'retry-series' && item) {
       const seriesId = series.seriesId(item);
       state.seriesData.delete(seriesId);
       series.queue(item, true);
@@ -244,8 +278,7 @@ export function createActionHandlers(context) {
       context.refreshSeriesDetails(seriesId);
     } else if (action === 'clear-count-cache') clearSeriesCountCache();
     else if (action === 'refresh-artwork') void refreshArtwork();
-    if (['save', 'watched', 'reset', 'undo', 'dismiss-toast', 'refresh', 'retry-series'].includes(action))
-      keepFocus(button, cardIndex);
+    if (FOCUS_KEEPING_ACTIONS.includes(action)) keepFocus(button, cardIndex);
   }
 
   function installKeyboardShortcuts() {

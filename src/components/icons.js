@@ -4,6 +4,7 @@ import {
   Bookmark,
   Check,
   Calendar,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -11,13 +12,17 @@ import {
   Ellipsis,
   ExternalLink,
   Film,
+  Gauge,
   Grid2X2,
   Grid3X3,
   House,
+  Image,
   Info,
   List,
+  Palette,
   Play,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings2,
   SlidersHorizontal,
@@ -54,6 +59,11 @@ const ICON_NODES = {
   download: Download,
   upload: Upload,
   clock: Clock,
+  down: ChevronDown,
+  image: Image,
+  palette: Palette,
+  undo: RotateCcw,
+  speed: Gauge,
 };
 
 export function icon(name) {
@@ -101,8 +111,9 @@ export function setImage(image, url) {
   image.dataset.url = url || '';
   image.hidden = !url;
   image.classList.remove('whtv-img-loaded');
+  // Firefox keeps painting the old picture until the new one arrives, unless the old address goes first.
+  image.removeAttribute('src');
   if (url) image.src = url;
-  else image.removeAttribute('src');
   if (url && image.complete && image.naturalWidth > 4) image.classList.add('whtv-img-loaded');
 }
 export function createImage(className, lazy = true) {

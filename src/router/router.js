@@ -172,7 +172,7 @@ export function createRouter(state, handlers) {
       openAddress();
       handlers.restoreScroll(nextRoute, 0);
     } else handlers.removeApp();
-    handlers.beginLoading('Loading Warhammer TV data…', true);
+    handlers.beginLoading({ reset: true });
     if (state.activeSeriesId) handlers.queueSeries(handlers.activeSeries(), true);
   }
 
