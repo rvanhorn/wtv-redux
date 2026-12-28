@@ -46,7 +46,6 @@ export function createCatalogView(context) {
     const { series } = context;
     const refs = state.refs;
     const item = series.activeSeries();
-    refs.seriesActions.hidden = !item;
     refs.backBrowse.hidden = !item;
     if (item) setText(refs.backBrowse.querySelector('span'), PLACE_NAMES[context.router.previousPlace()]);
     // An SVG element has no `hidden` property, so set the attribute.
@@ -56,6 +55,7 @@ export function createCatalogView(context) {
     refs.filterPanel.hidden = Boolean(item);
     if (!item) {
       refs.seasonControl.menu.hidden = true;
+      refs.seriesNotice.hidden = true;
       return;
     }
     const id = series.seriesId(item);
@@ -66,6 +66,37 @@ export function createCatalogView(context) {
     // With no episode to show, the empty panel explains the failure and offers its own Retry.
     const isIncomplete = Boolean(episodes.length) && (record?.status === 'failed' || Boolean(record?.partial));
     refs.seriesNotice.hidden = !isIncomplete;
+  }
+
+  /** What the sidebar's count of a show holds besides its numbered episodes, or nothing when there is no more. */
+  function videoSummary({ sections }) {
+    const countOf = (isStory) =>
+      sections.filter((section) => section.isStory === isStory).reduce((sum, section) => sum + section.items.length, 0);
+    const [episodes, others] = [countOf(true), countOf(false)];
+    if (!episodes || !others) return '';
+    return `${episodes + others} videos: ${countText(episodes, 'episode')} and ${countText(others, 'other video')}`;
+  }
+
+  /**
+   * Put the controls and the lists of this page in order. The controls of a collection stand on the line of
+   * its title, after the link that skips them. Only what is out of place moves, because a move drops the focus.
+   */
+  function arrangePage({ isToolbarInHead, isSearch, isEmptyList }) {
+    const { pagehead, skipLink, toolbar, sectionhead, shelves, empty, gridSkeleton } = state.refs;
+    if (isToolbarInHead && toolbar.parentElement !== pagehead) pagehead.append(skipLink, toolbar);
+    else if (!isToolbarInHead && skipLink.parentElement === pagehead) pagehead.after(skipLink);
+    // The collections that match a search stand above its videos. An empty list says so before it suggests anything.
+    const order = isSearch
+      ? [toolbar, shelves, sectionhead, empty]
+      : isEmptyList
+        ? [sectionhead, toolbar, empty, shelves]
+        : [sectionhead, toolbar, shelves, empty];
+    let next = gridSkeleton;
+    for (const element of order.reverse()) {
+      if (isToolbarInHead && element === toolbar) continue;
+      if (element.nextElementSibling !== next) next.before(element);
+      next = element;
+    }
   }
 
   /** Why the grid is empty. `items` holds the titles this view had before its filters and search. */
@@ -185,7 +216,9 @@ export function createCatalogView(context) {
       : isAllVideos && state.category === OTHER_VIDEOS
         ? OTHER_VIDEOS
         : PLACE_NAMES[place];
-    const isRowList = place === 'collections' && !active && matchMedia(PHONE_QUERY).matches;
+    const isPhone = matchMedia(PHONE_QUERY).matches;
+    const isCollections = place === 'collections' && !active;
+    const isRowList = isCollections && isPhone;
     const view = isRowList ? 'rows' : state.view;
     const page = isRowList ? 'collection-rows' : mode;
     if (refs.main.dataset.page !== page) setFiltersOpen(refs, false);
@@ -204,16 +237,20 @@ export function createCatalogView(context) {
     });
     setText(refs.pageTitle, !search ? name : reason === 'loading' ? 'Searching…' : search.title);
     refs.pageTitle.classList.toggle('whtv-breadcrumb-current', Boolean(active));
-    refs.pageDescription.hidden = Boolean(active || search || isHome || isRowList);
-    if (!active && !isHome)
-      setText(
-        refs.pageDescription,
-        mode !== 'catalog'
-          ? libraryDescription(mode)
-          : isAllVideos
-            ? 'Browse videos from all your collections.'
-            : homeDescription,
-      );
+    // The episodes known before a collection loads are a partial list whose artwork and order the
+    // collection's own list can replace, so placeholder cards stand in until it settles.
+    const isAwaitingCollection = Boolean(active) && state.seriesData.get(series.seriesId(active))?.status === 'loading';
+    const description = active
+      ? isPhone || isAwaitingCollection
+        ? ''
+        : videoSummary(layout)
+      : mode !== 'catalog'
+        ? libraryDescription(mode)
+        : isAllVideos
+          ? 'Browse videos from all your collections.'
+          : homeDescription;
+    refs.pageDescription.hidden = Boolean(search || isHome || isRowList || !description);
+    if (!isHome && description) setText(refs.pageDescription, description);
     // A collection of several parts holds single videos rather than the episodes of one show.
     const isDividedCollection = Boolean(layout) && !layout.hasBanner;
     const noun = isDividedCollection
@@ -246,17 +283,14 @@ export function createCatalogView(context) {
                 ? 'Your Viewing History'
                 : 'Explore the Catalog',
     );
-    // The episodes known before a collection loads are a partial list whose artwork and order the
-    // collection's own list can replace, so placeholder cards stand in until it settles.
-    const isAwaitingCollection = Boolean(active) && state.seriesData.get(series.seriesId(active))?.status === 'loading';
-    setText(
-      refs.resultCount,
-      isAwaitingCollection
-        ? 'Loading episodes…'
-        : reason === 'loading'
-          ? ''
-          : `${countText(visible.length, noun)}${isAllVideos && isLoadingAnySeries() ? ' · Loading collections…' : ''}`,
-    );
+    const resultCount = isAwaitingCollection
+      ? 'Loading episodes…'
+      : reason === 'loading'
+        ? ''
+        : `${countText(visible.length, noun)}${isAllVideos && isLoadingAnySeries() ? ' · Loading collections…' : ''}`;
+    setText(refs.resultCount, resultCount);
+    // Without a filter this is the count beside the page title.
+    refs.resultCount.hidden = !refs.pageCount.hidden && resultCount === refs.pageCount.textContent;
     refs.resultCount.classList.toggle('whtv-resultcount-emphasis', Boolean(active));
     if (refs.searchInput.value !== state.query) refs.searchInput.value = state.query;
     refs.searchClear.hidden = !state.query;
@@ -283,7 +317,7 @@ export function createCatalogView(context) {
       !['home', 'catalog'].includes(mode) ||
       state.apiStatus !== 'failed' ||
       !(items.length || hasResults);
-    context.renderHero(isRowList ? [] : visible, layout, home);
+    context.renderHero(isRowList ? [] : visible, layout, home, isCollections ? context.newestReleases() : null);
     const isSkeleton = isAwaitingCollection || (Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter'));
     const wasHidden = refs.grid.hidden;
     renderEmpty(state, isSkeleton ? '' : reason, active);
@@ -297,11 +331,7 @@ export function createCatalogView(context) {
     // Each shelf has its own heading and count.
     refs.sectionhead.hidden = isGridReplaced || isHome || isEmptyList || isRowList;
     refs.toolbar.hidden = isHome || isEmptyList;
-    const headTarget = search ? refs.empty : refs.toolbar;
-    if (refs.sectionhead.nextElementSibling !== headTarget) headTarget.before(refs.sectionhead);
-    // An empty list says so before it suggests anything.
-    if (isEmptyList) refs.empty.after(refs.shelves);
-    else if (refs.empty.nextElementSibling === refs.shelves) refs.toolbar.after(refs.shelves);
+    arrangePage({ isToolbarInHead: Boolean(active) && !isPhone, isSearch: Boolean(search), isEmptyList });
     context.renderShelves(shelves, store);
     refs.grid.hidden = Boolean(reason) || isSkeleton || isGridReplaced;
     refs.grid.setAttribute('aria-busy', String(reason === 'loading' || isAwaitingCollection));

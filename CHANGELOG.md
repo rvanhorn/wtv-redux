@@ -40,6 +40,9 @@
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.
 - [Userscript] The sidebar Collections heading now uses Title Case and the main text color instead of small spaced capitals.
 - [Userscript] The link above a collection's title leads back to the page you came from, such as Home or My Watchlist.
+- [Userscript] The banner on the Collections page goes through the collections with a new release and names that release.
+- [Userscript] Parts, Sort, and Display stand beside a collection's title, so its videos start higher up.
+- [Userscript] The Collections filter is called Category, because it lists categories such as New Releases.
 - [Userscript] The Display menu also changes the shelves of a collection.
 - [Userscript] Searching, sorting, and saving stay quick with long Watchlist and Watched lists. With 330 titles in them, each
   of these actions froze the page for 5 to 28 seconds; now none freezes it for more than one second in total.
@@ -55,6 +58,10 @@
   a collection on screen, or open Home, All Videos, or a collection at the top.
 - [Userscript] All Videos, My Watchlist, Watched, and collections stay open when you are signed out. Before, the page turned
   into Home about two seconds after loading, when Warhammer TV changed the address to its sign-in page.
+- [Userscript] Warhammer+ Trailers shows its artwork, like any collection whose artwork is only on its own page.
+- [Userscript] A show with more videos than numbered episodes says so under its title, such as 14 videos: 10 episodes and 4
+  other videos. Before, the sidebar and the page gave different counts without a reason.
+- [Userscript] Pages no longer show the same count twice, and a collection's banner no longer repeats the page title.
 - [Userscript] A collection that is fully listed no longer counts as incomplete because the site has no such season. Opening
   one after a reload loaded it again.
 - [Userscript] The catalog loads its full data again after Warhammer TV rebuilt its site in December 2026. Episode years,

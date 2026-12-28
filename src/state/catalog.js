@@ -59,6 +59,7 @@ function normalizeSeries(value, fallbackVerifiedAt = '') {
     lastVerifiedAt: timestamp(value.lastVerifiedAt, fallbackVerifiedAt),
     releaseDate: date(value.releaseDate),
     year: Number.isInteger(value.year) && value.year >= 1800 && value.year <= 2200 ? value.year : null,
+    image: typeof value.image === 'string' ? imageHref(value.image) : '',
   };
 }
 
@@ -159,6 +160,7 @@ export function createCatalogStore({ state, onChange }) {
       videoCountIsExact: hasCount ? primary.videoCountIsExact === true : (secondary?.videoCountIsExact ?? false),
       releaseDate: primary.releaseDate || secondary?.releaseDate || '',
       year: primary.year ?? secondary?.year ?? null,
+      image: primary.image || secondary?.image || '',
     });
     return incomingWins;
   }
@@ -256,6 +258,7 @@ export function createCatalogStore({ state, onChange }) {
           lastVerifiedAt: verifiedAt,
           releaseDate: item.releaseDate,
           year: item.year,
+          image: item.image,
         });
         if (record && mergeSeries(record, true)) seriesRecords.push(state.catalogSeries.get(record.id));
       } else if (item.type === 'Episode') {
@@ -283,6 +286,13 @@ export function createCatalogStore({ state, onChange }) {
   }
 
   async function clearArtwork() {
+    const seriesRecords = [];
+    for (const [id, record] of state.catalogSeries) {
+      if (!record.image) continue;
+      const cleared = { ...record, image: '' };
+      state.catalogSeries.set(id, cleared);
+      seriesRecords.push(cleared);
+    }
     const videoRecords = [];
     for (const [id, record] of state.catalogVideos) {
       if (record.image === null) continue;
@@ -290,7 +300,7 @@ export function createCatalogStore({ state, onChange }) {
       state.catalogVideos.set(id, cleared);
       videoRecords.push(cleared);
     }
-    await persist([], videoRecords);
+    await persist(seriesRecords, videoRecords);
   }
 
   function learnItems(items) {
@@ -313,6 +323,7 @@ export function createCatalogStore({ state, onChange }) {
       lastVerifiedAt: verifiedAt,
       releaseDate: result.releaseDate,
       year: result.year,
+      image: result.image,
     });
     const { videoRecords } = recordsFromItems(
       (result.episodes || []).map((episode) => ({ ...episode, parentSeriesId: normalizedId })),
@@ -334,6 +345,7 @@ export function createCatalogStore({ state, onChange }) {
       order: 900000 + index,
       year: record.year,
       releaseDate: record.releaseDate,
+      image: record.image,
       dataSource: 'catalog',
     };
   }

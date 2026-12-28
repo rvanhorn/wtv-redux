@@ -170,8 +170,11 @@ Numbered episodes are rows instead: number, artwork, title and summary, runtime,
 Banner copy stays readable over any artwork, white included: 3:1 for the title and 4.5:1 for the
 rest. The shade and the text shadow in `views.css` provide it. A toast that appears while a dialog is
 open sits inside the dialog, because everything outside it cannot be pressed. A page that loaded only
-in part says so in a notice with the button that tries again: under the title of All Videos, and on
-the first line of a collection's toolbar.
+in part says so in a notice under its title, with the button that tries again.
+
+The Parts, Sort, and Display controls of a collection stand on the line of its title. On a phone they
+keep a row above the videos. A count or a name stands once on a page: where a show holds more than its
+numbered episodes, the line under its title explains the sidebar's count.
 
 ## Interaction
 

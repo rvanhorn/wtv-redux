@@ -117,7 +117,7 @@ export function sortEntries(isSearch) {
     ['duration', 'Runtime: Shortest', 'clock'],
     ['saved', 'Recently Saved', 'bookmark'],
     ['unwatched', 'Unwatched First', 'watched'],
-    ['category', 'Collection', 'film'],
+    ['category', 'Category', 'film'],
   ];
 }
 
@@ -244,7 +244,8 @@ export function createShell(state) {
   pagecopy.append(breadcrumb, pageDescription);
   pagehead.append(pagecopy, pageCount);
   // A navigation focuses the page title, so the next stop skips the banner and the controls.
-  main.append(pagehead, makeSkipLink());
+  const skipLink = makeSkipLink();
+  main.append(pagehead, skipLink);
   const seasonControl = makeChoiceMenu('Parts', 'film', [['all', 'All Parts']], 'season', state.season);
   choiceMenus.push(seasonControl.menu);
   // A notice says what is missing from a page that could only load in part, with the button that tries again.
@@ -256,14 +257,11 @@ export function createShell(state) {
   };
   const seriesRetry = actionButton('retry-series', 'Retry Details', 'refresh');
   const seriesNotice = makeNotice('Some videos could not be loaded.', seriesRetry);
-  const seriesActions = makeElement('div', 'whtv-series-actions');
-  seriesActions.hidden = true;
-  seriesActions.append(seriesNotice);
   const homeNotice = makeNotice(
     'The homepage list could not be loaded, so new releases may be missing.',
     actionButton('refresh', 'Retry', 'refresh'),
   );
-  main.append(homeNotice);
+  main.append(homeNotice, seriesNotice);
   const hero = makeElement('section', 'whtv-hero');
   hero.setAttribute('aria-label', 'Featured Title');
   hero.hidden = true;
@@ -363,7 +361,7 @@ export function createShell(state) {
     state.view,
   );
   const filterPanel = makeElement('div', 'whtv-filterpanel');
-  const categoryControl = makeChoiceMenu('Collections', 'film', [], 'category', state.category);
+  const categoryControl = makeChoiceMenu('Category', 'film', [], 'category', state.category);
   const yearControl = makeChoiceMenu('Year', 'calendar', [], 'year', state.year);
   const statusControl = makeChoiceMenu(
     'Viewing Status',
@@ -385,7 +383,6 @@ export function createShell(state) {
     setFiltersOpen({ toolbar, filterToggle }, toolbar.dataset.filters !== 'open'),
   );
   toolbar.append(
-    seriesActions,
     scopes,
     types,
     filterToggle,
@@ -445,7 +442,6 @@ export function createShell(state) {
     main,
     backBrowse,
     breadcrumbSeparator,
-    seriesActions,
     seasonControl,
     seriesRetry,
     seriesNotice,
@@ -458,6 +454,8 @@ export function createShell(state) {
     searchInput,
     searchKey,
     searchClear,
+    pagehead,
+    skipLink,
     pageTitle,
     pageDescription,
     pageCount,

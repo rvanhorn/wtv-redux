@@ -114,6 +114,8 @@ export function normalizeSeriesPayload(payload, item) {
     description:
       fieldText(extensions.description) || fieldText(hero?.summary) || metadata?.description || item.description || '',
     releaseDate: dateValue(extensions.release_date) || metadata?.releaseDate || '',
+    // The page lists its own collection too, as a video, with the artwork the homepage can lack.
+    image: all.find((entry) => entry.sourceId === id)?.image || item.image || '',
     failedFeeds: failed,
     // A page whose seasons are all missing describes nothing to watch.
     usable: values.length > 0 || (!failed && !feeds.some(isMissingSeason) && (Boolean(hero) || declared === 0)),
@@ -291,6 +293,7 @@ export function createSeriesService({
     for (const item of [...state.apiItems, ...state.items].filter(
       (candidate) => candidate.type === 'Series' && seriesId(candidate) === id,
     )) {
+      if (result.image && !item.image) item.image = result.image;
       if (result.year && !item.year) item.year = result.year;
       if (result.description && !item.description) item.description = result.description;
       if (result.releaseDate) item.releaseDate = result.releaseDate;

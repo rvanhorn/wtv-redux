@@ -129,7 +129,7 @@ export function createCollectionsNav(context) {
     });
     syncChoiceMenu(
       state.refs.categoryControl,
-      names.map((name) => [name, `${name === ALL_TITLES ? 'All Collections' : name} (${counts.get(name) || 0})`]),
+      names.map((name) => [name, `${name === ALL_TITLES ? 'All Categories' : name} (${counts.get(name) || 0})`]),
       state.category,
     );
     const years = [...new Set(items.map((item) => item.year).filter(Boolean))]

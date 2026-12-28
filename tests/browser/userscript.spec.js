@@ -143,15 +143,15 @@ test('turns a collection hero into one useful item with direct context', async (
   });
 
   await openFixture(page);
-  await page
-    .getByRole('navigation', { name: 'Collections on this page' })
-    .getByRole('button', { name: /^Example Series/ })
-    .click();
-
   const hero = page.locator('.whtv-hero');
-  await expect(hero.locator('.whtv-herotitle')).toHaveText('Example Battle');
   const collectionLink = hero.getByRole('link', { name: 'Example Series' });
   await expect(collectionLink).toHaveAttribute('href', /\/series\/101$/);
+  await collectionLink.click();
+  await expect(page.getByRole('heading', { name: 'Example Series', level: 1 })).toBeVisible();
+
+  await expect(hero.locator('.whtv-herotitle')).toHaveText('Example Battle');
+  // Owner's request: on the page of the collection, the banner does not repeat the page title.
+  await expect(collectionLink).toBeHidden();
   await expect(hero.locator('.whtv-metadata')).toContainText('2025');
   await expect(hero.locator('.whtv-metadata')).toContainText('24 min');
   await expect(hero.locator('.whtv-metadata')).toContainText('Topics: Warhammer');
@@ -163,9 +163,6 @@ test('turns a collection hero into one useful item with direct context', async (
   await page.getByRole('dialog').getByRole('button', { name: 'Mark Watched' }).click();
   await page.getByRole('button', { name: 'Close Details' }).click();
   await expect(hero.locator('.whtv-herotitle')).toHaveText('Example Reinforcements');
-
-  await collectionLink.click();
-  await expect(page.getByRole('heading', { name: 'Example Series', level: 1 })).toBeVisible();
 });
 
 test('keeps long sidebar labels separate from counts and artwork inside its frame', async ({ page }) => {
@@ -267,7 +264,7 @@ test('keeps partial collection counts tied to available videos', async ({ page }
   await expect(page.locator('.whtv-pagecount')).toBeHidden();
   await expect(page.locator('.whtv-resultcount')).toHaveText('2 episodes');
   await expect(page.locator('.whtv-series-panel')).toHaveCount(0);
-  await expect(page.locator('.whtv-toolbar .whtv-series-actions')).toBeVisible();
+  await expect(page.locator('.whtv-notice', { hasText: 'Some videos could not be loaded.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open site series page' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Filters' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Retry Details' })).toBeVisible();
@@ -590,7 +587,7 @@ test('ignores direct overlay navigation to the excluded series', async ({ page }
   await waitForCatalog(page);
 
   await expect(page.getByRole('heading', { name: 'All Videos', level: 1 })).toBeVisible();
-  await expect(page.locator('.whtv-series-actions')).toBeHidden();
+  await expect(page.locator('.whtv-notice', { hasText: 'Some videos could not be loaded.' })).toBeHidden();
   await expect(page.locator('a[href*="/series/25852"]')).toHaveCount(0);
 });
 
@@ -784,8 +781,8 @@ test('uses compact controls and icon menus for catalog display choices', async (
   expect(standardControlStyles.utilityBorder).toBe(standardControlStyles.menuBorder);
   await expect(page.locator('.whtv-topbar-actions .whtv-topbar-action')).toHaveText(['Settings', 'Original Site']);
 
-  await expect(page.locator('.whtv-choice-menu summary[aria-label="Collections"]')).toBeVisible();
-  await expect(page.locator('.whtv-choice-menu summary[aria-label="Collections"]')).toHaveCSS('min-height', '36px');
+  await expect(page.locator('.whtv-choice-menu summary[aria-label="Category"]')).toBeVisible();
+  await expect(page.locator('.whtv-choice-menu summary[aria-label="Category"]')).toHaveCSS('min-height', '36px');
 
   const sortToggle = page.locator('.whtv-choice-menu summary[aria-label="Sort"]');
   await sortToggle.click();
@@ -810,7 +807,7 @@ for (const width of [1280, 375]) {
 
     const filterToggle = page.locator('.whtv-toolbar').getByRole('button', { name: 'Filters', exact: true });
     const menuToggle = (name) => page.locator(`.whtv-choice-menu summary[aria-label="${name}"]`);
-    const foldingMenus = ['Collections', 'Viewing Status', 'Year', 'Display'];
+    const foldingMenus = ['Category', 'Viewing Status', 'Year', 'Display'];
     const expectMenus = async (visibleNames) => {
       for (const name of foldingMenus)
         await expect(menuToggle(name), name).toBeVisible({ visible: visibleNames.includes(name) });
@@ -1012,7 +1009,7 @@ test('loads deterministic series details', async ({ page }) => {
   await expect(page.getByText('Browse the available episodes.')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Details for Example Reinforcements' })).toBeVisible();
   await expect(page.locator('.whtv-series-panel')).toHaveCount(0);
-  await expect(page.locator('.whtv-toolbar .whtv-series-actions')).not.toHaveAttribute('hidden', '');
+  await expect(page.locator('.whtv-pagehead .whtv-toolbar')).toBeVisible();
   await expect(page.getByRole('group', { name: 'Content type' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Filters' })).toBeHidden();
 
