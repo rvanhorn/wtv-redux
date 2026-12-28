@@ -73,6 +73,10 @@ export function isPlayerPage() {
   return /^\/player(?:\/|$)/.test(window.location.pathname);
 }
 
+export function isSignInPage() {
+  return /^\/oauth(?:\/|$)/.test(window.location.pathname);
+}
+
 export function shouldEagerMount() {
   return window.location.pathname === '/' || window.location.pathname.startsWith('/series/');
 }
