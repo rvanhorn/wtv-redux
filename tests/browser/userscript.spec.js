@@ -892,7 +892,6 @@ for (const width of [1280, 375]) {
     if (!isPhone) return;
 
     // Realistic failure: a menu just above the bottom navigation opened its choices behind it.
-    await page.setViewportSize({ width, height: 667 });
     const belowNavigationTop = (locator) =>
       locator.evaluate(
         (element) =>
@@ -902,10 +901,13 @@ for (const width of [1280, 375]) {
     await expect(page.locator('.whtv-mobilenav')).toBeVisible();
     for (const name of [...foldingMenus, 'Sort']) {
       const toggle = menuToggle(name);
+      // The navigation follows the window's bottom edge, so the window's height brings it to the menu
+      // however tall the content above the toolbar is.
+      await page.locator('.whtv-scroller').evaluate((scroller) => {
+        scroller.scrollTop = 0;
+      });
       const distance = await belowNavigationTop(toggle);
-      await page.locator('.whtv-scroller').evaluate((scroller, offset) => {
-        scroller.scrollTop += Math.ceil(offset);
-      }, distance);
+      await page.setViewportSize({ width, height: page.viewportSize().height + Math.ceil(distance) });
       expect(Math.abs(await belowNavigationTop(toggle)), name).toBeLessThan(2);
       await toggle.click();
       const choices = page.locator('.whtv-choice-menu[open] fieldset');
