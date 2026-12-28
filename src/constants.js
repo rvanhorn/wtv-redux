@@ -19,8 +19,9 @@ export const SERIES_TIMEOUT = 12000;
 // The site answers too many requests with HTTP 429, for its own pages too.
 export const SERIES_REQUEST_GAP_MS = 400;
 export const SERIES_AUTO_LIMIT = 60;
+export const NEW_RELEASES = 'New Releases';
 export const SECTION_NAMES = [
-  'New Releases',
+  NEW_RELEASES,
   'Animations',
   'Catch Up On: Tale of Four Gamers',
   'Top Ten This Week',
@@ -34,11 +35,12 @@ export const SECTION_NAMES = [
 
 export const COLLECTION_SORTS = ['page', 'alphabetical', 'updated'];
 
-export const FILTER_KEYS = ['query', 'category', 'type', 'status', 'year', 'sort', 'heroId'];
+export const FILTER_KEYS = ['mode', 'query', 'category', 'type', 'status', 'year', 'sort', 'heroId'];
 
 export const defaultStore = {
   saved: {},
   watched: {},
+  opened: {},
   prefs: { sort: 'recommended', view: 'grid', showHero: true, accent: 'gold', collectionSort: 'page' },
 };
 
@@ -46,12 +48,13 @@ export function createState() {
   return {
     items: [],
     query: '',
-    isMatchRowExpanded: false,
+    expandedShelf: '',
+    hasOpenedVideo: false,
     category: ALL_TITLES,
     sort: 'recommended',
     view: 'grid',
     collectionSort: 'page',
-    mode: 'catalog',
+    mode: 'home',
     type: 'Episode',
     status: 'all',
     year: 'all',

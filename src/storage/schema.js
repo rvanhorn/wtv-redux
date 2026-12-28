@@ -1,14 +1,17 @@
 import { defaultStore } from '../constants.js';
 
-export const CURRENT_SCHEMA_VERSION = 2;
+// Version 3 added `opened`, the videos the viewer opened last. An older store starts without any.
+export const CURRENT_SCHEMA_VERSION = 3;
+
+const recordOf = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
 
 export function normalizeStore(value) {
-  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const source = recordOf(value);
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    saved: source.saved && typeof source.saved === 'object' && !Array.isArray(source.saved) ? source.saved : {},
-    watched:
-      source.watched && typeof source.watched === 'object' && !Array.isArray(source.watched) ? source.watched : {},
+    saved: recordOf(source.saved),
+    watched: recordOf(source.watched),
+    opened: recordOf(source.opened),
     prefs: {
       ...defaultStore.prefs,
       ...(source.prefs && typeof source.prefs === 'object' ? source.prefs : {}),

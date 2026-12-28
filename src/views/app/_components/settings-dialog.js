@@ -108,7 +108,7 @@ export function createSettingsDialog(context) {
         ),
         settingsRow(
           'Featured Banner',
-          'Spotlight a rotating pick for the current tab or one recommended item for the current collection.',
+          'Rotate through the new releases on Home and the titles of each list, and show one video of a collection.',
           preferenceSwitch('showHero', state.showHero, 'whtv-setting-hero'),
           { labelFor: 'whtv-setting-hero' },
         ),
@@ -145,6 +145,11 @@ export function createSettingsDialog(context) {
         ),
         file,
         preview,
+        settingsRow(
+          'Continue Watching',
+          'Home remembers the last 50 videos you opened, so it can offer them again. An export leaves them out.',
+          actionButton('clear-opened', 'Clear', 'close'),
+        ),
       ),
     );
 

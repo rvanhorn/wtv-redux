@@ -199,4 +199,6 @@ repeating animation.
 - 2026-12-28 Do: a collection of several parts opens on what it is about and one shelf per part, not on a banner for one of its videos. Owner's pick.
 - 2026-12-28 Do: nothing but the site's own artwork on a card at rest; facts go below it and the three actions appear together. Owner's pick.
 - 2026-12-28 Do: search results lead the page: the count in the title, where it looked, matching collections, then videos, and no banner. Owner's pick.
+- 2026-12-28 Do: the app opens on Home: a banner for the new releases, then rows for Continue Watching, New Releases, and Collections. A phone's banner offers the next episode instead. Owner's pick.
+- 2026-12-28 Do: an empty Watchlist or Watched page suggests new releases and collections below its message. Owner's pick.
 - 2026-12-28 Do: 14px as the smallest text, so that lengths, counts, and menus are read without leaning in. Owner's pick.

@@ -1,33 +1,42 @@
 import { currentRouteKey, isExcludedSeriesId, isPlayerPage, seriesIdFromHref, shouldEagerMount } from '../utils/url.js';
-import { parseOverlay, overlayHash } from './routes.js';
+import { overlayHash, parseOverlay, placeOf } from './routes.js';
 
 export function createRouter(state, handlers) {
-  function overlayPathname(mode, seriesId) {
-    return mode === 'catalog' && !seriesId && location.pathname.startsWith('/series/') ? '/' : location.pathname;
+  function overlayPathname(place, seriesId) {
+    const isPersonalList = ['library', 'watched'].includes(place);
+    return !isPersonalList && !seriesId && location.pathname.startsWith('/series/') ? '/' : location.pathname;
   }
 
-  function navigate(mode, seriesId = '', push = true) {
+  /** Change the address without the router taking it for a navigation of the host page. */
+  function writeAddress(method, pathname, hash) {
+    state.overlayHistoryWrite = true;
+    try {
+      history[method]({ whtv: true }, '', `${pathname}${location.search}${hash}`);
+    } finally {
+      state.overlayHistoryWrite = false;
+    }
+  }
+
+  /** Open a place, or the collection `seriesId`. `place` is one of those `placeOf` names. */
+  function navigate(place, seriesId = '', push = true) {
     if (isExcludedSeriesId(seriesId)) seriesId = '';
     if (state.refs.dialog?.open) state.refs.dialog.close();
     if (seriesId && !state.activeSeriesId) state.browseSnapshot = handlers.snapshot();
-    const restore = mode === 'catalog' && !seriesId && state.activeSeriesId && state.browseSnapshot;
-    state.mode = mode;
+    const snapshot = state.browseSnapshot;
+    const restore = !seriesId && state.activeSeriesId && snapshot && placeOf(snapshot.filters) === place;
+    state.mode = place === 'collections' ? 'catalog' : place;
     state.activeSeriesId = seriesId;
     state.season = 'all';
+    state.expandedShelf = '';
     handlers.resetFilters();
-    if (mode === 'catalog' && !seriesId) state.type = 'Episode';
-    if (restore) Object.assign(state, state.browseSnapshot.filters);
+    if (state.mode === 'catalog' && !seriesId) state.type = place === 'collections' ? 'Series' : 'Episode';
+    if (restore) Object.assign(state, snapshot.filters);
     if (push) {
-      const hash = overlayHash(mode, seriesId);
-      const pathname = overlayPathname(mode, seriesId);
+      const hash = overlayHash(place, seriesId);
+      const pathname = overlayPathname(place, seriesId);
       const routeChangedByNavigation = location.pathname !== pathname;
       if (location.hash !== hash || location.pathname !== pathname) {
-        state.overlayHistoryWrite = true;
-        try {
-          history.pushState({ whtv: true }, '', `${pathname}${location.search}${hash}`);
-        } finally {
-          state.overlayHistoryWrite = false;
-        }
+        writeAddress('pushState', pathname, hash);
         if (routeChangedByNavigation) {
           routeChanged();
           return;
@@ -38,28 +47,45 @@ export function createRouter(state, handlers) {
     if (seriesId) handlers.queueSeries(handlers.seriesItem(seriesId), true);
     handlers.loadHomeData();
     handlers.renderCatalog({ preserveScroll: false });
-    if (restore && state.refs.scroller) state.refs.scroller.scrollTop = state.browseSnapshot.scroll;
+    if (restore && state.refs.scroller) state.refs.scroller.scrollTop = snapshot.scroll;
     else state.refs.pageTitle?.focus({ preventScroll: true });
   }
 
+  /** The page the viewer opened the current collection from. */
+  function previousPlace() {
+    return state.browseSnapshot ? placeOf(state.browseSnapshot.filters) : 'catalog';
+  }
+
+  /** Put the current place in the address after a control changed it without a navigation. */
+  function updateAddress() {
+    writeAddress('replaceState', location.pathname, overlayHash(placeOf(state), state.activeSeriesId));
+    state.overlayHash = location.hash || '';
+  }
+
+  /** Follow the address. Without an overlay hash it means Home, or the collection of a series page. */
   function sync() {
-    const parsed = parseOverlay(location.hash || '');
-    if (location.hash && location.hash.startsWith('#whtv-')) {
-      const pathname = overlayPathname(parsed.mode, parsed.seriesId);
-      if (location.pathname !== pathname) {
-        state.overlayHistoryWrite = true;
-        try {
-          history.replaceState({ whtv: true }, '', `${pathname}${location.search}${location.hash}`);
-        } finally {
-          state.overlayHistoryWrite = false;
-        }
-        routeChanged();
-        return true;
-      }
-      navigate(parsed.mode, parsed.seriesId, false);
+    const hash = location.hash || '';
+    if (hash ? !hash.startsWith('#whtv-') : !state.overlayHash) return false;
+    if (!hash) {
+      const routeSeriesId = seriesIdFromHref(location.href);
+      navigate(routeSeriesId ? 'catalog' : 'home', routeSeriesId, false);
       return true;
     }
-    return false;
+    const { place, seriesId } = parseOverlay(hash);
+    const pathname = overlayPathname(place, seriesId);
+    if (location.pathname !== pathname) {
+      writeAddress('replaceState', pathname, hash);
+      routeChanged();
+      return true;
+    }
+    navigate(place, seriesId, false);
+    return true;
+  }
+
+  /** Follow the address of a page that just loaded. The viewer has seen nothing yet that a collection could lead back to. */
+  function openAddress() {
+    sync();
+    state.browseSnapshot = null;
   }
 
   function routeChanged() {
@@ -78,13 +104,15 @@ export function createRouter(state, handlers) {
     state.domItems = [];
     state.domLoading = false;
     state.routeKey = nextRoute;
+    state.overlayHash = '';
+    state.browseSnapshot = null;
     state.sourceSignature = '';
     handlers.resetFilters();
     state.heroId = '';
     if (state.refs.dialog?.open) state.refs.dialog.close();
-    state.mode = 'catalog';
     const routeSeriesId = seriesIdFromHref(location.href);
     state.activeSeriesId = isExcludedSeriesId(routeSeriesId) ? '' : routeSeriesId;
+    state.mode = state.activeSeriesId ? 'catalog' : 'home';
     state.season = 'all';
     state.loadAttempt = 0;
     state.refreshQueuedAt = 0;
@@ -98,7 +126,7 @@ export function createRouter(state, handlers) {
     handlers.installObserver();
     if (shouldEagerMount()) {
       handlers.mountApp();
-      sync();
+      openAddress();
       handlers.restoreScroll(nextRoute, 0);
     } else handlers.removeApp();
     handlers.beginLoading('Loading Warhammer TV data…', true);
@@ -122,5 +150,5 @@ export function createRouter(state, handlers) {
     });
   }
 
-  return { navigate, sync, routeChanged, install };
+  return { navigate, previousPlace, updateAddress, openAddress, install };
 }

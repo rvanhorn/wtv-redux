@@ -136,6 +136,10 @@
   text-decoration-color: var(--accent-border);
   text-underline-offset: 3px;
 }
+/* On Home the line is no link: it says why the video is there. */
+#whtv-redux-app .whtv-hero .whtv-eyebrow:not([href]) {
+  text-decoration: none;
+}
 #whtv-redux-app .whtv-hero .whtv-eyebrow:hover {
   text-decoration-color: currentColor;
 }

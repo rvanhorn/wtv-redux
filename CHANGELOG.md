@@ -4,6 +4,11 @@
 
 ### Added
 
+- [Userscript] Redux opens on a Home page. Its banner goes through the ten new releases, and below it stand Continue
+  Watching, New Releases, and Collections. All Videos is one click away.
+- [Userscript] Continue Watching offers the next episode in each series you started, from the videos you open or mark
+  watched. Settings can clear the videos you opened.
+- [Userscript] An empty Watchlist or Watched page shows new releases and collections to start with.
 - [Userscript] A numbered series runs from its first episode, and its banner offers the next one you have not watched. Each
   episode has its own Mark Watched button, and extras such as a Final Cut follow under their own heading.
 - [Userscript] Large collections are divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones, with
@@ -24,6 +29,7 @@
   esbuild, Lucide, Playwright, oxlint, oxfmt, and the GitHub workflow actions.
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.
 - [Userscript] The sidebar Collections heading now uses Title Case and the main text color instead of small spaced capitals.
+- [Userscript] The link above a collection's title leads back to the page you came from, such as Home or My Watchlist.
 - [Userscript] The Display menu also changes the shelves of a collection.
 - [Userscript] Searching, sorting, and saving stay quick with long Watchlist and Watched lists. With 330 titles in them, each
   of these actions froze the page for 5 to 28 seconds; now none freezes it for more than one second in total.

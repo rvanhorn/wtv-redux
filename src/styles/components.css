@@ -1007,7 +1007,7 @@
   gap: 8px 24px;
   padding: 10px 0;
 }
-#whtv-redux-app .whtv-setting + .whtv-setting {
+#whtv-redux-app :is(.whtv-setting, .whtv-import-preview) + .whtv-setting {
   border-top: 1px solid var(--hairline-faint);
 }
 #whtv-redux-app .whtv-setting-text {
