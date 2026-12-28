@@ -10,7 +10,8 @@
   watched. Settings can clear the videos you opened.
 - [Userscript] An empty Watchlist or Watched page shows new releases and collections to start with.
 - [Userscript] A numbered series runs from its first episode, and its banner offers the next one you have not watched. Each
-  episode has its own Mark Watched button, and extras such as a Final Cut follow under their own heading.
+  episode shows its year, length, and age rating, with buttons for Watchlist, Mark Watched, and Details. Extras such as a
+  Final Cut follow in the same rows under their own heading.
 - [Userscript] Large collections are divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones, with
   a page head that says what the collection is about.
 - [Userscript] Marking a title watched shows a notification with Undo.
@@ -66,6 +67,9 @@
   a collection on screen, or open Home, All Videos, or a collection at the top.
 - [Userscript] All Videos, My Watchlist, Watched, and collections stay open when you are signed out. Before, the page turned
   into Home about two seconds after loading, when Warhammer TV changed the address to its sign-in page.
+- [Userscript] Going from one collection to another in Firefox no longer shows the first one's images for a moment.
+- [Userscript] A video keeps its age rating and content advice when you come back to its collection. Before, they
+  disappeared after the first visit.
 - [Userscript] Warhammer+ Trailers shows its artwork, like any collection whose artwork is only on its own page.
 - [Userscript] A show with more videos than numbered episodes says so under its title, such as 14 videos: 10 episodes and 4
   other videos. Before, the sidebar and the page gave different counts without a reason.

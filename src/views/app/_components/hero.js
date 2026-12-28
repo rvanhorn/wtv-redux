@@ -155,6 +155,7 @@ export function createHero(context) {
       item.year,
       series.seriesCountLabel(item),
       series.runtimeText(item),
+      isStory ? item.ageRating : '',
       // The heading of a single season gives this count itself.
       stories.length > 1 ? `${seen} of ${collectionItems.length} episodes watched` : '',
       topics.length && !isStory ? `Topics: ${topics.join(', ')}` : '',
