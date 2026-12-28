@@ -42,8 +42,8 @@
     linear-gradient(
       90deg,
       color-mix(in srgb, var(--hero-shade) 96%, transparent) 0%,
-      color-mix(in srgb, var(--hero-shade) 90%, transparent) 25%,
-      color-mix(in srgb, var(--hero-shade) 52%, transparent) 55%,
+      color-mix(in srgb, var(--hero-shade) 92%, transparent) 30%,
+      color-mix(in srgb, var(--hero-shade) 74%, transparent) 58%,
       color-mix(in srgb, var(--hero-shade) 3%, transparent) 100%
     ),
     linear-gradient(0deg, color-mix(in srgb, var(--hero-shade) 60%, transparent), transparent 55%);
@@ -67,10 +67,16 @@
   padding: 32px 38px 26px;
   height: 100%;
 }
+/* Artwork can be white right behind the copy, where the shade alone is too thin to read against. */
+#whtv-redux-app .whtv-herocopy > :not(.whtv-herofooter) {
+  text-shadow:
+    0 0 3px var(--hero-shade),
+    0 0 14px var(--hero-shade);
+}
 #whtv-redux-app .whtv-herocopy > .whtv-eyebrow,
 #whtv-redux-app .whtv-herocopy > .whtv-metadata,
 #whtv-redux-app .whtv-hero p {
-  margin: 0;
+  margin-block: 0;
 }
 #whtv-redux-app .whtv-herofooter {
   display: flex;
@@ -116,15 +122,19 @@
   }
 }
 #whtv-redux-app .whtv-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
   font-weight: 700;
   margin-bottom: 13px;
 }
+#whtv-redux-app .whtv-hero .whtv-metadata {
+  line-height: 1.375;
+}
 #whtv-redux-app .whtv-hero .whtv-eyebrow {
   align-self: flex-start;
+  line-height: 1.25;
   text-decoration: underline;
   text-decoration-color: var(--accent-border);
   text-underline-offset: 3px;
@@ -173,7 +183,7 @@
 }
 #whtv-redux-app .whtv-heropager > span {
   color: var(--pager-text);
-  font-size: 11px;
+  font-size: 12px;
   padding: 0 7px;
 }
 #whtv-redux-app .whtv-heropager .whtv-iconbutton,
@@ -198,7 +208,7 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 #whtv-redux-app .whtv-footer {
@@ -206,7 +216,7 @@
   justify-content: space-between;
   gap: 14px;
   color: var(--subtle);
-  font-size: 11px;
+  font-size: 12px;
   padding-top: 24px;
   margin-top: 34px;
   border-top: 1px solid var(--rule);

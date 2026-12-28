@@ -24,6 +24,8 @@
   #whtv-redux-app *::before,
   #whtv-redux-app *::after {
     animation-duration: 0.01ms !important;
+    /* Otherwise an endless animation restarts on every frame, which flickers. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

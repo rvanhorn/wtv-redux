@@ -2,6 +2,9 @@ import { makeElement } from '../utils/dom.js';
 import { iconButton, actionButton, icon, createImage, fallbackArtwork, setImage, setText } from './icons.js';
 import { isSaved, isWatched } from '../storage/storage.js';
 
+/** Internal names for titles without a known section. They tell a viewer nothing, so no view shows them. */
+export const PLACEHOLDER_CATEGORIES = ['Catalog', 'Library'];
+
 export function createMediaCard(item) {
   const article = makeElement('article', 'whtv-card');
   article.dataset.id = item.id;
@@ -79,12 +82,13 @@ export function updateMediaCard(ref, item, store, options) {
   setText(ref.title, item.title);
   ref.title.title = item.title;
   const category =
-    (item.categories || []).find((entry) => !['New Releases', 'Top Ten This Week', 'Library'].includes(entry)) ||
-    item.category;
+    (item.categories || []).find(
+      (entry) => !['New Releases', 'Top Ten This Week', ...PLACEHOLDER_CATEGORIES].includes(entry),
+    ) || item.category;
   options.renderMetadata(ref.meta, [
     item.type === 'Series' ? 'Series' : 'Video',
     record?.year || item.year,
-    item.episodeLabel || (category !== 'Library' ? category : ''),
+    item.episodeLabel || (PLACEHOLDER_CATEGORIES.includes(category) ? '' : category),
   ]);
   setText(ref.series, item.series);
   ref.series.hidden = !item.series || item.series === item.title;

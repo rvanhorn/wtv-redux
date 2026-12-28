@@ -8,6 +8,7 @@
   --subtle: #808a99;
   --accent: #f4ce68;
   --accent-text: #17140d;
+  --accent-hover: color-mix(in srgb, var(--accent) 82%, var(--text));
   --accent-surface: color-mix(in srgb, var(--accent) 14%, var(--surface));
   --accent-surface-strong: color-mix(in srgb, var(--accent) 22%, var(--surface));
   --accent-wash: color-mix(in srgb, var(--accent) 9%, transparent);

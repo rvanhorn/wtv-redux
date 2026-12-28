@@ -17,9 +17,14 @@ const MESSAGES = {
   filter: 'Clear a filter or search for another title.',
 };
 
-/** Fill the empty-state panel for `reason`, or hide it when `reason` is empty. */
-export function renderEmpty(state, reason) {
+/** Fill the empty-state panel for `reason`, or hide it when `reason` is empty. `series` is the open collection. */
+export function renderEmpty(state, reason, series = null) {
   const empty = state.refs.empty;
+  // Loading renders the page every few hundred milliseconds. New buttons each time would drop the
+  // viewer's focus and swallow a press that a render interrupts.
+  const signature = `${reason}|${series?.id || ''}`;
+  if (empty.dataset.signature === signature) return;
+  empty.dataset.signature = signature;
   empty.hidden = !reason;
   empty.replaceChildren();
   if (!reason) return;
@@ -28,8 +33,9 @@ export function renderEmpty(state, reason) {
   // The spinner's label is the heading while loading; other states are not in progress.
   empty.append(reason === 'loading' ? loader(title) : makeElement('h3', '', title), makeElement('p', '', message));
   const actions = makeElement('div', 'whtv-actions');
-  if (reason === 'loading' || reason === 'series-source' || reason === 'source')
-    actions.append(actionButton('refresh', 'Retry', 'refresh'));
+  if (reason === 'series-source')
+    actions.append(actionButton('retry-series', 'Retry', 'refresh', 'whtv-button', series.id));
+  if (reason === 'loading' || reason === 'source') actions.append(actionButton('refresh', 'Retry', 'refresh'));
   if (reason === 'filter') actions.append(actionButton('reset', 'Clear Filters', 'refresh'));
   actions.append(actionButton('original', 'Original Site', 'external'));
   empty.append(actions);

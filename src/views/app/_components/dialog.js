@@ -1,4 +1,5 @@
 import { makeElement } from '../../../utils/dom.js';
+import { placeToast } from './toast.js';
 
 // Slightly longer than the CSS fade so the transitionend listener normally wins.
 const DIALOG_FADE_FALLBACK_MS = 320;
@@ -12,6 +13,9 @@ export function createDialogHost(state) {
     dialog.replaceChildren(panel);
     delete dialog.dataset.closing;
     if (!dialog.open) dialog.showModal();
+    placeToast(state.refs);
+    // Without this, Chromium focuses the scrolling panel and draws a focus ring around all of it.
+    panel.querySelector('.whtv-dialogclose').focus({ preventScroll: true });
     panel.scrollTop = 0;
   }
 
@@ -23,6 +27,7 @@ export function createDialogHost(state) {
       return;
     }
     dialog.dataset.closing = 'true';
+    placeToast(state.refs);
     const finish = () => {
       clearTimeout(fallbackTimer);
       dialog.removeEventListener('transitionend', handleTransitionEnd);
@@ -50,10 +55,13 @@ export function createDialogHost(state) {
     });
     dialog.addEventListener('close', () => {
       delete dialog.dataset.closing;
+      placeToast(state.refs);
       state.detailId = '';
       state.settingsOpen = false;
       const target = state.dialogTrigger;
       if (target?.isConnected && !target.closest('[hidden]')) target.focus({ preventScroll: true });
+      // The dialog can take its own title out of the open list, and the card with it.
+      else if (target?.closest('.whtv-card')?.hidden) state.refs.pageTitle?.focus({ preventScroll: true });
     });
   }
 

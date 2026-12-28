@@ -139,13 +139,14 @@ the current page, selected filters, primary actions, and focus rings. Settings o
 ## Typography
 
 The system UI face. Page titles 30px, section titles 20px, body 14px, controls 12px at weight 650.
-Display sizes appear only in the featured banner title.
+Display sizes appear only in the featured banner title. Only the "Redux" badge is smaller than 12px.
 
 ## Layout
 
 A fixed overlay over the host page: a 216px sidebar and a workspace with a 76px top bar. Below
-960px the sidebar is replaced by a bottom navigation bar. Below 560px the grid shows two columns
-and the page header stacks.
+960px the sidebar is replaced by a bottom navigation bar, and the toast sits above it. Below 560px
+the grid shows two columns, the page header stacks, and the search field takes a second row of the
+top bar so that Settings and Original Site keep their place.
 
 ## Shapes
 
@@ -158,6 +159,12 @@ Native elements first: `<details>` menus with radio inputs, `<dialog>` for detai
 and plain buttons. Every control shows hover, focus-visible (accent outline), and pressed or
 selected states.
 
+Banner copy stays readable over any artwork, white included: 3:1 for the title and 4.5:1 for the
+rest. The shade and the text shadow in `views.css` provide it. A toast that appears while a dialog is
+open sits inside the dialog, because everything outside it cannot be pressed. A page that loaded only
+in part says so in a notice with the button that tries again: under the title of All Videos, and on
+the first line of a collection's toolbar.
+
 ## Interaction
 
 - Every mode or state the user can enter is visible on screen without opening anything.
@@ -166,8 +173,9 @@ selected states.
 
 ## Motion
 
-Interface motion stays under 300ms. Reduced motion turns off the banner rotation ring and the grid
-fade-in.
+Interface motion stays under 300ms. Reduced motion turns off the banner rotation and its ring,
+disables the Pause button with a tooltip that says why, and stops the grid fade-in and every
+repeating animation.
 
 ## Do's and Don'ts
 

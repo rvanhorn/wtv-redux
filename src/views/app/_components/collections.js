@@ -1,5 +1,6 @@
 import { ALL_TITLES, OTHER_VIDEOS } from '../../../constants.js';
 import { actionButton, setText } from '../../../components/icons.js';
+import { PLACEHOLDER_CATEGORIES } from '../../../components/media-card.js';
 import { syncChoiceMenu } from '../../../components/navbar.js';
 import { filterItems } from '../../../features/metadata.js';
 import { makeElement } from '../../../utils/dom.js';
@@ -37,7 +38,9 @@ export function createCollectionsNav(context) {
   function renderCollections(items, store) {
     const { series } = context;
     const counts = new Map([[ALL_TITLES, 0]]);
-    const categories = dedupeStrings(items.flatMap((item) => item.categories || [item.category]));
+    const categories = dedupeStrings(items.flatMap((item) => item.categories || [item.category])).filter(
+      (name) => !PLACEHOLDER_CATEGORIES.includes(name),
+    );
     categories.forEach((name) => counts.set(name, 0));
     (state.activeSeriesId ? items : filterItems(state, items, store, context.filterOptions(), true)).forEach((item) => {
       counts.set(ALL_TITLES, counts.get(ALL_TITLES) + 1);
@@ -90,14 +93,12 @@ export function createCollectionsNav(context) {
       if (isLoading) ref.button.setAttribute('aria-label', `${item.title}, Updating Video Count`);
       else ref.button.removeAttribute('aria-label');
       setText(ref.count, isLoading ? '' : videoCount);
+      const videoText = `${videoCount} ${videoCount === 1 ? 'Video' : 'Videos'}`;
       ref.button.title =
         record?.status === 'failed' || record?.partial
-          ? `${videoCount} Videos Available. Open This Collection to Check Its Loading Status.`
-          : `${videoCount} Videos`;
+          ? `${videoText} Available. Open This Collection to Check Its Loading Status.`
+          : videoText;
     });
-    state.refs.collections.append(
-      ...sortCollections(collections).map((item) => state.collectionNodes.get(series.seriesId(item)).button),
-    );
     let other = state.collectionNodes.get(OTHER_VIDEOS);
     if (!other && otherVideos.length) {
       const button = actionButton('other-videos', '', '', 'whtv-navbutton whtv-collection');
@@ -110,7 +111,15 @@ export function createCollectionsNav(context) {
       other.button.hidden = !otherVideos.length;
       other.button.setAttribute('aria-pressed', String(state.mode === 'catalog' && state.category === OTHER_VIDEOS));
       setText(other.count, otherVideos.length);
-      state.refs.collections.append(other.button);
+    }
+    const ordered = sortCollections(collections).map((item) => state.collectionNodes.get(series.seriesId(item)).button);
+    if (other) ordered.push(other.button);
+    const list = state.refs.collections;
+    // Moving a button drops its focus, so move them only when the order changed, and give focus back.
+    if (ordered.some((button, index) => list.children[index] !== button)) {
+      const focused = list.contains(document.activeElement) ? document.activeElement : null;
+      list.append(...ordered);
+      focused?.focus({ preventScroll: true });
     }
     state.refs.collectionSort.querySelectorAll('input').forEach((input) => {
       input.checked = input.value === state.collectionSort;
