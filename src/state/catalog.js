@@ -88,6 +88,10 @@ function normalizeVideo(value, fallbackVerifiedAt = '') {
           .filter(Boolean)
           .slice(0, MAX_KEYWORDS)
       : null,
+    // The same rule again, except that only the collection's own page confirms that a video has no rating.
+    ageRating: typeof value.ageRating === 'string' ? text(value.ageRating, 80) : null,
+    ageRatingDescription: text(value.ageRatingDescription, 1000),
+    ageRatingCountry: text(value.ageRatingCountry, 12),
     // The part of the collection that holds the video, and its place on the collection's page. Only
     // that page tells them, so `null` means that the collection has not been read since.
     part: typeof value.part === 'string' ? text(value.part, 160) : null,
@@ -185,6 +189,9 @@ export function createCatalogStore({ state, onChange }) {
         : secondary?.keywords?.length
           ? secondary.keywords
           : (primary.keywords ?? secondary?.keywords ?? null),
+      ageRating: primary.ageRating || secondary?.ageRating || (primary.ageRating ?? secondary?.ageRating ?? null),
+      ageRatingDescription: primary.ageRatingDescription || secondary?.ageRatingDescription || '',
+      ageRatingCountry: primary.ageRatingCountry || secondary?.ageRatingCountry || '',
       part: primary.part ?? secondary?.part ?? null,
       position: primary.position ?? secondary?.position ?? null,
     });
@@ -276,6 +283,9 @@ export function createCatalogStore({ state, onChange }) {
           image: item.image || (JSON_DATA_SOURCES.has(item.dataSource) ? '' : null),
           description: item.description || (JSON_DATA_SOURCES.has(item.dataSource) ? '' : null),
           keywords: item.keywords?.length ? item.keywords : JSON_DATA_SOURCES.has(item.dataSource) ? [] : null,
+          ageRating: item.ageRating || (item.dataSource === 'series-json' ? '' : null),
+          ageRatingDescription: item.ageRatingDescription,
+          ageRatingCountry: item.ageRatingCountry,
           part: item.dataSource === 'series-json' ? item.part : null,
           position: item.position,
         });
@@ -389,6 +399,9 @@ export function createCatalogStore({ state, onChange }) {
         releaseDate: record.releaseDate,
         duration: record.duration,
         image: record.image || '',
+        ageRating: record.ageRating || '',
+        ageRatingDescription: record.ageRatingDescription,
+        ageRatingCountry: record.ageRatingCountry,
         part: record.part || '',
         position: record.position,
         dataSource: 'catalog-cache',
@@ -420,7 +433,7 @@ export function createCatalogStore({ state, onChange }) {
       const learnedVideos = [...state.catalogVideos.values()].filter((video) => video.seriesId === id);
       return (
         learnedVideos.filter((video) => video.position !== null).length >= record.lastKnownVideoCount &&
-        learnedVideos.every((video) => video.image !== null && video.description !== null)
+        learnedVideos.every((video) => video.image !== null && video.description !== null && video.ageRating !== null)
       );
     },
   };

@@ -73,20 +73,14 @@
   margin-bottom: 0;
 }
 
-/* Numbered episodes of a story */
+/* The numbered episodes of a story, and its extras */
 #whtv-redux-app .whtv-episode {
   display: grid;
-  grid-template-columns: 28px 160px minmax(0, 1fr) 72px 160px;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
-  padding: 12px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--rule);
-}
-#whtv-redux-app .whtv-episode-number {
-  font-size: 20px;
-  font-weight: 650;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 #whtv-redux-app .whtv-episode .whtv-card-art {
   border-radius: 8px;
@@ -101,17 +95,32 @@
   font-size: 14px;
   font-weight: 650;
 }
+#whtv-redux-app .whtv-episode .whtv-metadata {
+  margin-top: 4px;
+}
+/* The button at the end of the row already shows the same icon. */
+#whtv-redux-app .whtv-episode .whtv-metadata .whtv-icon {
+  display: none;
+}
 #whtv-redux-app .whtv-episode-description {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: 4px;
+  max-width: 76ch;
+  margin-top: 8px;
   color: var(--muted);
 }
-#whtv-redux-app .whtv-episode-runtime {
-  color: var(--muted);
-  white-space: nowrap;
+#whtv-redux-app .whtv-episode-actions {
+  display: flex;
+  gap: 4px;
+}
+#whtv-redux-app .whtv-episode-actions .whtv-iconbutton[aria-pressed='true'] {
+  border-color: transparent;
+  background: transparent;
+}
+#whtv-redux-app .whtv-episode-actions .whtv-iconbutton[aria-pressed='true']:hover {
+  background: var(--raised);
 }
 #whtv-redux-app .whtv-watched-toggle {
   white-space: nowrap;
@@ -153,11 +162,8 @@
 
 @media (max-width: 960px) {
   #whtv-redux-app .whtv-episode {
-    grid-template-columns: 24px 128px minmax(0, 1fr) auto;
+    grid-template-columns: 160px minmax(0, 1fr) auto;
     gap: 16px;
-  }
-  #whtv-redux-app .whtv-episode-runtime {
-    display: none;
   }
   #whtv-redux-app .whtv-intro {
     grid-template-columns: 240px minmax(0, 1fr);
@@ -172,19 +178,21 @@
     gap: 16px 12px;
   }
   #whtv-redux-app .whtv-episode {
-    grid-template-columns: 20px 112px minmax(0, 1fr) 44px;
+    grid-template-columns: 104px minmax(0, 1fr) 32px;
     gap: 12px;
+    padding: 12px 0;
   }
-  #whtv-redux-app .whtv-episode-description {
+  /* The empty edge of the 44-pixel button lies over the gap, so that the facts fit on one line. */
+  #whtv-redux-app .whtv-episode-actions {
+    margin-inline-start: -12px;
+  }
+  /* The title opens the details, which hold the description and the Watchlist button. */
+  #whtv-redux-app .whtv-episode :is(.whtv-episode-description, .whtv-iconbutton:not([data-action='watched'])) {
     display: none;
   }
-  /* Icon only. Its name stays for screen readers, and its fill shows the state. */
-  #whtv-redux-app .whtv-episode .whtv-watched-toggle {
-    min-height: 44px;
-    padding: 0;
-  }
-  #whtv-redux-app .whtv-episode .whtv-watched-toggle span {
-    display: none;
+  #whtv-redux-app .whtv-episode .whtv-iconbutton {
+    width: 44px;
+    height: 44px;
   }
   #whtv-redux-app .whtv-intro {
     grid-template-columns: minmax(0, 1fr);

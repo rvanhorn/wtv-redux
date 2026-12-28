@@ -165,7 +165,10 @@ title. Hover or keyboard focus shows one bar with Watchlist, Mark Watched, and D
 two-column phone grids have no hover, so they keep one More button that opens the details.
 
 A shelf is a section title with its count, one row of cards, and an accent button that opens the rest.
-Numbered episodes are rows instead: number, artwork, title and summary, runtime, and Mark Watched.
+A collection with numbered episodes lists all its videos in rows instead: artwork, then the title with its
+number, a line with Watched, Saved, the year, the runtime, and the age rating, and the summary. The three
+actions of a card stand at the end of the row as icons, always in view. A phone keeps only Mark Watched
+there, and the title opens the details.
 
 Banner copy stays readable over any artwork, white included: 3:1 for the title and 4.5:1 for the
 rest. The shade and the text shadow in `views.css` provide it. A toast that appears while a dialog is
@@ -211,3 +214,4 @@ repeating animation.
 - 2026-12-28 Do: a phone's banner is a compact version of its own, so that the videos start on the first screen. Owner's request.
 - 2026-12-28 Do: Settings is a centered window with its four groups, Display, Your Lists, Catalog, and Help and About, in a menu at the left, so that a setting is found by its group and not by scrolling. On a phone the groups are four tabs above the content. Owner's pick.
 - 2026-12-28 Do: 14px as the smallest text, so that lengths, counts, and menus are read without leaning in. Owner's pick.
+- 2026-12-28 Do: an episode row gives the year, length, and age rating under the title, and its actions are three small icons, because a labeled Mark Watched button on every row outweighed the episodes. A collection's other videos use the same rows. Owner's pick.

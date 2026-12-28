@@ -29,28 +29,30 @@ export function createCollectionPage(context) {
     const chosen = sections.find((section) => section.title === state.season);
     const shown = chosen ? [chosen] : sections;
     const hasPageOrder = state.sort === 'recommended' && !state.query.trim();
-    const isDivided = hasPageOrder && (shown.length > 1 || shown.some((section) => section.isStory));
+    const hasStory = sections.some((section) => section.isStory);
+    const isDivided = hasPageOrder && (shown.length > 1 || hasStory);
     // A banner shows one video: the next episode of a story, or a pick from a single list. A
     // collection of several parts says what it holds instead.
-    const hasBanner = sections.length < 2 || sections.some((section) => section.isStory);
+    const hasBanner = sections.length < 2 || hasStory;
     return {
       sections,
       videos: chosen ? videos.filter((item) => chosen.items.includes(item)) : videos,
-      shelves: isDivided ? shown.map((section) => shelfOf(section, store)) : [],
+      shelves: isDivided ? shown.map((section) => shelfOf(section, store, hasStory)) : [],
       hasBanner,
       hasIntro: !hasBanner && !chosen && !state.query.trim(),
     };
   }
 
-  function shelfOf(section, store) {
+  /** The other videos of a collection with a story, such as a Final Cut, stand in rows like its episodes. */
+  function shelfOf(section, store, isInRows) {
     const count = section.items.length;
     return {
       key: `part:${state.activeSeriesId}:${section.title}`,
       title: section.title,
       note: section.isStory ? `${watchedCount(section.items, store)} of ${count} watched` : countVideos(count),
       items: section.items,
-      layout: section.isStory ? 'episodes' : 'cards',
-      more: section.isStory ? null : { action: 'part', label: `Show All ${count}`, data: { part: section.title } },
+      layout: isInRows ? 'episodes' : 'cards',
+      more: isInRows ? null : { action: 'part', label: `Show All ${count}`, data: { part: section.title } },
     };
   }
 

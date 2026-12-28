@@ -55,8 +55,18 @@ export function createMediaCard(item) {
   return { article, artwork, save, watched, title, meta, description, signature: '' };
 }
 
+/** What the viewer did with a title. A list does not repeat its own name on every card. */
+export function viewerFlags(item, store, { isWatchedList, isWatchlist }) {
+  const flags = [];
+  if (isWatched(store, item) && !isWatchedList)
+    flags.push({ label: 'Watched', iconName: 'check', className: 'whtv-watchedflag' });
+  if (isSaved(store, item) && !isWatchlist)
+    flags.push({ label: 'Saved', iconName: 'bookmark', className: 'whtv-savedflag' });
+  return flags;
+}
+
 /** The line under a card's title. Each flag, such as Watched, leads the facts with an icon of its own. */
-function renderFacts(container, flags, facts, renderMetadata) {
+export function renderFacts(container, flags, facts, renderMetadata) {
   renderMetadata(container, [...flags.map((flag) => flag.label), ...facts]);
   flags.forEach(({ iconName, className }, index) => {
     const node = container.children[index];
@@ -131,19 +141,13 @@ export function updateMediaCard(ref, item, store, options) {
   updateCardArtwork(ref.artwork, item);
   setText(ref.title, own?.title || item.title);
   ref.title.title = own?.title || item.title;
-  // A list does not repeat its own name on every card.
-  const flags = [];
-  if (isWatched(store, item) && !options.isWatchedList)
-    flags.push({ label: 'Watched', iconName: 'check', className: 'whtv-watchedflag' });
-  if (isSaved(store, item) && !options.isWatchlist)
-    flags.push({ label: 'Saved', iconName: 'bookmark', className: 'whtv-savedflag' });
   // On the page of its own collection a video shows its year, because every card there has the same series.
   const isInOpenSeries = Boolean(options.openSeriesId) && item.parentSeriesId === options.openSeriesId;
   const facts =
     item.type === 'Series'
       ? [seriesCountLabel(item), options.hasNoSeriesYear ? '' : record?.year || item.year]
       : [runtimeText(item), isInOpenSeries ? item.year : item.series === item.title ? '' : item.series];
-  renderFacts(ref.meta, flags, own?.facts || facts, options.renderMetadata);
+  renderFacts(ref.meta, viewerFlags(item, store, options), own?.facts || facts, options.renderMetadata);
   renderSteps(ref, own?.steps);
   setText(ref.description, record?.description || item.description);
   ref.description.hidden = !(record?.description || item.description);
