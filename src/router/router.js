@@ -7,30 +7,43 @@ export function createRouter(state, handlers) {
     return !isPersonalList && !seriesId && location.pathname.startsWith('/series/') ? '/' : location.pathname;
   }
 
+  /** The step of the browser history on screen, counted from the page the viewer loaded. */
+  const historyStep = () => history.state?.whtvStep || 0;
+
   /** Change the address without the router taking it for a navigation of the host page. */
   function writeAddress(method, pathname, hash) {
+    const whtvStep = method === 'pushState' ? historyStep() + 1 : historyStep();
     state.overlayHistoryWrite = true;
     try {
-      history[method]({ whtv: true }, '', `${pathname}${location.search}${hash}`);
+      history[method]({ whtv: true, whtvStep }, '', `${pathname}${location.search}${hash}`);
     } finally {
       state.overlayHistoryWrite = false;
     }
+  }
+
+  /** What the viewer left at the step that Back or Forward returned to, if it showed this page. */
+  function snapshotOfStep(place, seriesId) {
+    const snapshot = state.stepSnapshots.get(historyStep());
+    return snapshot?.address === overlayHash(place, seriesId) ? snapshot : null;
   }
 
   /** Open a place, or the collection `seriesId`. `place` is one of those `placeOf` names. */
   function navigate(place, seriesId = '', push = true) {
     if (isExcludedSeriesId(seriesId)) seriesId = '';
     if (state.refs.dialog?.open) state.refs.dialog.close();
-    if (seriesId && !state.activeSeriesId) state.browseSnapshot = handlers.snapshot();
-    const snapshot = state.browseSnapshot;
-    const restore = !seriesId && state.activeSeriesId && snapshot && placeOf(snapshot.filters) === place;
+    const left = { ...handlers.snapshot(), address: overlayHash(placeOf(state), state.activeSeriesId) };
+    state.stepSnapshots.set(state.historyStep, left);
+    if (seriesId && !state.activeSeriesId) state.browseSnapshot = left;
+    const isReturnByLink =
+      push && !seriesId && state.activeSeriesId && state.browseSnapshot?.address === overlayHash(place);
+    const snapshot = isReturnByLink ? state.browseSnapshot : push ? null : snapshotOfStep(place, seriesId);
     state.mode = place === 'collections' ? 'catalog' : place;
     state.activeSeriesId = seriesId;
     state.season = 'all';
     state.expandedShelf = '';
     handlers.resetFilters();
     if (state.mode === 'catalog' && !seriesId) state.type = place === 'collections' ? 'Series' : 'Episode';
-    if (restore) Object.assign(state, snapshot.filters);
+    if (snapshot) Object.assign(state, snapshot.filters);
     if (push) {
       const hash = overlayHash(place, seriesId);
       const pathname = overlayPathname(place, seriesId);
@@ -44,10 +57,11 @@ export function createRouter(state, handlers) {
       }
     }
     state.overlayHash = location.hash || '';
+    state.historyStep = historyStep();
     if (seriesId) handlers.queueSeries(handlers.seriesItem(seriesId), true);
     handlers.loadHomeData();
     handlers.renderCatalog({ preserveScroll: false });
-    if (restore && state.refs.scroller) state.refs.scroller.scrollTop = snapshot.scroll;
+    if (snapshot && state.refs.scroller) state.refs.scroller.scrollTop = snapshot.scroll;
     else state.refs.pageTitle?.focus({ preventScroll: true });
   }
 
@@ -85,6 +99,8 @@ export function createRouter(state, handlers) {
   /** Follow the address of a page that just loaded. The viewer has seen nothing yet that a collection could lead back to. */
   function openAddress() {
     sync();
+    state.historyStep = historyStep();
+    state.stepSnapshots.clear();
     state.browseSnapshot = null;
   }
 

@@ -40,6 +40,8 @@
 
 ### Fixed
 
+- [Userscript] The browser's Back and Forward buttons return to the page, filters, and place you left. Before, Back could leave
+  a collection on screen, or open Home, All Videos, or a collection at the top.
 - [Userscript] A collection that is fully listed no longer counts as incomplete because the site has no such season. Opening
   one after a reload loaded it again.
 - [Userscript] The catalog loads its full data again after Warhammer TV rebuilt its site in December 2026. Episode years,
