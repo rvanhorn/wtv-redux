@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-21T11:45:07.226Z",
+  "updatedAt": "2026-12-23T13:50:53.405Z",
   "series": [
     {
       "id": "24905",
       "title": "Hammer and Bolter",
-      "lastKnownVideoCount": 16,
+      "lastKnownVideoCount": 17,
       "videoCountIsExact": false
     },
     {
@@ -18,21 +18,21 @@
     {
       "id": "24992",
       "title": "Warhammer Colour Masterclass",
-      "lastKnownVideoCount": 122,
+      "lastKnownVideoCount": 130,
       "videoCountIsExact": false,
       "year": 2021
     },
     {
       "id": "25010",
       "title": "Loremasters",
-      "lastKnownVideoCount": 160,
+      "lastKnownVideoCount": 165,
       "videoCountIsExact": false,
       "year": 2021
     },
     {
       "id": "25054",
       "title": "Deep Strike",
-      "lastKnownVideoCount": 24,
+      "lastKnownVideoCount": 25,
       "videoCountIsExact": false,
       "year": 2022
     },
@@ -42,6 +42,13 @@
       "lastKnownVideoCount": 3,
       "videoCountIsExact": false,
       "year": 2022
+    },
+    {
+      "id": "25337",
+      "title": "Blacktalon",
+      "lastKnownVideoCount": 13,
+      "videoCountIsExact": false,
+      "year": 2023
     },
     {
       "id": "25401",
@@ -66,7 +73,7 @@
     {
       "id": "25751",
       "title": "Painting Desk",
-      "lastKnownVideoCount": 26,
+      "lastKnownVideoCount": 33,
       "videoCountIsExact": false,
       "releaseDate": "2025-06-01",
       "year": 2025
@@ -88,7 +95,7 @@
     {
       "id": "25780",
       "title": "Scribes & Scriveners",
-      "lastKnownVideoCount": 16,
+      "lastKnownVideoCount": 19,
       "videoCountIsExact": false,
       "year": 2025
     },
@@ -100,31 +107,58 @@
       "year": 2025
     },
     {
+      "id": "25828",
+      "title": "Brainboyz",
+      "lastKnownVideoCount": 9,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
       "id": "25858",
       "title": "Ultimate Paint-off",
-      "lastKnownVideoCount": 10,
+      "lastKnownVideoCount": 12,
+      "videoCountIsExact": false,
+      "year": 2025
+    },
+    {
+      "id": "25865",
+      "title": "Armies of Renown",
+      "lastKnownVideoCount": 12,
       "videoCountIsExact": false,
       "year": 2025
     },
     {
       "id": "25871",
       "title": "Warhammer+ Trailers",
-      "lastKnownVideoCount": 43,
+      "lastKnownVideoCount": 47,
       "videoCountIsExact": false
+    },
+    {
+      "id": "31273",
+      "title": "Victory Pointers",
+      "lastKnownVideoCount": 11,
+      "videoCountIsExact": false,
+      "year": 2025
     },
     {
       "id": "31316",
       "title": "Battle Report",
-      "lastKnownVideoCount": 123,
-      "videoCountIsExact": false,
+      "lastKnownVideoCount": 141,
+      "videoCountIsExact": true,
       "year": 2022
     },
     {
       "id": "31467",
       "title": "Tale of Four Gamers",
-      "lastKnownVideoCount": 7,
+      "lastKnownVideoCount": 9,
       "videoCountIsExact": false,
       "year": 2025
+    },
+    {
+      "id": "31474",
+      "title": "Astartes",
+      "lastKnownVideoCount": 2,
+      "videoCountIsExact": false
     },
     {
       "id": "31477",
@@ -164,7 +198,7 @@
     {
       "id": "31947",
       "title": "Arkanaut",
-      "lastKnownVideoCount": 1,
+      "lastKnownVideoCount": 3,
       "videoCountIsExact": false,
       "year": 2026
     }
