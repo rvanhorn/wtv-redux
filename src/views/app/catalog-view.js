@@ -18,9 +18,8 @@ const countText = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 function skeletonCard() {
   const card = makeElement('div', 'whtv-skeleton-card');
   const body = makeElement('div', 'whtv-card-body');
-  // One bar each for the title, the details, and the collection name of a real card.
+  // One bar each for the title and the details of a real card.
   body.append(
-    makeElement('span', 'whtv-skeleton whtv-skeleton-line'),
     makeElement('span', 'whtv-skeleton whtv-skeleton-line'),
     makeElement('span', 'whtv-skeleton whtv-skeleton-line'),
   );
@@ -82,6 +81,8 @@ export function createCatalogView(context) {
       seriesData: state.seriesData,
       seriesId: series.seriesId,
       renderMetadata,
+      openSeriesId: state.activeSeriesId,
+      isWatchlist: state.mode === 'library',
     };
   }
 

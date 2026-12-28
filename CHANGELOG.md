@@ -9,9 +9,13 @@
 - [Userscript] Large collections are divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones, with
   a page head that says what the collection is about.
 - [Userscript] Marking a title watched shows a notification with Undo.
+- [Userscript] Pointing at a card, or reaching it with the keyboard, shows Watchlist, Mark Watched, and Details together.
+  Until now a title could be marked watched only from its details.
 
 ### Changed
 
+- [Userscript] Cards show the whole artwork. The length, Watched, and Saved stand below it, beside the series name.
+- [Userscript] The smallest text is 14 pixels instead of 12, in menus, counts, buttons, and settings.
 - [Repo] The build and checks use pnpm 12.31.0, which fixes a critical pnpm security advisory, and current versions of
   esbuild, Lucide, Playwright, oxlint, oxfmt, and the GitHub workflow actions.
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.

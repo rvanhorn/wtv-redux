@@ -150,7 +150,7 @@ export function createSeriesService({
     return state.activeSeriesId ? seriesItem(state.activeSeriesId) : null;
   }
   function runtimeText(item) {
-    return item.duration ? `${item.durationApproximate ? '≈ ' : ''}${item.duration}` : '';
+    return item.duration || '';
   }
   function listedEpisodes(id) {
     const loaded = state.seriesData.get(id)?.episodes || [];

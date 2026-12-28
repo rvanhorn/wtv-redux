@@ -920,7 +920,13 @@ for (const width of [1280, 390]) {
       dialog.getByRole('button', { name: 'Add to Watchlist', exact: true }).boundingBox(),
       dialog.getByRole('button', { name: 'Mark Watched', exact: true }).boundingBox(),
     ]);
-    for (const bounds of actionBounds) expect(bounds.y).toBeCloseTo(actionBounds[0].y, 1);
+    const [watchBounds, watchlistBounds, watchedBounds] = actionBounds;
+    expect(watchedBounds.y).toBeCloseTo(watchlistBounds.y, 1);
+    // On a phone playback has the first line to itself, as wide as the two list buttons below it.
+    if (width === 390) {
+      expect(watchBounds.y + watchBounds.height).toBeLessThan(watchlistBounds.y);
+      expect(watchBounds.width).toBeCloseTo(watchedBounds.x + watchedBounds.width - watchlistBounds.x, 1);
+    } else expect(watchBounds.y).toBeCloseTo(watchlistBounds.y, 1);
     await dialog.getByRole('button', { name: 'Add to Watchlist', exact: true }).click();
     await expect(dialog.getByRole('button', { name: 'In Watchlist', exact: true })).toHaveAttribute(
       'aria-pressed',

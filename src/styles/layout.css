@@ -88,18 +88,18 @@
 }
 #whtv-redux-app .whtv-pagehead p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 7px;
 }
 #whtv-redux-app .whtv-pagecount,
 #whtv-redux-app .whtv-resultcount {
   color: var(--subtle);
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 #whtv-redux-app .whtv-resultcount-emphasis {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
 }
 #whtv-redux-app .whtv-toolbar {
