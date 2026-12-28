@@ -40,7 +40,6 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
     if (state.apiRequest) return state.apiRequest.promise;
     if (state.apiAttempted && !force) return null;
     state.apiAttempted = true;
-    state.apiError = '';
     const embedded = force || embeddedPayloadUsed ? null : embeddedHomePayload();
     if (embedded) {
       embeddedPayloadUsed = true;
@@ -53,7 +52,6 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
       route: state.routeKey,
       controller: new AbortController(),
       timer: null,
-      timedOut: false,
       promise: null,
     };
     const live = () =>
@@ -65,10 +63,7 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
       !isPlayerPage() &&
       (!isLive || isLive(request));
     state.apiRequest = request;
-    request.timer = setTimeout(() => {
-      request.timedOut = true;
-      request.controller.abort();
-    }, HOME_DATA_TIMEOUT_MS);
+    request.timer = setTimeout(() => request.controller.abort(), HOME_DATA_TIMEOUT_MS);
     request.promise = (async () => {
       try {
         const response = await fetch(new URL(HOME_DATA_PATH, location.origin).href, {
@@ -100,19 +95,6 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
       } catch (error) {
         if (!live()) return;
         state.apiStatus = 'failed';
-        const known = [
-          'Catalog response too large',
-          'The endpoint did not return route data',
-          'Invalid route data',
-          'Unexpected catalog response',
-        ];
-        state.apiError = request.timedOut
-          ? 'Homepage request timed out; using page scan'
-          : /^HTTP \d{3}$/.test(error?.message || '')
-            ? `Homepage request failed (${error.message}); using page scan`
-            : known.includes(error?.message)
-              ? `${error.message}; using page scan`
-              : 'Homepage request unavailable; using page scan';
         onFailure?.(error);
       } finally {
         clearTimeout(request.timer);

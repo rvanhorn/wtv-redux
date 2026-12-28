@@ -24,7 +24,7 @@ import { createHero } from './_components/hero.js';
 import { createHomePage } from './_components/home-page.js';
 import { readScrollPlace, restoreScrollPlace } from './_components/scroll-place.js';
 import { createSearchPage } from './_components/search-page.js';
-import { createSettingsDialog } from './_components/settings-dialog.js';
+import { createSettingsDialog } from './_components/settings/index.js';
 import { createShelves } from './_components/shelves.js';
 import { createToast } from './_components/toast.js';
 import { createSourceLoader } from './source-loading.js';
@@ -246,7 +246,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     });
     if (shouldEagerMount()) mountApp();
     router.openAddress();
-    context.beginLoading('Reading the Warhammer TV catalog…', true);
+    context.beginLoading({ reset: true });
     if (state.activeSeriesId) queueSeries(series.activeSeries(), true);
     context.refreshKnownSeries();
   }

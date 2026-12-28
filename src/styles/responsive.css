@@ -335,17 +335,11 @@
     grid-column: 1;
     height: 44px;
   }
-  #whtv-redux-app .whtv-setting-phone {
-    display: grid;
-  }
   #whtv-redux-app .whtv-shortcut {
     display: none;
   }
   #whtv-redux-app .whtv-dialog {
     padding: 12px;
-  }
-  #whtv-redux-app .whtv-dialogbody {
-    padding: 20px;
   }
   #whtv-redux-app .whtv-details {
     padding: 20px;
@@ -361,22 +355,79 @@
   #whtv-redux-app .whtv-details h2 {
     padding-inline-end: 0;
   }
-  #whtv-redux-app .whtv-settings {
-    padding: 22px 20px 18px;
+}
+/* The settings menu becomes a row of four tabs above its group. */
+@media (max-width: 760px) {
+  #whtv-redux-app .whtv-dialogpanel:has(> .whtv-settings) {
+    height: calc(100dvh - 24px);
   }
-  #whtv-redux-app .whtv-settings-section {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 20px 0;
+  #whtv-redux-app .whtv-settings {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  #whtv-redux-app .whtv-settings-menu {
+    padding: 16px 8px 8px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--line);
+  }
+  #whtv-redux-app :is(.whtv-settings-menu p, .whtv-settings-tab-rest) {
+    display: none;
+  }
+  #whtv-redux-app .whtv-settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #whtv-redux-app .whtv-settings-tabs .whtv-navbutton {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 56px;
+    padding: 4px;
+    text-align: center;
+  }
+  /* The tab already names the group. */
+  #whtv-redux-app .whtv-settings-panel h3 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #whtv-redux-app .whtv-settings-panel {
+    padding: 16px;
+  }
+  /* One row of plain words, so that the help pages stand below the groups in rank. */
+  #whtv-redux-app .whtv-settings-panel .whtv-segment {
+    display: flex;
+    padding: 0;
+    background: none;
+  }
+  #whtv-redux-app .whtv-settings-panel .whtv-segment button {
+    flex: auto;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+  #whtv-redux-app .whtv-settings-panel .whtv-segment button[aria-pressed='true'] {
+    background: none;
+    border-radius: 0;
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  #whtv-redux-app .whtv-settings-panel :is(.whtv-button, .whtv-segment button) {
+    min-height: 44px;
   }
   #whtv-redux-app .whtv-setting {
-    grid-template-columns: 1fr;
+    gap: 8px 16px;
   }
-  #whtv-redux-app .whtv-setting-control {
-    justify-content: flex-start;
+  /* A button or a menu stands under its text, which then has the full width. */
+  #whtv-redux-app .whtv-setting:has(.whtv-button):not(:has(.whtv-setting-thumbs)) {
+    flex-direction: column;
+    align-items: start;
+    padding-block: 12px;
   }
-  #whtv-redux-app .whtv-setting-value {
-    text-align: left;
+  #whtv-redux-app .whtv-setting-thumbs {
+    display: none;
+  }
+  #whtv-redux-app .whtv-accent-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #whtv-redux-app .whtv-layout-options {
+    gap: 8px;
   }
 }
 /* The toolbar fits on one line at these widths only without the icons of its menus. */

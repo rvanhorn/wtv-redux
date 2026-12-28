@@ -401,6 +401,12 @@ export function createCatalogStore({ state, onChange }) {
     learnItems,
     learnSeriesResult,
     clearArtwork,
+    /** When Warhammer TV last confirmed a video of the catalog, as an ISO time. */
+    updatedAt: () =>
+      [...state.catalogVideos.values()].reduce(
+        (latest, { lastVerifiedAt }) => (lastVerifiedAt > latest ? lastVerifiedAt : latest),
+        '',
+      ),
     seriesItems,
     videoItems,
     seriesItem: (id) => {

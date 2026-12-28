@@ -12,27 +12,9 @@ const SCAN_AFTER_PAINT_MS = 50;
 export function createSourceLoader(context) {
   const { state } = context;
 
-  function setSourceStatus(status, message) {
-    state.sourceStatus = status;
-    state.sourceMessage = message;
-  }
-
-  function sourceReadyMessage() {
-    if (state.apiItems.length) {
-      const extra = state.items.length - state.apiItems.length;
-      return `${state.apiItems.length} homepage feed titles${extra > 0 ? ` + ${extra} page titles` : ''} · ${state.apiReport?.contentFeeds || 0} collections${state.apiReport?.failedFeeds ? ` · ${state.apiReport.failedFeeds} unavailable feed${state.apiReport.failedFeeds === 1 ? '' : 's'} skipped` : ''}`;
-    }
-    if (state.apiStatus === 'loading') return `${state.items.length} page titles · Loading homepage data…`;
-    if (state.apiStatus === 'failed')
-      return `${state.items.length} page titles · Homepage data unavailable; using page scan`;
-    return `${state.items.length} titles found on this page`;
-  }
-
   function settleSourceStatus() {
-    if (state.items.length) setSourceStatus('ready', sourceReadyMessage());
-    else if (state.apiStatus === 'loading' || state.domLoading)
-      setSourceStatus('loading', 'Waiting for Warhammer TV catalog data…');
-    else setSourceStatus('empty', state.apiError || 'Automatic loading stopped; no usable titles were returned');
+    if (state.items.length) state.sourceStatus = 'ready';
+    else state.sourceStatus = state.apiStatus === 'loading' || state.domLoading ? 'loading' : 'empty';
   }
 
   function stopLoadTimer() {
@@ -56,7 +38,7 @@ export function createSourceLoader(context) {
       context.refreshKnownSeries();
     }
     if (!state.mounted) context.mountApp();
-    setSourceStatus('ready', sourceReadyMessage());
+    state.sourceStatus = 'ready';
     if (changed) context.renderCatalog({ preserveScroll: true });
     return changed;
   }
@@ -64,7 +46,6 @@ export function createSourceLoader(context) {
   /** Store a homepage data result and merge it with the titles scanned from the page. */
   function renderSource(result, reset = true) {
     state.apiItems = result.items;
-    state.apiReport = result.report;
     state.apiStatus = result.items.length ? 'ready' : 'empty';
     const next = combinedSourceItems(state);
     if (next.length) {
@@ -107,19 +88,20 @@ export function createSourceLoader(context) {
       context.renderCatalog({ preserveScroll: true });
       return;
     }
-    setSourceStatus('loading', `Waiting for Warhammer TV… scan ${state.loadAttempt}/${MAX_LOAD_ATTEMPTS}`);
+    state.sourceStatus = 'loading';
     context.renderCatalog({ preserveScroll: true });
     state.loadTimer = setTimeout(() => runLoadAttempt(false), Math.min(350 + state.loadAttempt * 140, 1100));
   }
 
-  function beginLoading(message = 'Reading the Warhammer TV catalog…', reset = false, forceApi = false) {
+  /** `reset` starts over from the titles on the page. `forceApi` asks for the homepage data again. */
+  function beginLoading({ reset = false, forceApi = false } = {}) {
     if (state.disabled || isPlayerPage()) return;
     stopLoadTimer();
     state.loadAttempt = 0;
     state.domLoading = true;
     if (shouldEagerMount()) context.client.load(forceApi);
     else state.apiStatus = 'unsupported';
-    setSourceStatus(state.items.length ? 'ready' : 'loading', message);
+    state.sourceStatus = state.items.length ? 'ready' : 'loading';
     if (state.mounted || shouldEagerMount()) context.mountApp();
     context.renderCatalog({ preserveScroll: true });
     // A series page lists its own episodes, and scanning its hundreds of links would hold back the
@@ -142,7 +124,7 @@ export function createSourceLoader(context) {
           state.sourceStatus !== 'loading' &&
           state.apiStatus !== 'loading'
         ) {
-          setSourceStatus('empty', 'No catalog titles detected on this route');
+          state.sourceStatus = 'empty';
           context.renderCatalog({ preserveScroll: true });
         }
       },

@@ -22,9 +22,17 @@
   Until now a title could be marked watched only from its details.
 - [Userscript] The arrow keys move from one video to the next, across the rows of a page, and Tab offers Skip to Videos
   before the navigation and the banner. It goes to the first video on screen, so it keeps your place further down a page.
+- [Userscript] Settings has a Help and About group: how to use Redux, the keyboard shortcuts, what to do about a problem, and
+  what Redux stores.
+- [Userscript] Settings holds the video layout and the order of videos and collections, and Reset puts the display settings
+  back to their defaults.
+- [Userscript] Settings shows what is on each of your lists and can clear one, with Undo.
 
 ### Changed
 
+- [Userscript] Settings is a window with four groups in a menu at the left, or in tabs on a phone, instead of one long page.
+- [Userscript] Adding a backup now also brings back the display settings in the file, and it can be undone.
+- [Userscript] A check for new videos says how many it found.
 - [Userscript] The bottom navigation has a Collections tab, and a phone lists the collections as rows. All Videos opens from
   the end of Home or from the Collections page.
 - [Userscript] On a phone, search and Settings share the top bar, and the buttons there and above the videos are large enough

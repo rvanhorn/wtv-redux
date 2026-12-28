@@ -14,11 +14,6 @@ export function rememberOpened(state, item) {
   writeStore(state, store);
 }
 
-/** Forget every opened video. Watched marks stay. Returns whether the change was saved. */
-export function clearOpened(state, showToast) {
-  return writeStore(state, { ...readStore(), opened: {} }, showToast);
-}
-
 const openedAt = (item, store) => Number(store.opened[matchingStoreKey(store.opened, item)]?.openedAt || 0);
 const watchedAt = (item, store) => Number(store.watched[matchingStoreKey(store.watched, item)]?.watchedAt || 0);
 const latestOf = (items, timeOf) => items.reduce((best, item) => (timeOf(item) > timeOf(best) ? item : best), items[0]);

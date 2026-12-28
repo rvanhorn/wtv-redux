@@ -114,7 +114,7 @@ components:
     textColor: '{colors.subtle}'
   settings-help:
     backgroundColor: '{colors.panel}'
-    textColor: '{colors.subtle}'
+    textColor: '{colors.muted}'
   tag-chip:
     backgroundColor: '{colors.chip}'
     textColor: '{colors.text}'
@@ -199,7 +199,7 @@ repeating animation.
 - 2026-11-07 Do: every color in the stylesheets is a token in `src/styles/variables.css`, scoped to the app root. Owner approved naming the existing colors; the three dark card, runtime, and close-button fills became one `glass` token, and the two off-whites became `text`.
 - 2026-11-07 Do: the tracked uppercase "Redux" badge under the sidebar wordmark; it is part of the brand mark. Owner approved. `df-design-ignore: eyebrow-label #whtv-redux-app .whtv-sidebar .whtv-brand-edition`
 - 2026-11-07 Do: the skeleton count animation; the global rule in `animations.css` stops it under reduced motion. Owner approved. `df-design-ignore: reduced-motion #whtv-redux-app .whtv-count[data-loading='true']`
-- 2026-11-07 Do: muted help text under each settings heading; it is a description, not a label. Owner approved. `df-design-ignore: muted-heading #whtv-redux-app .whtv-settings-label p`
+- 2026-11-07 Do: muted help text under each settings heading; it is a description, not a label. Owner approved.
 - 2026-11-07 Do: the sidebar "Collections" heading in Title Case, main text color, and normal letter spacing. Owner's choice over the tracked uppercase label.
 - 2026-12-28 Do: a numbered series runs from its first episode, the banner offers the next unwatched one, and every row has its own Mark Watched button. Owner's pick.
 - 2026-12-28 Do: a collection of several parts opens on what it is about and one shelf per part, not on a banner for one of its videos. Owner's pick.
@@ -209,4 +209,5 @@ repeating animation.
 - 2026-12-28 Do: an empty Watchlist or Watched page suggests new releases and collections below its message. Owner's pick.
 - 2026-12-28 Do: the bottom navigation holds Home, Collections, Watchlist, and Watched, and a phone lists the collections as rows of artwork, name, and count, with no banner. Owner's pick.
 - 2026-12-28 Do: a phone's banner is a compact version of its own, so that the videos start on the first screen. Owner's request.
+- 2026-12-28 Do: Settings is a centered window with its four groups, Display, Your Lists, Catalog, and Help and About, in a menu at the left, so that a setting is found by its group and not by scrolling. On a phone the groups are four tabs above the content. Owner's pick.
 - 2026-12-28 Do: 14px as the smallest text, so that lengths, counts, and menus are read without leaning in. Owner's pick.

@@ -24,8 +24,9 @@ For a local build, follow the setup steps in [Development](#development), run `p
 `dist/WarhammerTV-Redux.user.js` into your userscript manager.
 
 Watchlist entries, watched marks, the last 50 videos you opened, display preferences, and accent color stay in this
-browser. Use Settings > Export to save a JSON backup of your watchlist and watched marks. Import previews the file and
-merges valid entries without removing existing lists.
+browser. Settings > Your Lists saves a JSON backup of your watchlist, watched marks, and display preferences. When you add
+a backup, you first see what the file holds. It adds to your lists without removing anything, and it replaces your display
+preferences.
 
 ---
 
@@ -53,8 +54,9 @@ _Review synopsis, content guidance, topics, and watchlist actions before playbac
 - Large collections divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones.
 - Grid, compact, and detailed list layouts with filters and sorting.
 - Keyboard use: `/` searches, Skip to Videos passes the navigation, and the arrow keys move between videos.
-- Settings for accent color, featured-banner visibility, catalog refresh, series recounting, and artwork refresh.
-- JSON export and import for watchlist and watched data.
+- Settings in four groups: Display, Your Lists, Catalog, and Help and About, which explains how to use Redux, its keyboard
+  shortcuts, and what to do about a problem.
+- A JSON backup of your watchlist, watched marks, and display preferences.
 - A bundled series catalog that shows collection names, counts, and years before a collection is opened.
 
 ---
