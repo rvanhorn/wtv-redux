@@ -11,7 +11,7 @@ import { placeOf } from '../../router/routes.js';
 import { readStore, resetFilters, savePreference } from '../../state/store.js';
 import { PHONE_QUERY } from '../../utils/dom.js';
 import { stableItemId } from '../../utils/url.js';
-import { CARD_SELECTOR, focusFirstCard, moveBetweenCards, visibleCards } from './_components/card-focus.js';
+import { CARD_SELECTOR, focusFirstCardOnScreen, moveBetweenCards, visibleCards } from './_components/card-focus.js';
 
 const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view', 'season'];
 
@@ -157,7 +157,8 @@ export function createActionHandlers(context) {
     const item = id ? context.itemById(id) || (state.detailId === id ? state.detailItem : null) : null;
     const cardIndex = visibleCards(state.refs.main).indexOf(button.closest(CARD_SELECTOR));
     if (action === 'skip-to-videos') {
-      if (!focusFirstCard(state.refs.main)) state.refs.pageTitle.focus({ preventScroll: true });
+      const { main, scroller, pageTitle } = state.refs;
+      if (!focusFirstCardOnScreen(main, scroller)) pageTitle.focus({ preventScroll: true });
     } else if (action === 'mode') router.navigate(button.dataset.mode);
     else if (action === 'browse') router.returnToPreviousPlace();
     else if (action === 'other-videos') {

@@ -175,7 +175,7 @@ the first line of a collection's toolbar.
 
 - Every mode or state the user can enter is visible on screen without opening anything.
 - Every overlay opens from the edge of the control that opened it and closes on Escape and on an outside click.
-- Tab reaches Skip to Videos first on a new page. On a card, the arrow keys move to the next card in that direction and keep the same button.
+- Tab reaches Skip to Videos first on a new page. It goes to the first video on screen. On a card, the arrow keys move to the next card in that direction and keep the same button.
 - Every icon-only button has a visible tooltip or label, and its effect can be undone.
 
 ## Motion
