@@ -44,6 +44,10 @@ story: one where at least half of the titles start with an episode number.
 Home. Collections are All Videos narrowed to its collections, so they share the `catalog` mode. A search
 typed on Home keeps the `home` mode and is shown as a search of All Videos (`shownMode`).
 
+`src/router/router.js` numbers each step it adds to the browser history. When the viewer leaves a page,
+it keeps the filters and scroll position under that number (`stepSnapshots`), and Back and Forward
+restore them. They are kept in memory, so they end when the page reloads or its path changes.
+
 The site gives this app no position within a video. `src/features/continue-watching.js` therefore works
 from watched marks and from `opened`, the last 50 videos opened from the app, which the local list
 adapter stores beside the saved and watched lists. An export leaves `opened` out.

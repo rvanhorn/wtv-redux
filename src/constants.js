@@ -35,7 +35,18 @@ export const SECTION_NAMES = [
 
 export const COLLECTION_SORTS = ['page', 'alphabetical', 'updated'];
 
-export const FILTER_KEYS = ['mode', 'query', 'category', 'type', 'status', 'year', 'sort', 'heroId'];
+export const FILTER_KEYS = [
+  'mode',
+  'query',
+  'category',
+  'type',
+  'status',
+  'year',
+  'sort',
+  'heroId',
+  'season',
+  'expandedShelf',
+];
 
 export const defaultStore = {
   saved: {},
@@ -70,6 +81,8 @@ export function createState() {
     activeSeriesId: '',
     season: 'all',
     browseSnapshot: null,
+    historyStep: 0,
+    stepSnapshots: new Map(),
     seriesData: new Map(),
     catalogSeries: new Map(),
     catalogVideos: new Map(),
