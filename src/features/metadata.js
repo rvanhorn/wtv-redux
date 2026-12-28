@@ -21,12 +21,6 @@ export function filterItems(state, items, store, options, ignoreCategory = false
     )
       return false;
     if (state.type !== 'all' && item.type !== state.type) return false;
-    if (
-      state.activeSeriesId &&
-      state.season !== 'all' &&
-      (item.seasonLabel || item.episodeLabel?.match(/^Season \d+/)?.[0]) !== state.season
-    )
-      return false;
     if (state.year !== 'all' && String(item.year) !== state.year) return false;
     if (state.status === 'unwatched' && options.isWatched(store, item)) return false;
     if (state.status === 'watched' && !options.isWatched(store, item)) return false;
@@ -50,9 +44,11 @@ export function filterItems(state, items, store, options, ignoreCategory = false
       /^\d+$/.test(term) ? new RegExp(`\\b${term}\\b`).test(haystack) : haystack.includes(term),
     );
   });
+  // Inside a collection the order of its own page counts. A video that page has not listed yet goes last.
+  const placeOf = (item) => (state.activeSeriesId ? (item.position ?? Number.MAX_SAFE_INTEGER) : item.order);
   const compare = (a, b) =>
     (state.category === options.allTitles
-      ? a.order - b.order
+      ? placeOf(a) - placeOf(b) || a.order - b.order
       : (a.collectionPositions?.[state.category] ?? a.order) - (b.collectionPositions?.[state.category] ?? b.order)) ||
     a.title.localeCompare(b.title);
   return filtered.sort((a, b) => {

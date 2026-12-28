@@ -5,9 +5,8 @@ import { isSaved, isWatched } from '../storage/storage.js';
 /** Internal names for titles without a known section. They tell a viewer nothing, so no view shows them. */
 export const PLACEHOLDER_CATEGORIES = ['Catalog', 'Library'];
 
-export function createMediaCard(item) {
-  const article = makeElement('article', 'whtv-card');
-  article.dataset.id = item.id;
+/** The artwork that plays a title, with the progress the site reports along its bottom edge. */
+export function createCardArtwork() {
   const art = makeElement('div', 'whtv-card-art');
   const media = makeElement('a', 'whtv-card-media');
   media.dataset.whtvCardLink = 'true';
@@ -15,16 +14,33 @@ export function createMediaCard(item) {
   const overlay = makeElement('span', 'whtv-card-play');
   overlay.append(icon('play'));
   media.append(fallbackArtwork(), image, overlay);
-  art.append(media);
+  const progress = makeElement('div', 'whtv-progress');
+  const fill = makeElement('span');
+  progress.append(fill);
+  art.append(media, progress);
+  return { art, media, image, progress, fill };
+}
+
+export function updateCardArtwork(ref, item) {
+  ref.media.href = item.href;
+  ref.media.setAttribute('aria-label', `${item.type === 'Series' ? 'View Episodes in' : 'Play'}: ${item.title}`);
+  setImage(ref.image, item.image);
+  ref.progress.hidden = !(item.progress > 0 && item.progress < 100);
+  ref.fill.style.width = `${Number(item.progress) || 0}%`;
+  ref.progress.title = `${item.progress}% played on the source page`;
+}
+
+export function createMediaCard(item) {
+  const article = makeElement('article', 'whtv-card');
+  article.dataset.id = item.id;
+  const artwork = createCardArtwork();
+  const { art } = artwork;
   const save = iconButton('save', `Save ${item.title}`, 'bookmark', 'whtv-card-bookmark', item.id);
   const details = iconButton('details', `Details for ${item.title}`, 'info', 'whtv-card-detail', item.id);
   const runtime = makeElement('span', 'whtv-card-runtime');
   const flag = makeElement('span', 'whtv-watchedflag');
   flag.append(icon('check'), makeElement('span', '', 'Watched'));
-  const progress = makeElement('div', 'whtv-progress');
-  const fill = makeElement('span');
-  progress.append(fill);
-  art.append(save, runtime, details, flag, progress);
+  art.append(save, runtime, details, flag);
   article.append(art);
   const body = makeElement('div', 'whtv-card-body');
   const heading = makeElement('h3');
@@ -37,14 +53,11 @@ export function createMediaCard(item) {
   article.append(body);
   return {
     article,
-    image,
-    media,
+    artwork,
     save,
     details,
     runtime,
     flag,
-    progress,
-    fill,
     title,
     meta,
     series,
@@ -62,6 +75,15 @@ export function patchSaveButton(button, item, store, withText = false) {
   if (withText) setText(button.querySelector('span'), saved ? 'In Watchlist' : 'Add to Watchlist');
 }
 
+export function patchWatchedButton(button, item, store, withText = false) {
+  const watched = isWatched(store, item);
+  const label = watched ? 'Marked Watched' : 'Mark Watched';
+  button.setAttribute('aria-pressed', String(watched));
+  button.setAttribute('aria-label', `${label}: ${item.title}`);
+  button.title = watched ? 'Remove from Watched' : 'Mark Watched';
+  if (withText) setText(button.querySelector('span'), watched ? 'Watched' : 'Mark Watched');
+}
+
 export function updateMediaCard(ref, item, store, options) {
   const { sourceSignature, seriesCountLabel, runtimeText } = options;
   const record = item.type === 'Series' ? options.seriesData.get(options.seriesId(item)) : null;
@@ -76,9 +98,7 @@ export function updateMediaCard(ref, item, store, options) {
   if (signature === ref.signature) return;
   ref.signature = signature;
   ref.article.dataset.contentType = item.type;
-  ref.media.href = item.href;
-  ref.media.setAttribute('aria-label', `${item.type === 'Series' ? 'View Episodes in' : 'Play'}: ${item.title}`);
-  setImage(ref.image, item.image);
+  updateCardArtwork(ref.artwork, item);
   setText(ref.title, item.title);
   ref.title.title = item.title;
   const category =
@@ -104,7 +124,4 @@ export function updateMediaCard(ref, item, store, options) {
         : item.duration;
   patchSaveButton(ref.save, item, store);
   ref.flag.hidden = !isWatched(store, item);
-  ref.progress.hidden = !(item.progress > 0 && item.progress < 100);
-  ref.fill.style.width = `${Number(item.progress) || 0}%`;
-  ref.progress.title = `${item.progress}% played on the source page`;
 }

@@ -47,7 +47,8 @@ _Review synopsis, content guidance, topics, and watchlist actions before playbac
 ## Features
 
 - Searchable All Videos, My Watchlist, Watched, and collection views.
-- Series pages with season selection, episode counts, release metadata, and recommendations.
+- Series that run from the first episode, offer the next unwatched one, and mark each episode watched in place.
+- Large collections divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones.
 - Grid, compact, and detailed list layouts with filters and sorting.
 - Settings for accent color, featured-banner visibility, catalog refresh, series recounting, and artwork refresh.
 - JSON export and import for watchlist and watched data.

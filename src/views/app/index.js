@@ -16,11 +16,13 @@ import {
 import { createActionHandlers } from './actions.js';
 import { createCatalogItems } from './catalog-items.js';
 import { createCatalogView } from './catalog-view.js';
+import { createCollectionPage } from './_components/collection-page.js';
 import { createCollectionsNav } from './_components/collections.js';
 import { createDetailsDialog } from './_components/details-dialog.js';
 import { createDialogHost } from './_components/dialog.js';
 import { createHero } from './_components/hero.js';
 import { createSettingsDialog } from './_components/settings-dialog.js';
+import { createShelves } from './_components/shelves.js';
 import { createToast } from './_components/toast.js';
 import { createSourceLoader } from './source-loading.js';
 
@@ -101,6 +103,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
       { passive: true },
     );
     context.installDialogListeners();
+    state.shelfObserver = context.observeShelfWidth();
     context.startHeroRotation();
     context.renderCatalog({ preserveScroll: false });
   }
@@ -111,6 +114,8 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     state.heroSwapToken = 0;
     state.seriesObserver?.disconnect();
     state.seriesObserver = null;
+    state.shelfObserver?.disconnect();
+    state.shelfObserver = null;
     clearTimeout(state.searchTimer);
     clearTimeout(state.filterSkeletonTimer);
     state.filterSkeletonTimer = null;
@@ -150,6 +155,8 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     createCatalogItems(context),
     createHero(context),
     createCollectionsNav(context),
+    createCollectionPage(context),
+    createShelves(context),
     createDetailsDialog(context),
     createSettingsDialog(context),
     createCatalogView(context),

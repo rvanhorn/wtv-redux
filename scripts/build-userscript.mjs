@@ -13,6 +13,7 @@ const cssFiles = [
   'layout.css',
   'components.css',
   'views.css',
+  'shelves.css',
   'animations.css',
   'responsive.css',
 ].map((file) => path.join(root, 'src', 'styles', file));

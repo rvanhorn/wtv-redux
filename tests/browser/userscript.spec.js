@@ -160,7 +160,7 @@ test('turns a collection hero into one useful item with direct context', async (
   await expect(hero.locator('.whtv-heropager')).toBeHidden();
 
   await page.getByRole('button', { name: 'Details for Example Battle' }).click();
-  await page.getByRole('button', { name: 'Mark Watched' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Mark Watched' }).click();
   await page.getByRole('button', { name: 'Close Details' }).click();
   await expect(hero.locator('.whtv-herotitle')).toHaveText('Example Reinforcements');
 

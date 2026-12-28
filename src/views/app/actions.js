@@ -7,6 +7,7 @@ import { toggleWatched } from '../../features/watched.js';
 import { resetFilters, savePreference } from '../../state/store.js';
 
 const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view', 'season'];
+const CARD_SELECTOR = '.whtv-card, .whtv-episode';
 
 /** Event handlers for buttons, filter controls, keyboard shortcuts, and in-app catalog links. */
 export function createActionHandlers(context) {
@@ -20,7 +21,7 @@ export function createActionHandlers(context) {
   }
 
   function visibleCards() {
-    return [...state.refs.grid.querySelectorAll('.whtv-card:not([hidden])')];
+    return [...state.refs.main.querySelectorAll(CARD_SELECTOR)].filter((card) => !card.closest('[hidden]'));
   }
 
   /**
@@ -121,7 +122,7 @@ export function createActionHandlers(context) {
     const action = button.dataset.action;
     const id = button.dataset.id;
     const item = id ? context.itemById(id) || (state.detailId === id ? state.detailItem : null) : null;
-    const cardIndex = visibleCards().indexOf(button.closest('.whtv-card'));
+    const cardIndex = visibleCards().indexOf(button.closest(CARD_SELECTOR));
     if (action === 'mode') router.navigate(button.dataset.mode);
     else if (action === 'browse') router.navigate('catalog');
     else if (action === 'other-videos') {
@@ -139,6 +140,10 @@ export function createActionHandlers(context) {
       state.category = button.dataset.category;
       if (isLeavingSeries) renderCatalog({ preserveScroll: false });
       else context.renderFilterChange();
+    } else if (action === 'part') {
+      state.season = button.dataset.part;
+      renderCatalog({ preserveScroll: false });
+      state.refs.pageTitle.focus({ preventScroll: true });
     } else if (action === 'type') {
       state.type = button.dataset.value === 'all' && state.mode === 'catalog' ? 'Episode' : button.dataset.value;
       context.renderFilterChange();
