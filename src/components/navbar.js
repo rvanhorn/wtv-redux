@@ -388,7 +388,11 @@ export function createShell(state) {
   gridSkeleton.setAttribute('aria-hidden', 'true');
   const shelves = makeElement('div', 'whtv-shelves');
   shelves.hidden = true;
-  main.append(shelves, empty, gridSkeleton, grid);
+  // The bottom navigation has no All Videos, so Home ends with the way there.
+  const browseAll = actionButton('mode', 'Browse All Videos', 'browse', 'whtv-button whtv-browseall');
+  browseAll.dataset.mode = 'catalog';
+  browseAll.hidden = true;
+  main.append(shelves, empty, gridSkeleton, grid, browseAll);
   const footer = makeElement('footer', 'whtv-footer');
   const footerScope = makeElement('span', '', 'Only titles loaded on this page are searchable.');
   footer.append(footerScope, actionButton('settings', 'Local Watchlist · Settings', '', 'whtv-textbutton'));
@@ -399,7 +403,7 @@ export function createShell(state) {
   const mobileNav = makeElement('nav', 'whtv-mobilenav');
   const mobileNavs = [
     ['home', 'Home', 'home'],
-    ['catalog', 'All Videos', 'browse'],
+    ['collections', 'Collections', 'film'],
     ['library', 'Watchlist', 'bookmark'],
     ['watched', 'Watched', 'watched'],
   ].map((args) => navButton(...args));
@@ -474,6 +478,7 @@ export function createShell(state) {
     empty,
     gridSkeleton,
     grid,
+    browseAll,
     footerScope,
     dialog,
     toast,

@@ -69,8 +69,16 @@
     flex-direction: column;
     gap: 2px;
     font-size: 14px;
-    min-height: 36px;
+    min-height: 48px;
     padding: 3px 5px;
+  }
+  #whtv-redux-app .whtv-mobilenav .whtv-navbutton[aria-current='page'] {
+    background: transparent;
+  }
+  #whtv-redux-app .whtv-browseall:not([hidden]) {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
   }
   #whtv-redux-app .whtv-mobilenav .whtv-count {
     display: none;
@@ -99,11 +107,12 @@
     padding-inline: 8px;
     gap: 4px;
   }
-  #whtv-redux-app .whtv-mobilebrand .whtv-brand-title {
-    font-size: 16px;
+  /* A finger's target is 44 pixels. */
+  #whtv-redux-app .whtv-toolbar .whtv-button {
+    min-height: 44px;
   }
-  #whtv-redux-app .whtv-mobilebrand .whtv-brand-edition {
-    font-size: 9px;
+  #whtv-redux-app .whtv-toolbar .whtv-segment button {
+    min-height: 38px;
   }
   #whtv-redux-app .whtv-pagehead {
     align-items: flex-start;
@@ -139,8 +148,89 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px 12px;
   }
-  #whtv-redux-app .whtv-grid:not([data-view='list']) .whtv-card {
+  #whtv-redux-app .whtv-grid:not([data-view='list'], [data-view='rows']) .whtv-card {
     contain-intrinsic-size: auto 178px;
+  }
+  /* Collections as rows: artwork, name, number of videos, and the More button. */
+  #whtv-redux-app .whtv-content[data-page='collection-rows'] .whtv-pagehead {
+    align-items: baseline;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  /* The rows have one layout, and a filter shows only while it leaves some of them out. */
+  #whtv-redux-app .whtv-content[data-page='collection-rows'] .whtv-toolbar {
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  #whtv-redux-app
+    .whtv-content[data-page='collection-rows']
+    .whtv-filterpanel
+    .whtv-choice-menu:not(:has(.whtv-filter-selected)),
+  #whtv-redux-app .whtv-content[data-page='collection-rows'] .whtv-toolbar > .whtv-choice-menu:last-child {
+    display: none;
+  }
+  #whtv-redux-app .whtv-grid[data-view='rows'],
+  #whtv-redux-app .whtv-grid-skeleton[data-view='rows'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  #whtv-redux-app [data-view='rows'] :is(.whtv-card, .whtv-skeleton-card) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  #whtv-redux-app .whtv-grid[data-view='rows'] .whtv-card {
+    position: relative;
+    margin: 0 -6px;
+    padding: 8px 6px;
+    border-radius: 0;
+    background: linear-gradient(var(--rule), var(--rule)) center bottom / calc(100% - 12px) 1px no-repeat;
+    contain-intrinsic-size: auto 54px;
+  }
+  /* The link spreads from the artwork over the whole row. */
+  #whtv-redux-app [data-view='rows'] .whtv-card-art {
+    position: static;
+    overflow: visible;
+    background: transparent;
+    isolation: auto;
+  }
+  #whtv-redux-app [data-view='rows'] :is(.whtv-card-img, .whtv-art-fallback) {
+    position: absolute;
+    inset: calc(50% - 27px) auto auto 6px;
+    width: 96px;
+    height: 54px;
+    border-radius: 8px;
+    background: var(--art-bg);
+  }
+  #whtv-redux-app [data-view='rows'] .whtv-card-play {
+    display: none;
+  }
+  #whtv-redux-app [data-view='rows'] .whtv-card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 44px 0 0;
+  }
+  #whtv-redux-app [data-view='rows'] .whtv-card-title {
+    -webkit-line-clamp: 3;
+  }
+  #whtv-redux-app [data-view='rows'] .whtv-card .whtv-metadata {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+  #whtv-redux-app [data-view='rows'] .whtv-card-actions {
+    top: calc(50% - 18px);
+    right: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+  #whtv-redux-app [data-view='rows'] .whtv-card-actions .whtv-iconbutton {
+    color: var(--muted);
   }
   #whtv-redux-app :is(.whtv-grid, .whtv-shelf-grid)[data-view='list'] .whtv-card,
   #whtv-redux-app .whtv-grid-skeleton[data-view='list'] .whtv-skeleton-card {
@@ -167,16 +257,28 @@
   #whtv-redux-app .whtv-workspace {
     grid-template-rows: auto minmax(0, 1fr);
   }
+  /* Search and Settings share the bar. The Home tab stands in for the brand, and Settings holds Original Site. */
   #whtv-redux-app .whtv-topbar {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
     padding-block: 10px;
+  }
+  #whtv-redux-app .whtv-mobilebrand,
+  #whtv-redux-app .whtv-topbar-action[data-action='original'] {
+    display: none;
   }
   #whtv-redux-app .whtv-topbar-actions {
     grid-column: 2;
   }
+  #whtv-redux-app .whtv-topbar-action {
+    width: 44px;
+    height: 44px;
+  }
   #whtv-redux-app .whtv-search {
-    grid-area: 2 / 1 / auto / -1;
+    grid-column: 1;
+    height: 44px;
+  }
+  #whtv-redux-app .whtv-setting-phone {
+    display: grid;
   }
   #whtv-redux-app .whtv-shortcut {
     display: none;
@@ -232,6 +334,11 @@
   }
 }
 @media (max-width: 360px) {
+  /* Each tab is as wide as its label asks, so that none breaks. */
+  #whtv-redux-app .whtv-mobilenav {
+    grid-template-columns: repeat(4, auto);
+    padding-inline: 4px;
+  }
   #whtv-redux-app .whtv-segment button {
     padding-inline: 8px;
   }

@@ -7,7 +7,7 @@ import { filterItems, hasFilters, renderMetadata } from '../../features/metadata
 import { isSearching, shownMode } from '../../features/search.js';
 import { placeOf } from '../../router/routes.js';
 import { readStore } from '../../state/store.js';
-import { makeElement } from '../../utils/dom.js';
+import { PHONE_QUERY, makeElement } from '../../utils/dom.js';
 import { homeDescription } from '../home.js';
 import { libraryDescription } from '../library.js';
 import { renderEmpty } from './_components/empty-state.js';
@@ -98,15 +98,25 @@ export function createCatalogView(context) {
     };
   }
 
+  /** A phone lists collections as rows, which show the name and the number of videos. */
+  function rowOptions() {
+    const { series } = context;
+    const count = (item) => {
+      const id = series.seriesId(item);
+      return state.seriesData.get(id)?.status === 'loading' ? '' : String(series.listedEpisodes(id).length);
+    };
+    return { ...cardOptions(), describe: (item) => ({ title: item.title, facts: [count(item)] }) };
+  }
+
   function cancelFilterSkeleton() {
     clearTimeout(state.filterSkeletonTimer);
     state.filterSkeletonTimer = null;
   }
 
-  function renderGridSkeleton(count) {
+  function renderGridSkeleton(count, view) {
     const skeleton = state.refs.gridSkeleton;
     skeleton.hidden = !count;
-    skeleton.dataset.view = state.view;
+    skeleton.dataset.view = view;
     if (skeleton.childElementCount !== count) skeleton.replaceChildren(...Array.from({ length: count }, skeletonCard));
   }
 
@@ -167,14 +177,17 @@ export function createCatalogView(context) {
     // An empty personal list has nothing to sort or filter. It suggests titles instead.
     const isEmptyList = ['library', 'watched'].includes(reason);
     const isAllVideos = mode === 'catalog' && !active && (Boolean(search) || state.type !== 'Series');
+    const place = placeOf({ mode, type: search ? 'all' : state.type });
     const name = active
       ? state.seriesData.get(series.seriesId(active))?.item?.title || active.title
       : isAllVideos && state.category === OTHER_VIDEOS
         ? OTHER_VIDEOS
-        : PLACE_NAMES[placeOf({ mode, type: search ? 'all' : state.type })];
-    refs.main.dataset.page = mode;
+        : PLACE_NAMES[place];
+    const isRowList = place === 'collections' && !active && matchMedia(PHONE_QUERY).matches;
+    const view = isRowList ? 'rows' : state.view;
+    refs.main.dataset.page = isRowList ? 'collection-rows' : mode;
     refs.navs.forEach((ref) => {
-      if (ref.mode === mode && !active) ref.button.setAttribute('aria-current', 'page');
+      if ([mode, place].includes(ref.mode) && !active) ref.button.setAttribute('aria-current', 'page');
       else ref.button.removeAttribute('aria-current');
       setText(
         ref.count,
@@ -187,7 +200,7 @@ export function createCatalogView(context) {
     });
     setText(refs.pageTitle, !search ? name : reason === 'loading' ? 'Searching…' : search.title);
     refs.pageTitle.classList.toggle('whtv-breadcrumb-current', Boolean(active));
-    refs.pageDescription.hidden = Boolean(active || search || isHome);
+    refs.pageDescription.hidden = Boolean(active || search || isHome || isRowList);
     if (!active && !isHome)
       setText(
         refs.pageDescription,
@@ -208,7 +221,7 @@ export function createCatalogView(context) {
           : mode === 'catalog'
             ? 'collection'
             : 'title';
-    setText(refs.pageCount, countText(items.length, noun));
+    setText(refs.pageCount, isRowList ? visible.length : countText(items.length, noun));
     // On the personal lists this would count the whole catalog; the section count shows the list.
     // Before the first title loads, a count would claim that the catalog is empty.
     refs.pageCount.hidden = Boolean(active || search) || mode !== 'catalog' || reason === 'loading';
@@ -253,7 +266,7 @@ export function createCatalogView(context) {
       ),
     );
     syncChoiceMenu(refs.viewControl, null, state.view);
-    refs.grid.dataset.view = state.view;
+    refs.grid.dataset.view = view;
     const displayIcon = state.view === 'compact' ? 'compact' : state.view === 'list' ? 'list' : 'browse';
     refs.viewControl.toggle.querySelector('.whtv-icon').replaceWith(icon(displayIcon));
     context.renderCollections(active ? state.items : items, store);
@@ -263,7 +276,7 @@ export function createCatalogView(context) {
     // With no title to show, the empty panel offers its own Retry.
     refs.homeNotice.hidden =
       Boolean(active) || !['home', 'catalog'].includes(mode) || state.apiStatus !== 'failed' || !items.length;
-    context.renderHero(visible, layout, home);
+    context.renderHero(isRowList ? [] : visible, layout, home);
     const isSkeleton = isAwaitingCollection || (Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter'));
     const wasHidden = refs.grid.hidden;
     renderEmpty(state, isSkeleton ? '' : reason, active);
@@ -275,7 +288,7 @@ export function createCatalogView(context) {
     // The shelves of a collection hold all its videos. Those of a search stand above the matching videos.
     const isGridReplaced = shelves.length > 0 && (!search || !visible.length);
     // Each shelf has its own heading and count.
-    refs.sectionhead.hidden = isGridReplaced || isHome || isEmptyList;
+    refs.sectionhead.hidden = isGridReplaced || isHome || isEmptyList || isRowList;
     refs.toolbar.hidden = isHome || isEmptyList;
     const headTarget = search ? refs.empty : refs.toolbar;
     if (refs.sectionhead.nextElementSibling !== headTarget) headTarget.before(refs.sectionhead);
@@ -285,11 +298,13 @@ export function createCatalogView(context) {
     context.renderShelves(shelves, store);
     refs.grid.hidden = Boolean(reason) || isSkeleton || isGridReplaced;
     refs.grid.setAttribute('aria-busy', String(reason === 'loading' || isAwaitingCollection));
-    renderGridSkeleton(isSkeleton ? Math.min(visible.length || 3, MAX_SKELETON_CARDS) : 0);
+    renderGridSkeleton(isSkeleton ? Math.min(visible.length || 3, MAX_SKELETON_CARDS) : 0, view);
     renderMediaGrid({ grid: refs.grid, cardNodes: state.cardNodes }, isGridReplaced ? [] : visible, store, {
-      ...cardOptions(),
+      ...(isRowList ? rowOptions() : cardOptions()),
       knownItems: context.knownItems,
     });
+    refs.browseAll.hidden = !home || !hasResults;
+    if (home) setText(refs.browseAll.querySelector('span'), `Browse All ${context.allVideoItems().length} Videos`);
     if (wasHidden && !refs.grid.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       refs.grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
     setText(
