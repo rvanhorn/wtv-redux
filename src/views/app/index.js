@@ -21,6 +21,7 @@ import { createCollectionsNav } from './_components/collections.js';
 import { createDetailsDialog } from './_components/details-dialog.js';
 import { createDialogHost } from './_components/dialog.js';
 import { createHero } from './_components/hero.js';
+import { createHomePage } from './_components/home-page.js';
 import { createSearchPage } from './_components/search-page.js';
 import { createSettingsDialog } from './_components/settings-dialog.js';
 import { createShelves } from './_components/shelves.js';
@@ -85,12 +86,14 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     document.body.classList.add('whtv-redux-active');
     document.body.append(state.refs.app);
     state.mounted = true;
+    state.refs.app.addEventListener('click', context.noteOpenedVideo, true);
+    state.refs.app.addEventListener('auxclick', context.noteOpenedVideo, true);
     state.refs.app.addEventListener('click', context.interceptCatalogLinks, true);
     state.refs.app.addEventListener('click', context.handleAction);
     state.refs.app.addEventListener('change', context.handleFilterChange);
     state.refs.searchInput.addEventListener('input', () => {
       state.query = state.refs.searchInput.value;
-      state.isMatchRowExpanded = false;
+      state.expandedShelf = '';
       clearTimeout(state.searchTimer);
       state.searchTimer = setTimeout(() => {
         if (state.mounted) context.renderCatalog({ preserveScroll: false });
@@ -160,6 +163,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     createCollectionPage(context),
     createShelves(context),
     createSearchPage(context),
+    createHomePage(context),
     createDetailsDialog(context),
     createSettingsDialog(context),
     createCatalogView(context),
@@ -227,6 +231,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     state.routeKey = currentRouteKey();
     const routeSeriesId = seriesIdFromHref(location.href);
     state.activeSeriesId = isExcludedSeriesId(routeSeriesId) ? '' : routeSeriesId;
+    if (state.activeSeriesId) state.mode = 'catalog';
     catalog.loadBundled();
     series.loadCache();
     addStyle();
@@ -238,7 +243,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
       catalogHydration = null;
     });
     if (shouldEagerMount()) mountApp();
-    router.sync();
+    router.openAddress();
     context.beginLoading('Reading the Warhammer TV catalog…', true);
     if (state.activeSeriesId) queueSeries(series.activeSeries(), true);
     context.refreshKnownSeries();

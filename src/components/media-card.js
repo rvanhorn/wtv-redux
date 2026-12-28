@@ -66,6 +66,30 @@ function renderFacts(container, flags, facts, renderMetadata) {
   });
 }
 
+const MAX_STEP_MARKS = 20;
+
+/** How far the viewer is in a collection: one mark per video, or a plain bar when there are too many. */
+function renderSteps(ref, steps) {
+  if (!ref.steps && !steps) return;
+  if (!ref.steps) {
+    ref.steps = makeElement('div', 'whtv-steps');
+    ref.steps.setAttribute('role', 'img');
+    ref.meta.after(ref.steps);
+  }
+  ref.steps.hidden = !steps;
+  if (!steps) return;
+  const { done, total } = steps;
+  const parts = total <= MAX_STEP_MARKS ? Array.from({ length: total }, () => 1) : [done, total - done].filter(Boolean);
+  const marks = parts.map((size, index) => {
+    const mark = makeElement('i');
+    mark.style.flexGrow = size;
+    mark.dataset.done = String(total <= MAX_STEP_MARKS ? index < done : index === 0 && done > 0);
+    return mark;
+  });
+  ref.steps.setAttribute('aria-label', `${done} of ${total} watched`);
+  ref.steps.replaceChildren(...marks, makeElement('span', '', `${done} of ${total}`));
+}
+
 export function patchSaveButton(button, item, store, withText = false) {
   const saved = isSaved(store, item);
   button.setAttribute('aria-pressed', String(saved));
@@ -84,11 +108,14 @@ export function patchWatchedButton(button, item, store, withText = false) {
   if (withText) setText(button.querySelector('span'), watched ? 'Watched' : 'Mark Watched');
 }
 
+/** `options.describe` lets a shelf replace a card's `{ title, facts, steps }` with its own. */
 export function updateMediaCard(ref, item, store, options) {
   const { sourceSignature, seriesCountLabel, runtimeText } = options;
   const record = item.type === 'Series' ? options.seriesData.get(options.seriesId(item)) : null;
+  const own = options.describe?.(item);
   const signature = JSON.stringify([
     sourceSignature([item]),
+    own,
     seriesCountLabel(item),
     record?.year,
     record?.description,
@@ -101,8 +128,8 @@ export function updateMediaCard(ref, item, store, options) {
   ref.signature = signature;
   ref.article.dataset.contentType = item.type;
   updateCardArtwork(ref.artwork, item);
-  setText(ref.title, item.title);
-  ref.title.title = item.title;
+  setText(ref.title, own?.title || item.title);
+  ref.title.title = own?.title || item.title;
   const flags = [];
   if (isWatched(store, item)) flags.push({ label: 'Watched', iconName: 'check', className: 'whtv-watchedflag' });
   if (isSaved(store, item) && !options.isWatchlist)
@@ -113,7 +140,8 @@ export function updateMediaCard(ref, item, store, options) {
     item.type === 'Series'
       ? [seriesCountLabel(item), options.hasNoSeriesYear ? '' : record?.year || item.year]
       : [runtimeText(item), isInOpenSeries ? item.year : item.series === item.title ? '' : item.series];
-  renderFacts(ref.meta, flags, facts, options.renderMetadata);
+  renderFacts(ref.meta, flags, own?.facts || facts, options.renderMetadata);
+  renderSteps(ref, own?.steps);
   setText(ref.description, record?.description || item.description);
   ref.description.hidden = !(record?.description || item.description);
   patchSaveButton(ref.save, item, store);

@@ -30,17 +30,20 @@ export function renderEmpty(state, reason, series = null) {
   empty.hidden = !reason;
   empty.replaceChildren();
   if (!reason) return;
+  const isEmptyList = ['library', 'watched'].includes(reason);
   const title = TITLES[reason] || 'No Catalog Titles Were Found';
   const message = MESSAGES[reason] || 'Use Retry or return to the original site.';
   // The spinner's label is the heading while loading; other states are not in progress.
   empty.append(reason === 'loading' ? loader(title) : makeElement('h3', '', title), makeElement('p', '', message));
+  // Titles to add stand right below an empty list, so it needs no button.
+  if (isEmptyList) return;
   const actions = makeElement('div', 'whtv-actions');
   if (reason === 'series-source')
     actions.append(actionButton('retry-series', 'Retry', 'refresh', 'whtv-button', series.id));
   if (reason === 'loading' || reason === 'source') actions.append(actionButton('refresh', 'Retry', 'refresh'));
   if (reason === 'filter') actions.append(actionButton('reset', 'Clear Filters', 'refresh'));
   if (reason === 'search') {
-    if (series || state.mode !== 'catalog') {
+    if (series || ['library', 'watched'].includes(state.mode)) {
       const everywhere = actionButton('scope', 'Search Everywhere', 'search');
       everywhere.dataset.scope = 'catalog';
       actions.append(everywhere);

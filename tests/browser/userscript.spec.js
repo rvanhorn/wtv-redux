@@ -54,7 +54,7 @@ test('mounts feed data and isolates the original page', async ({ page }) => {
   await expect(page.locator('.whtv-sidebar').getByRole('button', { name: 'Original Site' })).toHaveCount(0);
   await expect(page.locator('.whtv-collections')).toHaveCSS('flex-grow', '1');
   const brand = page.locator('.whtv-brand');
-  await expect(brand).toHaveAccessibleName('Warhammer TV Redux — Browse Catalog');
+  await expect(brand).toHaveAccessibleName('Warhammer TV Redux — Home');
   await expect(brand.locator('.whtv-brand-title')).toHaveText('Warhammer TV');
   await expect(brand.locator('.whtv-brand-edition')).toHaveText('Redux');
   await expect(brand.locator('img')).toHaveCount(0);
@@ -533,7 +533,7 @@ test('keeps loaded artwork when a series is opened and closed', async ({ page })
   await expect(page.locator('.whtv-resultcount')).toHaveText('2 episodes');
   await page
     .getByRole('navigation', { name: 'Breadcrumb' })
-    .getByRole('button', { name: 'All Videos', exact: true })
+    .getByRole('button', { name: 'Collections', exact: true })
     .click();
   await expect(page.locator('.whtv-card[data-id="series:101"]')).toBeVisible();
   await expect(artwork).toHaveClass(/whtv-img-loaded/);
@@ -541,7 +541,7 @@ test('keeps loaded artwork when a series is opened and closed', async ({ page })
 });
 
 test('hydrates valid learned collections and ignores invalid records', async ({ page }) => {
-  await page.goto('https://warhammertv.com/', { waitUntil: 'domcontentloaded' });
+  await page.goto('https://warhammertv.com/#whtv-browse', { waitUntil: 'domcontentloaded' });
   await page.evaluate(
     () =>
       new Promise((resolve, reject) => {

@@ -35,6 +35,9 @@ export function createCollectionsNav(context) {
     return sorted;
   }
 
+  /** Every known collection, in the order the viewer chose for the sidebar. */
+  const sortedCollections = () => sortCollections(context.knownSeriesItems());
+
   function renderCollections(items, store) {
     const { series } = context;
     const counts = new Map([[ALL_TITLES, 0]]);
@@ -135,5 +138,5 @@ export function createCollectionsNav(context) {
     syncChoiceMenu(state.refs.yearControl, [['all', 'Any Year'], ...years], state.year);
   }
 
-  return { renderCollections };
+  return { renderCollections, sortedCollections };
 }

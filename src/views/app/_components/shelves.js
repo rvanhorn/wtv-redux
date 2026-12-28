@@ -1,6 +1,7 @@
 import { createEpisodeRow, updateEpisodeRow } from '../../../components/episode-row.js';
 import { actionButton, icon, setText } from '../../../components/icons.js';
 import { renderMediaGrid } from '../../../components/media-grid.js';
+import { shownMode } from '../../../features/search.js';
 import { makeElement } from '../../../utils/dom.js';
 
 const CARD_MIN_WIDTH = 240;
@@ -34,14 +35,17 @@ export function createShelves(context) {
   const shelves = new Map();
   let columns = 0;
 
+  // Home has no Display menu, so its rows do not follow the choice made on another page.
+  const shownView = () => (shownMode(state) === 'home' ? 'grid' : state.view);
+
   function measureColumns() {
     const width = state.refs.shelves.clientWidth;
-    const cardWidth = state.view === 'compact' ? COMPACT_CARD_MIN_WIDTH : CARD_MIN_WIDTH;
+    const cardWidth = shownView() === 'compact' ? COMPACT_CARD_MIN_WIDTH : CARD_MIN_WIDTH;
     return Math.max(MIN_COLUMNS, Math.floor((width + CARD_GAP) / (cardWidth + CARD_GAP)));
   }
 
   function previewLength() {
-    if (state.view === 'list') return LIST_PREVIEW;
+    if (shownView() === 'list') return LIST_PREVIEW;
     // One row of two cards says little about a collection, so narrow screens get two rows.
     return columns === MIN_COLUMNS ? columns * 2 : columns;
   }
@@ -58,7 +62,7 @@ export function createShelves(context) {
       Object.assign(ref.more.dataset, spec.more.data);
       setText(ref.moreLabel, spec.more.label);
     }
-    ref.grid.dataset.view = state.view;
+    ref.grid.dataset.view = shownView();
     ref.grid.style.setProperty('--columns', columns);
     renderMediaGrid(ref, items, store, {
       ...context.cardOptions(),

@@ -3,6 +3,11 @@ export function isSearching(state) {
   return Boolean(state.query.trim()) && !state.activeSeriesId;
 }
 
+/** The mode a page is shown in. A search from Home looks everywhere, as one from All Videos does. */
+export function shownMode(state) {
+  return state.mode === 'home' && isSearching(state) ? 'catalog' : state.mode;
+}
+
 const lowerCase = (text) => text.toLocaleLowerCase().replace(/[‘’]/g, "'");
 
 /** One spelling for words that viewers and the site write in different ways: armor and armour, Tau and T'au. */

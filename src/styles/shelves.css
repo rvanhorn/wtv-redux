@@ -41,6 +41,38 @@
   gap: 24px 20px;
 }
 
+/* How far the viewer is in a collection */
+#whtv-redux-app .whtv-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+#whtv-redux-app .whtv-steps i {
+  flex: 1 1 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-line);
+}
+#whtv-redux-app .whtv-steps i[data-done='true'] {
+  background: var(--accent);
+}
+#whtv-redux-app .whtv-steps span {
+  margin-left: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* What an empty personal list suggests stands clear of its message. */
+#whtv-redux-app .whtv-empty + .whtv-shelves {
+  margin-top: 40px;
+}
+#whtv-redux-app .whtv-empty:has(+ .whtv-shelves) {
+  padding-block: 40px;
+}
+#whtv-redux-app .whtv-empty:has(+ .whtv-shelves) p {
+  margin-bottom: 0;
+}
+
 /* Numbered episodes of a story */
 #whtv-redux-app .whtv-episode {
   display: grid;

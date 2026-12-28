@@ -6,7 +6,7 @@ export function makeBrand(className) {
   const link = makeElement('a', className);
   link.href = '/';
   link.dataset.whtvHome = 'true';
-  link.setAttribute('aria-label', 'Warhammer TV Redux — Browse Catalog');
+  link.setAttribute('aria-label', 'Warhammer TV Redux — Home');
   link.append(
     makeElement('span', 'whtv-brand-title', 'Warhammer TV'),
     makeElement('span', 'whtv-brand-edition', 'Redux'),
@@ -143,6 +143,7 @@ export function createShell(state) {
   const nav = makeElement('nav', 'whtv-nav');
   nav.setAttribute('aria-label', 'Videos and Personal Lists');
   const navs = [
+    ['home', 'Home', 'home'],
     ['catalog', 'All Videos', 'browse'],
     ['library', 'My Watchlist', 'bookmark'],
     ['watched', 'Watched', 'watched'],
@@ -265,7 +266,9 @@ export function createShell(state) {
   const heroPlay = makeElement('a', 'whtv-button whtv-primary');
   heroPlay.append(icon('play'), makeElement('span', '', 'Watch Now'));
   const heroWatched = actionButton('watched', 'Mark Watched', 'check', 'whtv-button whtv-watched-toggle');
-  heroActions.append(heroPlay, heroWatched);
+  const heroSave = actionButton('save', 'Add to Watchlist', 'bookmark');
+  heroSave.hidden = true;
+  heroActions.append(heroPlay, heroWatched, heroSave);
   const heroFooter = makeElement('div', 'whtv-herofooter');
   const heroPager = makeElement('div', 'whtv-heropager');
   heroFooter.append(heroActions, heroPager);
@@ -395,6 +398,7 @@ export function createShell(state) {
   app.append(workspace);
   const mobileNav = makeElement('nav', 'whtv-mobilenav');
   const mobileNavs = [
+    ['home', 'Home', 'home'],
     ['catalog', 'All Videos', 'browse'],
     ['library', 'Watchlist', 'bookmark'],
     ['watched', 'Watched', 'watched'],
@@ -442,6 +446,7 @@ export function createShell(state) {
     heroDescription,
     heroPlay,
     heroWatched,
+    heroSave,
     heroPager,
     heroPosition,
     heroPause,

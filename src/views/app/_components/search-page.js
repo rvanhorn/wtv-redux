@@ -1,6 +1,7 @@
 import { hasFilters } from '../../../features/metadata.js';
-import { matchesSearch, searchTerms } from '../../../features/search.js';
+import { matchesSearch, searchTerms, shownMode } from '../../../features/search.js';
 
+const MATCHES_KEY = 'matching-collections';
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 /** The results of a search: which collections match, which videos match, and where the search looks. */
@@ -23,7 +24,7 @@ export function createSearchPage(context) {
     const isFiltered = hasFilters(state);
     // The personal lists hold the collections the viewer put there, which passed the same search.
     const items =
-      state.mode === 'catalog'
+      shownMode(state) === 'catalog'
         ? context.knownSeriesItems().filter((item) => countOf(item) || (!isFiltered && isNamed(item)))
         : listed.filter((item) => item.type === 'Series');
     return {
@@ -37,7 +38,7 @@ export function createSearchPage(context) {
     const videos = listed.filter((item) => item.type !== 'Series');
     const { items: collections, countOf } = matchingCollections(listed);
     const query = state.query.trim();
-    const isExpanded = state.isMatchRowExpanded;
+    const isExpanded = state.expandedShelf === MATCHES_KEY;
     const subject =
       !videos.length && collections.length
         ? plural(collections.length, 'Collection')
@@ -50,14 +51,15 @@ export function createSearchPage(context) {
       shelves: collections.length
         ? [
             {
-              key: 'matching-collections',
+              key: MATCHES_KEY,
               title: 'Collections',
               items: collections,
               layout: 'cards',
               isExpanded,
               more: {
-                action: 'expand-matches',
+                action: 'expand-shelf',
                 label: isExpanded ? 'Show Fewer' : `Show All ${collections.length}`,
+                data: { shelf: MATCHES_KEY },
                 isAlwaysShown: isExpanded,
               },
               options: {
@@ -75,7 +77,7 @@ export function createSearchPage(context) {
   function renderSearchScope(activeTitle) {
     const { refs } = state;
     const query = state.query.trim();
-    const current = activeTitle ? 'collection' : state.mode;
+    const current = activeTitle ? 'collection' : shownMode(state);
     refs.scopes.hidden = !query;
     refs.scopeButtons.forEach((button) => {
       const { scope } = button.dataset;

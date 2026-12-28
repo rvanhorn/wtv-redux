@@ -44,6 +44,14 @@
   gap: 18px;
   margin-bottom: 24px;
 }
+/* Home opens on its banner. Its title stays for screen readers and takes the focus after a navigation. */
+#whtv-redux-app .whtv-content[data-page='home'] .whtv-pagehead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 #whtv-redux-app .whtv-pagehead h1 {
   font-size: 30px;
   letter-spacing: -0.035em;

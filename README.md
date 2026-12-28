@@ -23,8 +23,9 @@ account controls remain unchanged.
 For a local build, follow the setup steps in [Development](#development), run `pnpm run build`, and import
 `dist/WarhammerTV-Redux.user.js` into your userscript manager.
 
-Watchlist entries, watched marks, display preferences, and accent color stay in this browser. Use Settings > Export
-to save a JSON backup. Import previews the file and merges valid entries without removing existing lists.
+Watchlist entries, watched marks, the last 50 videos you opened, display preferences, and accent color stay in this
+browser. Use Settings > Export to save a JSON backup of your watchlist and watched marks. Import previews the file and
+merges valid entries without removing existing lists.
 
 ---
 
@@ -46,6 +47,7 @@ _Review synopsis, content guidance, topics, and watchlist actions before playbac
 
 ## Features
 
+- A Home page with the next episode of each series you started, the new releases, and every collection.
 - One search for collections and videos, in every video, My Watchlist, Watched, or one collection.
 - Series that run from the first episode, offer the next unwatched one, and mark each episode watched in place.
 - Large collections divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones.

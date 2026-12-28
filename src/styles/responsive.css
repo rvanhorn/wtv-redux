@@ -54,7 +54,7 @@
   }
   #whtv-redux-app .whtv-mobilenav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     position: absolute;
     bottom: 0;
     left: 0;
@@ -124,6 +124,13 @@
   #whtv-redux-app .whtv-hero {
     min-height: 300px;
     height: auto;
+  }
+  /* The next video has no description, so its banner can leave more room for the shelves. */
+  #whtv-redux-app .whtv-hero[data-up-next='true'] {
+    min-height: 248px;
+  }
+  #whtv-redux-app .whtv-hero[data-up-next='true'] .whtv-herocopy {
+    min-height: 248px;
   }
   #whtv-redux-app .whtv-grid,
   #whtv-redux-app .whtv-grid[data-view='compact'],

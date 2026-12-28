@@ -1,12 +1,15 @@
-import { COLLECTION_SORTS, OTHER_VIDEOS, SERIES_CACHE_KEY, STORAGE_KEY } from '../../constants.js';
+import { COLLECTION_SORTS, OTHER_VIDEOS, PLAYER_PATH, SERIES_CACHE_KEY, STORAGE_KEY } from '../../constants.js';
 import { setText } from '../../components/icons.js';
 import { applyAccent } from '../../features/accent.js';
+import { clearOpened, rememberOpened } from '../../features/continue-watching.js';
 import { toggleSaved } from '../../features/favorites.js';
 import { applyImport, exportData } from '../../features/import-export.js';
 import { filterItems } from '../../features/metadata.js';
-import { isSearching, matchesSearch, searchTerms } from '../../features/search.js';
+import { isSearching, matchesSearch, searchTerms, shownMode } from '../../features/search.js';
 import { toggleWatched } from '../../features/watched.js';
+import { placeOf } from '../../router/routes.js';
 import { readStore, resetFilters, savePreference } from '../../state/store.js';
+import { stableItemId } from '../../utils/url.js';
 
 const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view', 'season'];
 const CARD_SELECTOR = '.whtv-card, .whtv-episode';
@@ -151,7 +154,7 @@ export function createActionHandlers(context) {
     const item = id ? context.itemById(id) || (state.detailId === id ? state.detailItem : null) : null;
     const cardIndex = visibleCards().indexOf(button.closest(CARD_SELECTOR));
     if (action === 'mode') router.navigate(button.dataset.mode);
-    else if (action === 'browse') router.navigate('catalog');
+    else if (action === 'browse') router.navigate(router.previousPlace());
     else if (action === 'other-videos') {
       router.navigate('catalog');
       resetFilters(state);
@@ -162,10 +165,11 @@ export function createActionHandlers(context) {
     } else if (action === 'series' && item) router.navigate('catalog', series.seriesId(item));
     else if (action === 'category' || action === 'detail-category') {
       closeDialog();
-      const isLeavingSeries = Boolean(state.activeSeriesId);
-      if (isLeavingSeries) router.navigate('catalog');
+      // A category narrows All Videos or a personal list. Other pages have no list to narrow.
+      const isLeaving = Boolean(state.activeSeriesId) || shownMode(state) === 'home' || action === 'category';
+      if (isLeaving) router.navigate('catalog');
       state.category = button.dataset.category;
-      if (isLeavingSeries) renderCatalog({ preserveScroll: false });
+      if (isLeaving) renderCatalog({ preserveScroll: false });
       else context.renderFilterChange();
     } else if (action === 'part') {
       state.season = button.dataset.part;
@@ -173,20 +177,32 @@ export function createActionHandlers(context) {
       state.refs.pageTitle.focus({ preventScroll: true });
     } else if (action === 'type') {
       state.type = button.dataset.value === 'all' && state.mode === 'catalog' ? 'Episode' : button.dataset.value;
+      router.updateAddress();
       context.renderFilterChange();
     } else if (action === 'scope') {
       if (button.getAttribute('aria-pressed') !== 'true') moveSearch(button.dataset.scope);
-    } else if (action === 'expand-matches') {
-      state.isMatchRowExpanded = !state.isMatchRowExpanded;
+    } else if (action === 'expand-shelf') {
+      const { shelf } = button.dataset;
+      state.expandedShelf = state.expandedShelf === shelf ? '' : shelf;
       renderCatalog({ preserveScroll: true });
     } else if (action === 'clear-search') {
       state.query = '';
       renderCatalog({ preserveScroll: false });
       state.refs.searchInput.focus({ preventScroll: true });
     } else if (action === 'reset') {
+      const isCollections = placeOf(state) === 'collections';
       resetFilters(state);
       state.season = 'all';
-      context.renderFilterChange();
+      if (isCollections) state.type = 'Series';
+      // Without its search Home has no list, so there is nothing to keep in place.
+      if (state.mode === 'home') renderCatalog({ preserveScroll: false });
+      else context.renderFilterChange();
+    } else if (action === 'clear-opened') {
+      if (clearOpened(state, showToast)) {
+        closeDialog();
+        renderCatalog({ preserveScroll: true });
+        showToast('Opened videos cleared.');
+      }
     } else if (action === 'keyword') {
       router.navigate('catalog');
       resetFilters(state);
@@ -239,9 +255,28 @@ export function createActionHandlers(context) {
         context.renderCatalog({ preserveScroll: false });
       }
     });
+    // The viewer comes back from the player, in this tab or another, and Home offers what is next.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || !state.hasOpenedVideo || !state.mounted) return;
+      state.hasOpenedVideo = false;
+      context.renderCatalog({ preserveScroll: true });
+    });
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY && state.mounted) context.renderCatalog({ preserveScroll: true });
     });
+  }
+
+  /** Note which video a link opens, also in a new tab, so that Home can offer it again. */
+  function noteOpenedVideo(event) {
+    // The middle button opens a new tab too. The right button opens a menu.
+    if (event.button > 1) return;
+    const anchor = event.target.closest('a[href]');
+    if (!anchor || !state.refs.app?.contains(anchor) || new URL(anchor.href).pathname !== PLAYER_PATH) return;
+    const id = stableItemId(anchor.href);
+    const item = context.knownItems().find((candidate) => candidate.id === id);
+    if (!item) return;
+    rememberOpened(state, item);
+    state.hasOpenedVideo = true;
   }
 
   /** Route clicks on in-app series and home links through the router instead of the host page. */
@@ -261,7 +296,7 @@ export function createActionHandlers(context) {
     if (anchor.dataset.whtvHome) {
       event.preventDefault();
       event.stopPropagation();
-      context.router.navigate('catalog');
+      context.router.navigate('home');
       return;
     }
     const id = new URL(anchor.href).pathname.match(/^\/series\/(\d{1,12})\/?$/)?.[1];
@@ -273,5 +308,5 @@ export function createActionHandlers(context) {
     }
   }
 
-  return { handleAction, handleFilterChange, installKeyboardShortcuts, interceptCatalogLinks };
+  return { handleAction, handleFilterChange, installKeyboardShortcuts, interceptCatalogLinks, noteOpenedVideo };
 }

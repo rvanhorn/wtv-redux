@@ -79,7 +79,8 @@ export async function injectUserscript(page) {
   await page.addScriptTag({ path: testUserscriptPath });
 }
 
-export async function openFixture(page, pathname = '/') {
+// Opens All Videos unless a test names another page. The bare address opens Home.
+export async function openFixture(page, pathname = '/#whtv-browse') {
   await page.goto(`https://warhammertv.com${pathname}`, { waitUntil: 'domcontentloaded' });
   await injectUserscript(page);
 }

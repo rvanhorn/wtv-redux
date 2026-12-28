@@ -30,20 +30,19 @@ export function createCatalogItems(context) {
   }
 
   function availableItems(store = readStore()) {
+    if (state.mode === 'home') return allVideoItems();
     if (state.mode === 'catalog' && state.activeSeriesId)
       return allVideoItems().filter((item) => item.parentSeriesId === state.activeSeriesId);
     if (state.mode === 'catalog')
       return state.type === 'Series' && !isSearching(state) ? knownSeriesItems() : allVideoItems();
     const map = new Map(state.items.map((item) => [item.id, item]));
-    if (state.mode !== 'catalog') {
-      const bucket = state.mode === 'library' ? store.saved : store.watched;
-      Object.values(bucket).forEach((entry, index) => {
-        const item = storedItem(entry, index);
-        if (item && !map.has(item.id)) map.set(item.id, item);
-      });
-      for (const record of state.seriesData.values())
-        for (const item of record.episodes || []) if (!map.has(item.id)) map.set(item.id, item);
-    }
+    const bucket = state.mode === 'library' ? store.saved : store.watched;
+    Object.values(bucket).forEach((entry, index) => {
+      const item = storedItem(entry, index);
+      if (item && !map.has(item.id)) map.set(item.id, item);
+    });
+    for (const record of state.seriesData.values())
+      for (const item of record.episodes || []) if (!map.has(item.id)) map.set(item.id, item);
     return [...map.values()];
   }
 

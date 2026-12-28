@@ -1,6 +1,6 @@
 import { HERO_CYCLE_MS, HERO_DESCRIPTION_MAX_CHARS, HERO_SWAP_MS } from '../../../constants.js';
 import { icon, setImage, setText } from '../../../components/icons.js';
-import { patchWatchedButton } from '../../../components/media-card.js';
+import { patchSaveButton, patchWatchedButton } from '../../../components/media-card.js';
 import { episodeOf, episodeTitle, nextUnwatched, watchedCount } from '../../../features/collection-parts.js';
 import { renderMetadata } from '../../../features/metadata.js';
 import { isWatched, readStore } from '../../../state/store.js';
@@ -58,12 +58,31 @@ export function createHero(context) {
     state.refs.hero.dataset.imageLoading = String(!image.hidden && !image.classList.contains('whtv-img-loaded'));
   }
 
-  /** `layout` is the open collection's page, from `collectionLayout`. */
-  function renderHero(items, layout = null) {
+  /** On Home the line above the title says why the video is there, so it is no link, and the facts name the collection. */
+  function renderHomeCopy({ upNext }, item, collection) {
+    const { series } = context;
+    const { heroEyebrow, heroTitle, heroMetadata } = state.refs;
+    heroEyebrow.hidden = false;
+    heroEyebrow.removeAttribute('href');
+    if (!upNext) {
+      setText(heroEyebrow, 'New Release');
+      renderMetadata(heroMetadata, [item.year, series.runtimeText(item), collection?.title]);
+      return;
+    }
+    setText(heroEyebrow, upNext.collection ? `Up Next in ${upNext.collection}` : 'Up Next');
+    setText(heroTitle, upNext.title);
+    renderMetadata(heroMetadata, [
+      series.runtimeText(item),
+      upNext.steps ? `${upNext.steps.done} of ${upNext.steps.total} watched` : '',
+    ]);
+  }
+
+  /** `layout` is the open collection's page, from `collectionLayout`, and `home` is Home, from `homeLayout`. */
+  function renderHero(items, layout = null, home = null) {
     const { series } = context;
     const refs = state.refs;
     if (!refs.hero) return;
-    shown = [items, layout];
+    shown = [items, layout, home];
     const active = series.activeSeries();
     const store = readStore();
     const stories = (layout?.sections || []).filter((section) => section.isStory);
@@ -71,7 +90,7 @@ export function createHero(context) {
     const collectionItems = (isStory ? stories : layout?.sections || []).flatMap((section) => section.items);
     const eligible = active
       ? [layout?.hasBanner && selectCollectionHeroItem(collectionItems, store, { isStory })].filter(Boolean)
-      : items.filter((item) => item.image);
+      : (home?.featured || items).filter((item) => item.image);
     // The episodes known before a collection loads are a partial list, so a pick made from them
     // can differ from the settled pick. Hold the placeholder until the collection settles.
     const isLoading = Boolean(active && state.seriesData.get(series.seriesId(active))?.status === 'loading');
@@ -115,7 +134,8 @@ export function createHero(context) {
       isStory ? `${seen} of ${collectionItems.length} episodes watched` : '',
       topics.length && !isStory ? `Topics: ${topics.join(', ')}` : '',
     ]);
-    setText(refs.heroDescription, truncateDescription(item.description || ''));
+    if (home) renderHomeCopy(home, item, collection);
+    setText(refs.heroDescription, home?.upNext ? '' : truncateDescription(item.description || ''));
     refs.heroPlay.href = item.href;
     const isSeries = item.type === 'Series';
     refs.heroPlay.querySelector('.whtv-icon').replaceWith(icon(isSeries ? 'film' : 'play'));
@@ -132,7 +152,11 @@ export function createHero(context) {
     refs.heroWatched.hidden = !active;
     refs.heroWatched.dataset.id = item.id;
     patchWatchedButton(refs.heroWatched, item, store, true);
-    setText(refs.heroPosition, `${state.heroCandidates.indexOf(item.id) + 1} / ${state.heroCandidates.length}`);
+    refs.hero.dataset.upNext = String(Boolean(home?.upNext));
+    refs.heroSave.hidden = !home || Boolean(home.upNext);
+    refs.heroSave.dataset.id = item.id;
+    patchSaveButton(refs.heroSave, item, store, true);
+    setText(refs.heroPosition, `${state.heroCandidates.indexOf(item.id) + 1} of ${state.heroCandidates.length}`);
     refs.heroPager.hidden = state.heroCandidates.length < 2;
     const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
     refs.heroPause.disabled = isStill;

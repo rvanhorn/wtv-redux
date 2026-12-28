@@ -18,6 +18,7 @@ export function readStore() {
     return {
       saved: parsed.saved && typeof parsed.saved === 'object' ? parsed.saved : {},
       watched: parsed.watched && typeof parsed.watched === 'object' ? parsed.watched : {},
+      opened: parsed.opened,
       prefs: {
         sort: parsed.prefs && typeof parsed.prefs.sort === 'string' ? parsed.prefs.sort : defaultStore.prefs.sort,
         view: parsed.prefs && typeof parsed.prefs.view === 'string' ? parsed.prefs.view : defaultStore.prefs.view,

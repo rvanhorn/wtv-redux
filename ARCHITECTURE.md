@@ -40,6 +40,14 @@ homepage lists so far does not cause that read; it stands under More Videos unti
 `src/features/collection-parts.js` divides the videos into those parts and decides which part is a
 story: one where at least half of the titles start with an episode number.
 
+`src/router/routes.js` names the places a viewer can be in and the address of each. The bare address is
+Home. Collections are All Videos narrowed to its collections, so they share the `catalog` mode. A search
+typed on Home keeps the `home` mode and is shown as a search of All Videos (`shownMode`).
+
+The site gives this app no position within a video. `src/features/continue-watching.js` therefore works
+from watched marks and from `opened`, the last 50 videos opened from the app, which the local list
+adapter stores beside the saved and watched lists. An export leaves `opened` out.
+
 Three caches live only as long as the page and must stay correct when their source changes:
 `src/utils/url.js` keeps each parsed link, `src/state/catalog.js` keeps the links of each video
 record, which a merge replaces, and `src/state/store.js` keeps an index per saved or watched list,
