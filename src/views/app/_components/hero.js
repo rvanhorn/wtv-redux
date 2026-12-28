@@ -78,12 +78,22 @@ export function createHero(context) {
     ]);
   }
 
-  /** `layout` is the open collection's page, from `collectionLayout`, and `home` is Home, from `homeLayout`. */
-  function renderHero(items, layout = null, home = null) {
+  /** The collections that `releases` names, in its order, or all of them when a filter leaves out every one of those. */
+  function featuredCollections(items, releases) {
+    const byId = new Map(items.map((item) => [context.series.seriesId(item), item]));
+    const featured = [...releases.keys()].map((id) => byId.get(id)).filter((item) => item?.image);
+    return featured.length ? featured : items;
+  }
+
+  /**
+   * `layout` is the open collection's page, from `collectionLayout`, and `home` is Home, from `homeLayout`.
+   * `releases` is for the Collections page, from `newestReleases`: why the banner shows a collection.
+   */
+  function renderHero(items, layout = null, home = null, releases = null) {
     const { series } = context;
     const refs = state.refs;
     if (!refs.hero) return;
-    shown = [items, layout, home];
+    shown = [items, layout, home, releases];
     const active = series.activeSeries();
     const store = readStore();
     const stories = (layout?.sections || []).filter((section) => section.isStory);
@@ -91,7 +101,7 @@ export function createHero(context) {
     const collectionItems = (isStory ? stories : layout?.sections || []).flatMap((section) => section.items);
     const eligible = active
       ? [layout?.hasBanner && selectCollectionHeroItem(collectionItems, store, { isStory })].filter(Boolean)
-      : (home?.featured || items).filter((item) => item.image);
+      : (home?.featured || (releases ? featuredCollections(items, releases) : items)).filter((item) => item.image);
     // The episodes known before a collection loads are a partial list, so a pick made from them
     // can differ from the settled pick. Hold the placeholder until the collection settles.
     const isLoading = Boolean(active && state.seriesData.get(series.seriesId(active))?.status === 'loading');
@@ -118,8 +128,14 @@ export function createHero(context) {
     state.heroId = item.id;
     setImage(refs.heroImage, item.image);
     syncHeroImageLoading();
-    refs.heroEyebrow.hidden = !collection;
-    if (collection) {
+    const isSeries = item.type === 'Series';
+    const release = isSeries ? releases?.get(series.seriesId(item)) : null;
+    // The page of a collection has its name as the title, so the banner there does not repeat it.
+    refs.heroEyebrow.hidden = !release && Boolean(active || !collection);
+    if (release) {
+      refs.heroEyebrow.removeAttribute('href');
+      setText(refs.heroEyebrow, `New Release: ${release.title}`);
+    } else if (collection) {
       refs.heroEyebrow.href = collection.href;
       setText(refs.heroEyebrow, collection.title);
     }
@@ -129,18 +145,23 @@ export function createHero(context) {
     const topics = isCompact ? [] : heroTopics(item, collection);
     const seen = isStory ? watchedCount(collectionItems, store) : 0;
     const isUpNext = isStory && !isWatched(store, item);
-    if (isUpNext) setText(refs.heroEyebrow, `${seen ? 'Up Next in' : 'Start'} ${collection.title}`);
+    if (isUpNext) {
+      refs.heroEyebrow.hidden = false;
+      refs.heroEyebrow.removeAttribute('href');
+      setText(refs.heroEyebrow, seen ? 'Up Next' : 'Start Here');
+    }
     renderMetadata(refs.heroMetadata, [
       stories.length > 1 ? stories.find((section) => section.items.includes(item)).title : '',
       item.year,
+      series.seriesCountLabel(item),
       series.runtimeText(item),
-      isStory ? `${seen} of ${collectionItems.length} episodes watched` : '',
+      // The heading of a single season gives this count itself.
+      stories.length > 1 ? `${seen} of ${collectionItems.length} episodes watched` : '',
       topics.length && !isStory ? `Topics: ${topics.join(', ')}` : '',
     ]);
     if (home) renderHomeCopy(home, item, collection);
     setText(refs.heroDescription, truncateDescription(item.description || ''));
     refs.heroPlay.href = item.href;
-    const isSeries = item.type === 'Series';
     refs.heroPlay.querySelector('.whtv-icon').replaceWith(icon(isSeries ? 'film' : 'play'));
     setText(
       refs.heroPlay.querySelector('span'),

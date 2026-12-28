@@ -12,6 +12,14 @@ export function createHomePage(context) {
     return videos.filter((item) => placeOf(item) !== undefined).sort((a, b) => placeOf(a) - placeOf(b));
   }
 
+  /** The collections with a new release, by id, each with its newest one. */
+  function newestReleases() {
+    const newest = new Map();
+    for (const video of newReleases(context.allVideoItems()))
+      if (video.parentSeriesId && !newest.has(video.parentSeriesId)) newest.set(video.parentSeriesId, video);
+    return newest;
+  }
+
   function newReleasesShelf(items) {
     return {
       key: 'new-releases',
@@ -86,5 +94,5 @@ export function createHomePage(context) {
     return withItems([newReleasesShelf(newReleases(context.allVideoItems())), collectionsShelf()]);
   }
 
-  return { homeLayout, suggestionShelves };
+  return { homeLayout, newestReleases, suggestionShelves };
 }

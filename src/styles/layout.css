@@ -133,3 +133,19 @@
 #whtv-redux-app .whtv-toolbar-spacer {
   flex: 1;
 }
+/* A collection has its controls on the line of its title. */
+#whtv-redux-app .whtv-pagehead:has(> .whtv-toolbar) {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+#whtv-redux-app .whtv-pagehead .whtv-toolbar {
+  margin-bottom: 0;
+}
+#whtv-redux-app .whtv-pagehead .whtv-toolbar-spacer {
+  display: none;
+}
+/* It is 4 pixels taller than the buttons, which would move when a search shows it. */
+#whtv-redux-app .whtv-pagehead .whtv-segment {
+  margin-block: -2px;
+}
