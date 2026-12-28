@@ -4,6 +4,8 @@
 
 ### Changed
 
+- [Repo] The build and checks use pnpm 12.31.0, which fixes a critical pnpm security advisory, and current versions of
+  esbuild, Lucide, Playwright, oxlint, oxfmt, and the GitHub workflow actions.
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.
 - [Userscript] The sidebar Collections heading now uses Title Case and the main text color instead of small spaced capitals.
 
