@@ -185,7 +185,7 @@ export function createSettingsDialog(context) {
 
     const foot = makeElement('footer', 'whtv-settings-foot');
     const hints = makeElement('div', 'whtv-keyhints');
-    hints.append(keyHint('/', 'Search'), keyHint('Esc', 'Close'));
+    hints.append(keyHint('/', 'Search'), keyHint('← ↑ ↓ →', 'Move Between Videos'), keyHint('Esc', 'Close'));
     const about = makeElement('div', 'whtv-settings-about');
     about.append(
       makeElement('span', 'whtv-settings-version', `WTV Redux v${SETTINGS_VERSION}`),

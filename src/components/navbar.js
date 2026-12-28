@@ -134,9 +134,13 @@ function makeCycleRing() {
   return svg;
 }
 
+const makeSkipLink = () =>
+  actionButton('skip-to-videos', 'Skip to Videos', '', 'whtv-button whtv-primary whtv-skiplink');
+
 export function createShell(state) {
   const app = makeElement('div');
   app.id = 'whtv-redux-app';
+  app.append(makeSkipLink());
   const sidebar = makeElement('aside', 'whtv-sidebar');
   sidebar.setAttribute('aria-label', 'Library Navigation');
   sidebar.append(makeBrand('whtv-brand'));
@@ -231,7 +235,8 @@ export function createShell(state) {
   breadcrumb.append(backBrowse, breadcrumbSeparator, pageTitle);
   pagecopy.append(breadcrumb, pageDescription);
   pagehead.append(pagecopy, pageCount);
-  main.append(pagehead);
+  // A navigation focuses the page title, so the next stop skips the banner and the controls.
+  main.append(pagehead, makeSkipLink());
   const seasonControl = makeChoiceMenu('Parts', 'film', [['all', 'All Parts']], 'season', state.season);
   choiceMenus.push(seasonControl.menu);
   // A notice says what is missing from a page that could only load in part, with the button that tries again.
