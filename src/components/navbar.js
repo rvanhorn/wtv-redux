@@ -22,9 +22,35 @@ export function navButton(mode, label, iconName) {
   return { button, count, mode };
 }
 
+const UNFILTERED_VALUES = ['all', ALL_TITLES, 'recommended'];
+
+/** Keyboard and focus behavior shared by the `<details>` menus of radio choices. */
+function installMenuBehavior(menu, toggle) {
+  menu.addEventListener('pointerdown', () => {
+    delete menu.dataset.browsing;
+  });
+  menu.addEventListener('keydown', (event) => {
+    // An arrow key selects the next radio at once. The menu stays open while the viewer walks on.
+    if (event.key.startsWith('Arrow')) menu.dataset.browsing = 'true';
+    else delete menu.dataset.browsing;
+    const isConfirming = ['Enter', ' '].includes(event.key) && event.target.checked;
+    if (event.key !== 'Escape' && !isConfirming) return;
+    event.preventDefault();
+    event.stopPropagation();
+    menu.open = false;
+    toggle.focus();
+  });
+  menu.addEventListener('focusout', (event) => {
+    // A press inside the menu also moves focus, but to nothing, and must not close it.
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
+}
+
 export function syncChoiceMenu(control, entries, value) {
   if (entries && control.menu.dataset.signature !== JSON.stringify(entries)) {
     control.menu.dataset.signature = JSON.stringify(entries);
+    const focusedValue = control.inputs.find((input) => input === document.activeElement)?.value;
+    const scrollTop = control.options.scrollTop;
     control.options.replaceChildren(makeElement('legend', '', control.label));
     control.inputs = entries.map(([entryValue, entryLabel, entryIcon]) => {
       const option = makeElement('label');
@@ -39,24 +65,28 @@ export function syncChoiceMenu(control, entries, value) {
       control.options.append(option);
       return input;
     });
+    // Counts change while collections load, which rebuilds a menu the viewer may have open.
+    if (focusedValue !== undefined)
+      control.inputs.find((input) => input.value === focusedValue)?.focus({ preventScroll: true });
+    control.options.scrollTop = scrollTop;
   }
   control.inputs.forEach((input) => {
     input.checked = input.value === value;
   });
   const selected = control.inputs.find((input) => input.checked);
-  const isFiltered = !['all', ALL_TITLES].includes(value);
-  if (['category', 'year', 'status', 'season'].includes(control.key)) {
-    control.toggle.querySelector('span').textContent =
-      isFiltered && selected ? selected.nextElementSibling.textContent : control.label;
-    control.toggle.classList.toggle('whtv-filter-selected', isFiltered);
-  }
+  const isFiltered = !UNFILTERED_VALUES.includes(value);
+  const selectedLabel = isFiltered && selected ? selected.parentElement.textContent : '';
+  control.toggle.title = selectedLabel ? `${control.label}: ${selectedLabel}` : control.label;
+  // The Display menu shows its choice through its icon and the grid itself.
+  if (control.key === 'view') return;
+  control.toggle.querySelector('span').textContent = selectedLabel || control.label;
+  control.toggle.classList.toggle('whtv-filter-selected', isFiltered);
 }
 
 function makeChoiceMenu(label, iconName, entries, key, value) {
   const menu = makeElement('details', 'whtv-choice-menu');
   const toggle = makeElement('summary', 'whtv-button');
   toggle.setAttribute('aria-label', label);
-  toggle.title = label;
   toggle.append(icon(iconName), makeElement('span', '', label));
   const options = makeElement('fieldset', 'whtv-choice-options');
   const control = { menu, toggle, options, inputs: [], label, key };
@@ -67,14 +97,7 @@ function makeChoiceMenu(label, iconName, entries, key, value) {
     menu.classList.remove('whtv-menu-align-start');
     menu.classList.toggle('whtv-menu-align-start', options.getBoundingClientRect().left < 12);
   });
-  menu.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      menu.open = false;
-      toggle.focus();
-    }
-  });
+  installMenuBehavior(menu, toggle);
   return control;
 }
 
@@ -137,14 +160,7 @@ export function createShell(state) {
     sortOptions.append(option);
   }
   collectionSort.append(sortToggle, sortOptions);
-  collectionSort.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      collectionSort.open = false;
-      sortToggle.focus();
-    }
-  });
+  installMenuBehavior(collectionSort, sortToggle);
   const choiceMenus = [collectionSort];
   app.addEventListener('click', (event) => {
     choiceMenus.forEach((menu) => {
@@ -207,11 +223,23 @@ export function createShell(state) {
   main.append(pagehead);
   const seasonControl = makeChoiceMenu('Season', 'film', [['all', 'All Seasons']], 'season', state.season);
   choiceMenus.push(seasonControl.menu);
+  // A notice says what is missing from a page that could only load in part, with the button that tries again.
+  const makeNotice = (message, retry) => {
+    const notice = makeElement('div', 'whtv-notice');
+    notice.hidden = true;
+    notice.append(makeElement('span', '', message), retry);
+    return notice;
+  };
   const seriesRetry = actionButton('retry-series', 'Retry Details', 'refresh');
-  seriesRetry.hidden = true;
-  const seriesActions = makeElement('div', 'whtv-actions whtv-series-actions');
+  const seriesNotice = makeNotice('Some videos could not be loaded.', seriesRetry);
+  const seriesActions = makeElement('div', 'whtv-series-actions');
   seriesActions.hidden = true;
-  seriesActions.append(seasonControl.menu, seriesRetry);
+  seriesActions.append(seriesNotice);
+  const homeNotice = makeNotice(
+    'The homepage list could not be loaded, so new releases may be missing.',
+    actionButton('refresh', 'Retry', 'refresh'),
+  );
+  main.append(homeNotice);
   const hero = makeElement('section', 'whtv-hero');
   hero.setAttribute('aria-label', 'Featured Title');
   hero.hidden = true;
@@ -311,9 +339,10 @@ export function createShell(state) {
   filterPanel.append(categoryControl.menu, statusControl.menu, yearControl.menu);
   choiceMenus.push(categoryControl.menu, statusControl.menu, yearControl.menu, sortControl.menu, viewControl.menu);
   toolbar.append(
+    seriesActions,
     types,
     filterPanel,
-    seriesActions,
+    seasonControl.menu,
     makeElement('span', 'whtv-toolbar-spacer'),
     sortControl.menu,
     viewControl.menu,
@@ -364,6 +393,8 @@ export function createShell(state) {
     seriesActions,
     seasonControl,
     seriesRetry,
+    seriesNotice,
+    homeNotice,
     navs: [...navs, ...mobileNavs],
     nav,
     collections,
@@ -389,11 +420,9 @@ export function createShell(state) {
     resultTitle,
     resultCount,
     toolbar,
-    sortMenu: sortControl.menu,
-    sortInputs: sortControl.inputs,
+    sortControl,
     typeButtons,
-    viewMenu: viewControl.menu,
-    viewInputs: viewControl.inputs,
+    viewControl,
     filterPanel,
     categoryControl,
     yearControl,

@@ -93,7 +93,7 @@ export function createSettingsDialog(context) {
     const title = makeElement('h2', '', 'Settings');
     title.id = 'whtv-dialog-title';
     heading.append(title, makeElement('p', '', 'Make Redux yours. Everything here is stored in this browser only.'));
-    head.append(heading, iconButton('close-dialog', 'Close Settings', 'close', 'whtv-dialogclose'));
+    head.append(heading);
     body.append(head);
 
     body.append(
@@ -120,7 +120,11 @@ export function createSettingsDialog(context) {
     file.accept = '.json,application/json';
     file.hidden = true;
     file.dataset.importFile = 'true';
-    file.addEventListener('change', () => readImportFile(state, file.files?.[0], { showToast: context.showToast }));
+    file.addEventListener('change', () => {
+      void readImportFile(state, file.files?.[0], { showToast: context.showToast });
+      // Cleared so that choosing the same file again, once corrected, still counts as a change.
+      file.value = '';
+    });
     const preview = makeElement('div', 'whtv-import-preview');
     preview.dataset.importPreview = 'true';
     preview.hidden = true;
@@ -178,7 +182,7 @@ export function createSettingsDialog(context) {
     foot.append(hints, about);
     body.append(foot);
 
-    context.presentDialog(body);
+    context.presentDialog(iconButton('close-dialog', 'Close Settings', 'close', 'whtv-dialogclose'), body);
   }
 
   return { openSettings };

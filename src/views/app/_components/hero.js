@@ -1,5 +1,5 @@
 import { HERO_CYCLE_MS, HERO_DESCRIPTION_MAX_CHARS, HERO_SWAP_MS } from '../../../constants.js';
-import { setImage, setText } from '../../../components/icons.js';
+import { icon, setImage, setText } from '../../../components/icons.js';
 import { filterItems, renderMetadata } from '../../../features/metadata.js';
 import { isWatched, matchingStoreKey, readStore } from '../../../state/store.js';
 
@@ -114,12 +114,21 @@ export function createHero(context) {
     ]);
     setText(refs.heroDescription, truncateDescription(item.description || ''));
     refs.heroPlay.href = item.href;
-    setText(refs.heroPlay.querySelector('span'), item.progress > 0 && item.progress < 100 ? 'Resume' : 'Watch Now');
+    const isSeries = item.type === 'Series';
+    refs.heroPlay.querySelector('.whtv-icon').replaceWith(icon(isSeries ? 'film' : 'play'));
+    setText(
+      refs.heroPlay.querySelector('span'),
+      isSeries ? 'View Episodes' : item.progress > 0 && item.progress < 100 ? 'Resume' : 'Watch Now',
+    );
     setText(refs.heroPosition, `${state.heroCandidates.indexOf(item.id) + 1} / ${state.heroCandidates.length}`);
     refs.heroPager.hidden = state.heroCandidates.length < 2;
-    const ringWasHidden = refs.heroRing.hidden;
-    refs.heroRing.hidden = state.heroCandidates.length < 2;
-    if (ringWasHidden && !refs.heroRing.hidden) restartHeroCycle();
+    const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    refs.heroPause.disabled = isStill;
+    refs.heroPause.title = isStill ? 'The banner does not rotate because your system asks for reduced motion.' : '';
+    // An SVG element has no `hidden` property, so set the attribute.
+    const ringWasHidden = refs.heroRing.hasAttribute('hidden');
+    const isRingHidden = refs.heroRing.toggleAttribute('hidden', state.heroCandidates.length < 2);
+    if (ringWasHidden && !isRingHidden) restartHeroCycle();
   }
 
   function advanceHero(direction = 1) {

@@ -15,6 +15,8 @@ import { renderEmpty } from './_components/empty-state.js';
 const FILTER_SKELETON_MS = 280;
 const MAX_SKELETON_CARDS = 12;
 
+const countText = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
 function skeletonCard() {
   const card = makeElement('div', 'whtv-skeleton-card');
   const body = makeElement('div', 'whtv-card-body');
@@ -44,7 +46,10 @@ export function createCatalogView(context) {
       button.parentElement.hidden = Boolean(item);
     });
     refs.filterPanel.hidden = Boolean(item);
-    if (!item) return;
+    if (!item) {
+      refs.seasonControl.menu.hidden = true;
+      return;
+    }
     const id = series.seriesId(item);
     const record = state.seriesData.get(id);
     const episodes = series.activeEpisodes(id);
@@ -58,17 +63,23 @@ export function createCatalogView(context) {
     );
     refs.seasonControl.menu.hidden = seasons.length < 2;
     refs.seriesRetry.dataset.id = item.id;
-    refs.seriesRetry.hidden = record?.status !== 'failed' && !record?.partial;
+    // With no episode to show, the empty panel explains the failure and offers its own Retry.
+    const isIncomplete = Boolean(episodes.length) && (record?.status === 'failed' || Boolean(record?.partial));
+    refs.seriesNotice.hidden = !isIncomplete;
   }
 
-  function emptyReason(store, active) {
+  /** Why the grid is empty. `items` holds the titles this view had before its filters and search. */
+  function emptyReason(store, active, items) {
     const bucket = state.mode === 'library' ? store.saved : store.watched;
     const record = active ? state.seriesData.get(context.series.seriesId(active)) : null;
-    if (active)
-      return record?.status === 'failed' ? 'series-source' : record?.status === 'ready' ? 'filter' : 'loading';
     if (state.mode !== 'catalog' && !Object.keys(bucket).length) return state.mode;
-    if (state.mode === 'catalog' && !state.items.length) return state.sourceStatus === 'loading' ? 'loading' : 'source';
-    return 'filter';
+    if (items.length || record?.status === 'ready' || state.mode !== 'catalog') return 'filter';
+    if (active) return record?.status === 'failed' ? 'series-source' : 'loading';
+    return state.sourceStatus === 'loading' || isLoadingAnySeries() ? 'loading' : 'source';
+  }
+
+  function isLoadingAnySeries() {
+    return [...state.seriesData.values()].some((record) => record.status === 'loading');
   }
 
   function cancelFilterSkeleton() {
@@ -129,6 +140,7 @@ export function createCatalogView(context) {
       !active &&
       (['idle', 'loading'].includes(state.apiStatus) || state.catalogStatus === 'seeded');
     const visible = isAwaitingCatalog ? [] : filterItems(state, items, store, context.filterOptions());
+    const reason = isAwaitingCatalog ? 'loading' : visible.length ? '' : emptyReason(store, active, items);
     const isAllVideos = state.mode === 'catalog' && !active && state.type !== 'Series';
     const name = active
       ? state.seriesData.get(series.seriesId(active))?.item?.title || active.title
@@ -159,20 +171,17 @@ export function createCatalogView(context) {
     if (!active)
       setText(
         refs.pageDescription,
-        isAllVideos
-          ? 'Browse videos from all your collections.'
-          : state.mode === 'catalog'
-            ? homeDescription
-            : libraryDescription(state.mode),
+        state.mode !== 'catalog'
+          ? libraryDescription(state.mode)
+          : isAllVideos
+            ? 'Browse videos from all your collections.'
+            : homeDescription,
       );
-    setText(
-      refs.pageCount,
-      isAllVideos
-        ? `${items.length} videos`
-        : `${items.length} titles${state.apiItems.length ? ' · Homepage selections' : ''}`,
-    );
+    const noun = active ? 'episode' : isAllVideos ? 'video' : state.mode === 'catalog' ? 'collection' : 'title';
+    setText(refs.pageCount, countText(items.length, noun));
     // On the personal lists this would count the whole catalog; the section count shows the list.
-    refs.pageCount.hidden = Boolean(active) || state.mode !== 'catalog';
+    // Before the first title loads, a count would claim that the catalog is empty.
+    refs.pageCount.hidden = Boolean(active) || state.mode !== 'catalog' || reason === 'loading';
     setText(
       refs.resultTitle,
       active
@@ -189,19 +198,22 @@ export function createCatalogView(context) {
                   ? 'Collections'
                   : 'Explore the Catalog',
     );
-    const isLoadingCollections =
-      isAllVideos && [...state.seriesData.values()].some((record) => record.status === 'loading');
+    // The episodes known before a collection loads are a partial list whose artwork and order the
+    // collection's own list can replace, so placeholder cards stand in until it settles.
+    const isAwaitingCollection = Boolean(active) && state.seriesData.get(series.seriesId(active))?.status === 'loading';
     setText(
       refs.resultCount,
-      `${visible.length} ${active ? (visible.length === 1 ? 'episode' : 'episodes') : isAllVideos ? 'videos' : 'titles'}${isLoadingCollections ? ' · Loading collections…' : ''}`,
+      isAwaitingCollection
+        ? 'Loading episodes…'
+        : reason === 'loading'
+          ? ''
+          : `${countText(visible.length, noun)}${isAllVideos && isLoadingAnySeries() ? ' · Loading collections…' : ''}`,
     );
     refs.resultCount.classList.toggle('whtv-resultcount-emphasis', Boolean(active));
     if (refs.searchInput.value !== state.query) refs.searchInput.value = state.query;
     refs.searchClear.hidden = !state.query;
     refs.searchKey.hidden = Boolean(state.query);
-    refs.sortInputs.forEach((input) => {
-      input.checked = input.value === state.sort;
-    });
+    syncChoiceMenu(refs.sortControl, null, state.sort);
     syncChoiceMenu(refs.statusControl, null, state.status);
     refs.typeButtons.forEach((button) =>
       button.setAttribute(
@@ -209,22 +221,19 @@ export function createCatalogView(context) {
         String(button.dataset.value === (state.type === 'Series' ? 'Series' : 'all')),
       ),
     );
-    refs.viewInputs.forEach((input) => {
-      input.checked = input.value === state.view;
-    });
+    syncChoiceMenu(refs.viewControl, null, state.view);
     refs.grid.dataset.view = state.view;
     const displayIcon = state.view === 'compact' ? 'compact' : state.view === 'list' ? 'list' : 'browse';
-    refs.viewMenu.querySelector('summary .whtv-icon').replaceWith(icon(displayIcon));
+    refs.viewControl.toggle.querySelector('.whtv-icon').replaceWith(icon(displayIcon));
     context.renderCollections(active ? state.items : items, store);
     renderSeriesHeader();
+    // With no title to show, the empty panel offers its own Retry.
+    refs.homeNotice.hidden =
+      Boolean(active) || state.mode !== 'catalog' || state.apiStatus !== 'failed' || !items.length;
     context.renderHero(visible);
-    const reason = isAwaitingCatalog ? 'loading' : visible.length ? '' : emptyReason(store, active);
-    // The episodes known before a collection loads are a partial list whose artwork and order the
-    // collection's own list can replace, so placeholder cards stand in until it settles.
-    const isAwaitingCollection = Boolean(active) && state.seriesData.get(series.seriesId(active))?.status === 'loading';
     const isSkeleton = isAwaitingCollection || (Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter'));
     const wasHidden = refs.grid.hidden;
-    renderEmpty(state, isSkeleton ? '' : reason);
+    renderEmpty(state, isSkeleton ? '' : reason, active);
     refs.grid.hidden = Boolean(reason) || isSkeleton;
     refs.grid.setAttribute('aria-busy', String(reason === 'loading' || isAwaitingCollection));
     renderGridSkeleton(isSkeleton ? Math.min(visible.length || 3, MAX_SKELETON_CARDS) : 0);

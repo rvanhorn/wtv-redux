@@ -23,6 +23,25 @@
   how to add titles. My Watchlist and Watched no longer show the whole catalog's title count in their header.
 - [Userscript] The Watchlist footer now points to Settings for export and import, and the search field shows one clear button.
 - [Userscript] Menu headings in the Sort, Display, and filter menus use the main text color.
+- [Userscript] The site's cookie notice can be answered while WTV Redux is open. Before, it covered part of the page and
+  ignored every press.
+- [Userscript] Notifications and their Undo button work while the details or settings dialog is open, and they no longer
+  cover the bottom navigation on phones and tablets.
+- [Userscript] Phones show Settings and Original Site in the top bar, and the search field has its own row.
+- [Userscript] Banner text stays readable over bright artwork, and the main button stays readable under the pointer.
+- [Userscript] The close button of the details and settings dialogs stays in view while their content scrolls.
+- [Userscript] Pages say what went wrong: a failed homepage request, a collection with missing videos, and a search without
+  matches each have their own message. Retry on a failed collection reloads that collection.
+- [Userscript] Counts no longer claim "0 videos" while titles load, and one title is "1 title".
+- [Userscript] The Sort button shows the chosen order. Arrow keys move through a menu without closing it, and leaving a menu
+  with Tab closes it.
+- [Userscript] Keyboard focus is visible on the search field, artwork, and sidebar, and it stays on the page after a title
+  leaves the Watchlist.
+- [Userscript] Reduced motion stops the flicker of placeholders and the spinner, and disables the banner's Pause button.
+- [Userscript] The banner says View Episodes for a collection and shows no rotation ring for a single title.
+- [Userscript] The same import file can be chosen again after a failed import.
+- [Userscript] Small text is at least 12 pixels, card buttons no longer overlap on narrow phones, and the internal names
+  Catalog and Library no longer appear as collections.
 
 ## [0.5.0]
 

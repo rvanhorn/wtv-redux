@@ -28,6 +28,8 @@ const SORT_OPTIONS = ['recommended', 'alphabetical', 'category', 'year', 'saved'
 const VIEW_OPTIONS = ['grid', 'compact', 'list'];
 const SEARCH_DEBOUNCE_MS = 100;
 const SCROLL_SAVE_DEBOUNCE_MS = 120;
+// The site's cookie notice is drawn above the overlay. Made inert, it could never be answered or closed.
+const COOKIE_NOTICE_ID = 'onetrust-consent-sdk';
 
 /**
  * Compose the application from its parts and own its lifecycle.
@@ -73,7 +75,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     state.cardNodes = new Map();
     state.collectionNodes = new Map();
     for (const node of document.body.children)
-      if (!['SCRIPT', 'STYLE', 'LINK'].includes(node.tagName)) {
+      if (!['SCRIPT', 'STYLE', 'LINK'].includes(node.tagName) && node.id !== COOKIE_NOTICE_ID) {
         state.inertOriginal.set(node, node.inert);
         node.inert = true;
       }

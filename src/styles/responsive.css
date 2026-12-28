@@ -65,12 +65,27 @@
     justify-content: center;
     flex-direction: column;
     gap: 2px;
-    font-size: 10px;
+    font-size: 12px;
     min-height: 36px;
     padding: 3px 5px;
   }
   #whtv-redux-app .whtv-mobilenav .whtv-count {
     display: none;
+  }
+  /* Clear of the navigation at the bottom edge. */
+  #whtv-redux-app .whtv-toast {
+    bottom: 68px;
+    left: 18px;
+    max-width: calc(100% - 36px);
+  }
+  /* The copy spans the whole banner here, so the shade has to as well. */
+  #whtv-redux-app .whtv-hero::after {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--hero-shade) 92%, transparent) 0%,
+      color-mix(in srgb, var(--hero-shade) 82%, transparent) 60%,
+      color-mix(in srgb, var(--hero-shade) 66%, transparent) 100%
+    );
   }
 }
 @media (max-width: 560px) {
@@ -122,14 +137,45 @@
     grid-template-columns: 120px minmax(0, 1fr);
     gap: 12px;
   }
+  /* The small artwork has room for one control. The title beside it opens the same details. */
+  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-detail {
+    display: none;
+  }
+  /* Icon only. The word stays in the page for screen readers. */
+  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-watchedflag {
+    gap: 0;
+    top: 6px;
+    left: 6px;
+    padding: 4px;
+    font-size: 0;
+  }
+  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-watchedflag .whtv-icon {
+    width: 16px;
+    height: 16px;
+  }
+  #whtv-redux-app .whtv-grid[data-view='list'] .whtv-card-runtime {
+    bottom: 6px;
+    left: 6px;
+  }
   #whtv-redux-app .whtv-sectionhead {
     flex-wrap: wrap;
     gap: 8px;
   }
+  #whtv-redux-app .whtv-workspace {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
   #whtv-redux-app .whtv-topbar {
     grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 12px;
+    padding-block: 10px;
   }
   #whtv-redux-app .whtv-topbar-actions {
+    grid-column: 2;
+  }
+  #whtv-redux-app .whtv-search {
+    grid-area: 2 / 1 / auto / -1;
+  }
+  #whtv-redux-app .whtv-shortcut {
     display: none;
   }
   #whtv-redux-app .whtv-dialog {
@@ -168,5 +214,27 @@
   }
   #whtv-redux-app .whtv-setting-value {
     text-align: left;
+  }
+}
+@media (min-width: 361px) and (max-width: 480px) {
+  /* The three labels fit on one line only without their icons. */
+  #whtv-redux-app .whtv-details-actions .whtv-icon {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #whtv-redux-app .whtv-details-actions {
+    flex-direction: column;
+  }
+  /* The artwork is too low for both card buttons at their full size. */
+  #whtv-redux-app .whtv-card-bookmark {
+    top: 6px;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+  }
+  #whtv-redux-app .whtv-card-detail {
+    right: 6px;
+    bottom: 6px;
   }
 }

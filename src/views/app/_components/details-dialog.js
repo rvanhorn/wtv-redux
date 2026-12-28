@@ -9,6 +9,7 @@ import {
   setImage,
   setText,
 } from '../../../components/icons.js';
+import { PLACEHOLDER_CATEGORIES } from '../../../components/media-card.js';
 import { renderMetadata } from '../../../features/metadata.js';
 import { isSaved, isWatched, readStore } from '../../../state/store.js';
 import { makeElement } from '../../../utils/dom.js';
@@ -66,11 +67,12 @@ export function createDetailsDialog(context) {
       introduction.append(link);
     }
     introduction.append(meta);
-    if (item.categories?.length) {
+    const categories = (item.categories || []).filter((category) => !PLACEHOLDER_CATEGORIES.includes(category));
+    if (categories.length) {
       const collections = makeElement('div', 'whtv-detailcollections');
       collections.setAttribute('role', 'group');
       collections.setAttribute('aria-label', 'Collections');
-      item.categories.forEach((category) => {
+      categories.forEach((category) => {
         const button = actionButton('detail-category', category);
         button.dataset.category = category;
         collections.append(button);

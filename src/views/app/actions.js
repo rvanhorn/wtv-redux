@@ -12,6 +12,34 @@ const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view',
 export function createActionHandlers(context) {
   const { state } = context;
 
+  /** Close a menu after a choice, unless the arrow keys are still walking through its options. */
+  function closeChosenMenu(menu) {
+    if (menu.dataset.browsing) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+
+  function visibleCards() {
+    return [...state.refs.grid.querySelectorAll('.whtv-card:not([hidden])')];
+  }
+
+  /**
+   * An action can take away the button that ran it, such as the bookmark of a card that leaves the
+   * Watchlist. Keyboard focus then moves to the card that took its place, or else to the page title.
+   */
+  function keepFocus(button, cardIndex) {
+    const { app, dialog, pageTitle } = state.refs;
+    if (!app || (button.isConnected && !button.closest('[hidden]'))) return;
+    if (dialog.open) {
+      dialog.querySelector('.whtv-dialogclose')?.focus({ preventScroll: true });
+      return;
+    }
+    const cards = cardIndex < 0 ? [] : visibleCards();
+    const neighbor = cards[Math.min(cardIndex, cards.length - 1)];
+    const target = neighbor?.querySelector(`[data-action="${button.dataset.action}"]`) || pageTitle;
+    target.focus({ preventScroll: true });
+  }
+
   function handleFilterChange(event) {
     const target = event.target;
     if (!target.matches('select[data-filter],input[data-filter],input[data-preference]')) return;
@@ -31,8 +59,7 @@ export function createActionHandlers(context) {
     if (key === 'collectionSort') {
       state.collectionSort = COLLECTION_SORTS.includes(target.value) ? target.value : 'page';
       savePreference(state, key, state.collectionSort, context.showToast);
-      state.refs.collectionSort.open = false;
-      state.refs.collectionSort.querySelector('summary').focus();
+      closeChosenMenu(state.refs.collectionSort);
       context.renderCatalog({ preserveScroll: true });
       return;
     }
@@ -42,10 +69,7 @@ export function createActionHandlers(context) {
     state[key] = target.value;
     if (key === 'sort' || key === 'view') savePreference(state, key, target.value, context.showToast);
     const choiceMenu = target.closest('.whtv-choice-menu');
-    if (choiceMenu) {
-      choiceMenu.open = false;
-      choiceMenu.querySelector('summary').focus();
-    }
+    if (choiceMenu) closeChosenMenu(choiceMenu);
     if (key === 'view') context.renderCatalog({ preserveScroll: true });
     else if (isLeavingSeries) context.renderCatalog({ preserveScroll: false });
     else context.renderFilterChange();
@@ -97,6 +121,7 @@ export function createActionHandlers(context) {
     const action = button.dataset.action;
     const id = button.dataset.id;
     const item = id ? context.itemById(id) || (state.detailId === id ? state.detailItem : null) : null;
+    const cardIndex = visibleCards().indexOf(button.closest('.whtv-card'));
     if (action === 'mode') router.navigate(button.dataset.mode);
     else if (action === 'browse') router.navigate('catalog');
     else if (action === 'other-videos') {
@@ -159,6 +184,8 @@ export function createActionHandlers(context) {
       context.refreshSeriesDetails(seriesId);
     } else if (action === 'clear-count-cache') clearSeriesCountCache();
     else if (action === 'refresh-artwork') void refreshArtwork();
+    if (['save', 'watched', 'reset', 'undo', 'dismiss-toast', 'refresh', 'retry-series'].includes(action))
+      keepFocus(button, cardIndex);
   }
 
   function installKeyboardShortcuts() {
