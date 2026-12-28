@@ -52,6 +52,9 @@
   #whtv-redux-app .whtv-toolbar {
     gap: 8px;
   }
+  #whtv-redux-app .whtv-scroller {
+    scroll-padding-bottom: 80px;
+  }
   #whtv-redux-app .whtv-mobilenav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);

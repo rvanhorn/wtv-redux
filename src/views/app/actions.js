@@ -11,9 +11,9 @@ import { placeOf } from '../../router/routes.js';
 import { readStore, resetFilters, savePreference } from '../../state/store.js';
 import { PHONE_QUERY } from '../../utils/dom.js';
 import { stableItemId } from '../../utils/url.js';
+import { CARD_SELECTOR, focusFirstCard, moveBetweenCards, visibleCards } from './_components/card-focus.js';
 
 const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view', 'season'];
-const CARD_SELECTOR = '.whtv-card, .whtv-episode';
 
 /** Event handlers for buttons, filter controls, keyboard shortcuts, and in-app catalog links. */
 export function createActionHandlers(context) {
@@ -24,10 +24,6 @@ export function createActionHandlers(context) {
     if (menu.dataset.browsing) return;
     menu.open = false;
     menu.querySelector('summary').focus();
-  }
-
-  function visibleCards() {
-    return [...state.refs.main.querySelectorAll(CARD_SELECTOR)].filter((card) => !card.closest('[hidden]'));
   }
 
   /**
@@ -41,7 +37,7 @@ export function createActionHandlers(context) {
       dialog.querySelector('.whtv-dialogclose')?.focus({ preventScroll: true });
       return;
     }
-    const cards = cardIndex < 0 ? [] : visibleCards();
+    const cards = cardIndex < 0 ? [] : visibleCards(state.refs.main);
     const neighbor = cards[Math.min(cardIndex, cards.length - 1)];
     const target = neighbor?.querySelector(`[data-action="${button.dataset.action}"]`) || pageTitle;
     target.focus({ preventScroll: true });
@@ -153,8 +149,10 @@ export function createActionHandlers(context) {
     const action = button.dataset.action;
     const id = button.dataset.id;
     const item = id ? context.itemById(id) || (state.detailId === id ? state.detailItem : null) : null;
-    const cardIndex = visibleCards().indexOf(button.closest(CARD_SELECTOR));
-    if (action === 'mode') router.navigate(button.dataset.mode);
+    const cardIndex = visibleCards(state.refs.main).indexOf(button.closest(CARD_SELECTOR));
+    if (action === 'skip-to-videos') {
+      if (!focusFirstCard(state.refs.main)) state.refs.pageTitle.focus({ preventScroll: true });
+    } else if (action === 'mode') router.navigate(button.dataset.mode);
     else if (action === 'browse') router.navigate(router.previousPlace());
     else if (action === 'other-videos') {
       router.navigate('catalog');
@@ -247,10 +245,13 @@ export function createActionHandlers(context) {
       if (state.disabled || !state.mounted || state.refs.dialog?.open) return;
       const active = document.activeElement;
       const typing = active?.matches('input,textarea,select,[contenteditable="true"]');
-      if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+      if (event.key === '/' && !typing && !hasModifier) {
         event.preventDefault();
         state.refs.searchInput.focus({ preventScroll: true });
       }
+      // Without a card in that direction the arrow scrolls the page as usual.
+      if (!hasModifier && !event.shiftKey && moveBetweenCards(state.refs.main, event.key)) event.preventDefault();
       if (event.key === 'Escape' && active === state.refs.searchInput && state.query) {
         state.query = '';
         context.renderCatalog({ preserveScroll: false });

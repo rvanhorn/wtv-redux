@@ -1167,7 +1167,8 @@
 }
 #whtv-redux-app .whtv-keyhints {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
 #whtv-redux-app .whtv-keyhint {
   display: inline-flex;

@@ -6,6 +6,17 @@
   background: var(--sidebar-bg);
   border-right: 1px solid var(--chrome-line);
 }
+/* The first stop of the Tab key. It shows only while it has the focus. */
+#whtv-redux-app .whtv-skiplink {
+  position: absolute;
+  z-index: 40;
+  top: 16px;
+  left: 16px;
+}
+#whtv-redux-app .whtv-skiplink:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 #whtv-redux-app .whtv-workspace {
   min-width: 0;
   min-height: 0;
@@ -27,6 +38,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;
+  /* A card that the arrow keys reach stands clear of the edge. */
+  scroll-padding-block: 20px;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar) var(--bg);

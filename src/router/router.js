@@ -62,7 +62,7 @@ export function createRouter(state, handlers) {
     handlers.loadHomeData();
     handlers.renderCatalog({ preserveScroll: false });
     if (snapshot && state.refs.scroller) state.refs.scroller.scrollTop = snapshot.scroll;
-    else state.refs.pageTitle?.focus({ preventScroll: true });
+    state.refs.pageTitle?.focus({ preventScroll: true });
   }
 
   /** The page the viewer opened the current collection from. */

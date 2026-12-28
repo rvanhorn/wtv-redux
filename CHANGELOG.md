@@ -20,9 +20,15 @@
 - [Userscript] Search finds a word in either spelling, such as armor and armour, or Tau and T'au.
 - [Userscript] Pointing at a card, or reaching it with the keyboard, shows Watchlist, Mark Watched, and Details together.
   Until now a title could be marked watched only from its details.
+- [Userscript] The arrow keys move from one video to the next, across the rows of a page, and Tab offers Skip to Videos
+  before the navigation and the banner.
 
 ### Changed
 
+- [Userscript] The bottom navigation has a Collections tab, and a phone lists the collections as rows. All Videos opens from
+  the end of Home or from the Collections page.
+- [Userscript] On a phone, search and Settings share the top bar, and the buttons there and above the videos are large enough
+  for a finger. Settings holds the button that shows the original site.
 - [Userscript] Cards show the whole artwork. The length, Watched, and Saved stand below it, beside the series name.
 - [Userscript] The smallest text is 14 pixels instead of 12, in menus, counts, buttons, and settings.
 - [Repo] The build and checks use pnpm 12.31.0, which fixes a critical pnpm security advisory, and current versions of
