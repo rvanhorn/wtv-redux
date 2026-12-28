@@ -9,6 +9,9 @@
 
 ### Fixed
 
+- [Userscript] The catalog loads its full data again after Warhammer TV rebuilt its site in December 2026. Episode years,
+  release dates, runtimes, and series lists no longer depend on scanning the visible page.
+- [Repo] The daily catalog refresh reads the rebuilt site's data addresses instead of failing.
 - [Repo] Pre-commit verification now finds pnpm when Git provides a reduced PATH.
 - [Userscript] Top-bar utility actions now use their compact icon layout at 1280 pixels, so they keep the required space from the
   centered search field.

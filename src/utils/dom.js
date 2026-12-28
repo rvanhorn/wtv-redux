@@ -258,33 +258,3 @@ export function getPageSeriesContext() {
     .filter((text) => text && !SECTION_NAMES.includes(text) && !/^Episodes?$/i.test(text));
   return { title: headings.find((text) => text.length <= 180) || '', year: null };
 }
-
-export function jsonLiteral(text, start = 0) {
-  let index = start;
-  while (/\s/.test(text[index] || '') && index < text.length) index += 1;
-  if (!'{['.includes(text[index] || '!')) return null;
-  let depth = 0;
-  let quoted = false;
-  let escaped = false;
-  for (let cursor = index; cursor < text.length; cursor += 1) {
-    const character = text[cursor];
-    if (quoted) {
-      if (escaped) escaped = false;
-      else if (character === '\\') escaped = true;
-      else if (character === '"') quoted = false;
-      continue;
-    }
-    if (character === '"') quoted = true;
-    else if (character === '{' || character === '[') depth += 1;
-    else if (character === '}' || character === ']') {
-      if (--depth === 0) {
-        try {
-          return JSON.parse(text.slice(index, cursor + 1));
-        } catch {
-          return null;
-        }
-      }
-    }
-  }
-  return null;
-}

@@ -6,7 +6,7 @@ import { HOME_DATA_MAX_CHARS, HOME_DATA_PATH, HOME_DATA_TIMEOUT_MS, SERIES_TIMEO
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const defaultCatalogPath = path.join(root, 'src', 'data', 'catalog.json');
 // The www host has answered every request with Cloudflare's HTTP 525 since 2026-10-23; the apex
-// host serves the same JSON routes.
+// host serves the same data routes.
 export const SITE_ORIGIN = 'https://warhammertv.com';
 const SERIES_DATA_ROUTE = 'routes/$';
 const MAX_CONCURRENT_SERIES_REQUESTS = 2;
@@ -16,6 +16,7 @@ const MAX_CONCURRENT_SERIES_REQUESTS = 2;
 globalThis.location ??= new URL(SITE_ORIGIN);
 globalThis.window ??= globalThis;
 const { findFeedPayload, normalizeHomeData } = await import('../src/api/normalize.js');
+const { decodeRouteData } = await import('../src/api/route-data.js');
 const { normalizeSeriesPayload } = await import('../src/api/series.js');
 const { isExcludedSeriesId } = await import('../src/utils/url.js');
 
@@ -27,20 +28,19 @@ function compareIds(left, right) {
   return left.length - right.length || (left < right ? -1 : left > right ? 1 : 0);
 }
 
-async function fetchJson(fetchImplementation, url, timeoutMilliseconds) {
+async function fetchFeedPayload(fetchImplementation, url, timeoutMilliseconds) {
   const response = await fetchImplementation(url, {
     method: 'GET',
     redirect: 'error',
-    headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(timeoutMilliseconds),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   if (Number(response.headers.get('content-length')) > HOME_DATA_MAX_CHARS) throw new Error('Response too large');
-  if (!/\bjson\b/i.test(response.headers.get('content-type') || ''))
-    throw new Error('The endpoint did not return JSON');
+  if (!/\bx-script\b/i.test(response.headers.get('content-type') || ''))
+    throw new Error('The endpoint did not return route data');
   const body = await response.text();
   if (body.length > HOME_DATA_MAX_CHARS) throw new Error('Response too large');
-  const payload = findFeedPayload(JSON.parse(body));
+  const payload = findFeedPayload(decodeRouteData(body));
   if (!payload) throw new Error('The response holds no catalog feeds');
   return payload;
 }
@@ -97,7 +97,7 @@ function summarizeChanges(previous, next) {
 }
 
 /**
- * Rebuilds the bundled catalog seed from the public Warhammer TV JSON routes.
+ * Rebuilds the bundled catalog seed from the public Warhammer TV data routes.
  *
  * The homepage names a few series directly and links every listed episode to its series. Each
  * series page is then fetched, so every series known to the homepage, to an episode, or to the
@@ -117,7 +117,7 @@ export async function refreshCatalog({
 } = {}) {
   const previous = await readCatalog(catalogPath);
   const home = normalizeHomeData(
-    await fetchJson(fetchImplementation, `${SITE_ORIGIN}${HOME_DATA_PATH}`, HOME_DATA_TIMEOUT_MS),
+    await fetchFeedPayload(fetchImplementation, `${SITE_ORIGIN}${HOME_DATA_PATH}`, HOME_DATA_TIMEOUT_MS),
   );
   const homeSeries = new Map(
     home.items
@@ -146,10 +146,10 @@ export async function refreshCatalog({
       releaseDate: existing?.releaseDate || '',
       year: existing?.year ?? null,
     };
-    const url = `${SITE_ORIGIN}/series/${id}?_data=${encodeURIComponent(SERIES_DATA_ROUTE)}`;
+    const url = `${SITE_ORIGIN}/series/${id}.data?_routes=${encodeURIComponent(SERIES_DATA_ROUTE)}`;
     let payload;
     try {
-      payload = await fetchJson(fetchImplementation, url, SERIES_TIMEOUT);
+      payload = await fetchFeedPayload(fetchImplementation, url, SERIES_TIMEOUT);
     } catch (error) {
       throw new Error(`Series ${id} could not be fetched: ${error.message}`, { cause: error });
     }

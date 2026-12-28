@@ -1,13 +1,11 @@
 import { HOME_DATA_MAX_CHARS, HOME_DATA_PATH, HOME_DATA_TIMEOUT_MS } from '../constants.js';
 import { currentRouteKey, isPlayerPage, shouldEagerMount } from '../utils/url.js';
-import { jsonLiteral } from '../utils/dom.js';
 import { findFeedPayload, normalizeHomeData, payloadFromScripts } from './normalize.js';
+import { decodeRouteData, embeddedRouteData } from './route-data.js';
 
 export function currentPayload() {
   try {
-    return (
-      findFeedPayload(window.__remixContext) || payloadFromScripts(document.querySelectorAll('script'), jsonLiteral)
-    );
+    return findFeedPayload(window.__reactRouterContext?.state) || payloadFromScripts(document.scripts);
   } catch {
     return null;
   }
@@ -17,8 +15,9 @@ export function currentPayload() {
 // route's entry counts: a tab opened on a series page embeds that series' data instead.
 function embeddedHomePayload() {
   if (location.pathname !== '/') return null;
-  const context = window.__remixContext;
-  const payload = (context?.state?.loaderData || context?.loaderData)?.['routes/_index'];
+  // The site's router fills `state` once it starts; until then only the page's script holds the data.
+  const routeData = window.__reactRouterContext?.state || embeddedRouteData(document.scripts);
+  const payload = routeData?.loaderData?.['routes/_index'];
   return Array.isArray(payload?.serverLoadedFeeds) ? payload : null;
 }
 
@@ -78,22 +77,21 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
           mode: 'same-origin',
           cache: 'no-store',
           redirect: 'error',
-          headers: { Accept: 'application/json' },
           signal: request.controller.signal,
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (Number(response.headers.get('content-length')) > HOME_DATA_MAX_CHARS)
           throw new Error('Catalog response too large');
-        if (!/\bjson\b/i.test(response.headers.get('content-type') || ''))
-          throw new Error('The endpoint did not return JSON');
+        if (!/\bx-script\b/i.test(response.headers.get('content-type') || ''))
+          throw new Error('The endpoint did not return route data');
         const body = await response.text();
         if (body.length > HOME_DATA_MAX_CHARS) throw new Error('Catalog response too large');
         if (!live()) return;
         let payload;
         try {
-          payload = JSON.parse(body);
+          payload = findFeedPayload(decodeRouteData(body));
         } catch {
-          throw new Error('Invalid catalog JSON');
+          throw new Error('Invalid route data');
         }
         const result = normalizeHomeData(payload);
         if (!live()) return;
@@ -103,8 +101,8 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
         state.apiStatus = 'failed';
         const known = [
           'Catalog response too large',
-          'The endpoint did not return JSON',
-          'Invalid catalog JSON',
+          'The endpoint did not return route data',
+          'Invalid route data',
           'Unexpected catalog response',
         ];
         state.apiError = request.timedOut

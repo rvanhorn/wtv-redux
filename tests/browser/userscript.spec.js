@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { artworkHref, homePayload, seriesPayload } from './fixtures.js';
-import { injectUserscript, installWarhammerRoutes, openFixture, waitForCatalog } from './harness.js';
+import { injectUserscript, installWarhammerRoutes, openFixture, routeHomeData, waitForCatalog } from './harness.js';
+import { HOME_ROUTE, sitePage } from './single-fetch.js';
 
 test.beforeEach(async ({ page }) => {
   await installWarhammerRoutes(page);
@@ -9,16 +10,14 @@ test.beforeEach(async ({ page }) => {
 // Realistic failure: the homepage embeds its catalog data, yet every reload downloaded the same
 // 2 MB again before the browse grid could leave its loading state.
 test('reads the homepage data the page embeds instead of downloading it again', async ({ page }) => {
-  const remixContext = JSON.stringify({ state: { loaderData: { 'routes/_index': homePayload } } });
   await page.route('https://warhammertv.com/', (route) =>
-    route.fulfill({
-      contentType: 'text/html',
-      body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Warhammer TV fixture</title></head><body><main id="source-root"><h1>Original Warhammer TV fixture</h1></main><script>window.__remixContext = ${remixContext};</script></body></html>`,
-    }),
+    route.fulfill({ contentType: 'text/html; charset=utf-8', body: sitePage(HOME_ROUTE, homePayload) }),
   );
   const homeDataRequests = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).searchParams.get('_data') === 'routes/_index') homeDataRequests.push(request.url());
+    const { pathname } = new URL(request.url());
+    if (pathname === '/_root.data' || (pathname === '/' && request.resourceType() !== 'document'))
+      homeDataRequests.push(request.url());
   });
   await openFixture(page);
   await waitForCatalog(page);
@@ -889,7 +888,7 @@ for (const width of [1280, 390]) {
       country_code: 'au',
       description: 'Parental guidance recommended.',
     };
-    await page.route('**/*_data=routes/_index', (route) => route.fulfill({ json: payload }));
+    await routeHomeData(page, payload);
     await openFixture(page);
     await waitForCatalog(page);
     const trigger = page.getByRole('button', { name: 'Details for Brush Control' });
