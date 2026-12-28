@@ -28,7 +28,7 @@ helpers. Storage functions keep the existing `whtv-better-ui` key for compatibil
 URL or stable identity before using a new ID.
 
 Series requests remain isolated from the catalog request. The series service reads the site's series
-data route, limits concurrency to two requests with a 250 ms gap, uses a 12-second timeout, caches
+data route, limits concurrency to two requests with a 200 ms gap, uses a 12-second timeout, caches
 counts for six hours, and reports a failed series without clearing the catalog. A series page
 already embeds its own list, so the service reads that and sends no request for it. A season the
 site answers with "Season not found" does not make a list incomplete; any other failed season does.

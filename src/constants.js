@@ -17,7 +17,7 @@ export const HOME_DATA_MAX_CHARS = 8 * 1024 * 1024;
 export const SERIES_CACHE_TTL = 6 * 60 * 60 * 1000;
 export const SERIES_TIMEOUT = 12000;
 // The site answers too many requests with HTTP 429, for its own pages too.
-export const SERIES_REQUEST_GAP_MS = 250;
+export const SERIES_REQUEST_GAP_MS = 200;
 export const SERIES_AUTO_LIMIT = 60;
 export const NEW_RELEASES = 'New Releases';
 export const SECTION_NAMES = [

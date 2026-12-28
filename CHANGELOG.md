@@ -43,6 +43,7 @@
   listed, because cards outside the view are no longer laid out.
 - [Userscript] A collection page shows its episodes about three times sooner, straight from the list the page holds.
 - [Userscript] A first visit downloads less than half as much data, and a reload within a minute reuses the homepage data.
+- [Userscript] On a first visit the full catalog is listed after about 16 seconds instead of 27.
 
 ### Fixed
 
