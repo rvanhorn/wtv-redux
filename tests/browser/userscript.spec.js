@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { artworkHref, homePayload, seriesPayload } from './fixtures.js';
-import { injectUserscript, installWarhammerRoutes, openFixture, routeHomeData, waitForCatalog } from './harness.js';
+import {
+  fulfillSeriesData,
+  injectUserscript,
+  installWarhammerRoutes,
+  isAnySeriesUrl,
+  isSeriesDataUrl,
+  openFixture,
+  routeHomeData,
+  waitForCatalog,
+  watchSeriesRequests,
+} from './harness.js';
 import { HOME_ROUTE, sitePage } from './single-fetch.js';
 
 test.beforeEach(async ({ page }) => {
@@ -61,7 +71,7 @@ test('mounts feed data and isolates the original page', async ({ page }) => {
 
 test('shows a skeleton while a bundled collection refreshes', async ({ page }) => {
   let releaseRequest;
-  await page.route('**/series/25751', async (route) => {
+  await page.route(isSeriesDataUrl(25751), async (route) => {
     await new Promise((resolve) => {
       releaseRequest = resolve;
     });
@@ -97,11 +107,11 @@ test('reserves the hero height while a selected collection loads', async ({ page
   responsePayload.serverLoadedFeeds[0].feed.entry[0].media_group = [
     { type: 'image', media_item: [{ key: 'image_base', src: artworkHref(201) }] },
   ];
-  await page.route('**/series/101', async (route) => {
+  await page.route(isSeriesDataUrl(101), async (route) => {
     await new Promise((resolve) => {
       releaseRequest = resolve;
     });
-    await route.fulfill({ json: responsePayload });
+    await fulfillSeriesData(route, responsePayload);
   });
 
   await openFixture(page);
@@ -128,8 +138,8 @@ test('turns a collection hero into one useful item with direct context', async (
   responsePayload.serverLoadedFeeds[0].feed.entry.forEach((entry) => {
     entry.media_group = [{ type: 'image', media_item: [{ key: 'image_base', src: artworkHref(entry.id) }] }];
   });
-  await page.route('**/series/101', async (route) => {
-    await route.fulfill({ json: responsePayload });
+  await page.route(isSeriesDataUrl(101), async (route) => {
+    await fulfillSeriesData(route, responsePayload);
   });
 
   await openFixture(page);
@@ -244,7 +254,7 @@ test('lists series as collections and loads all collection videos', async ({ pag
 test('keeps partial collection counts tied to available videos', async ({ page }) => {
   const partial = structuredClone(seriesPayload);
   partial.screenEntry.extensions.episode_count = 10;
-  await page.route('**/series/101', (route) => route.fulfill({ json: partial }));
+  await page.route(isSeriesDataUrl(101), (route) => fulfillSeriesData(route, partial));
   await openFixture(page);
   await waitForCatalog(page);
   const collection = page.locator('.whtv-collections').getByRole('button', { name: /^Example Series/ });
@@ -286,7 +296,7 @@ test('restores learned videos from browser storage', async ({ page }) => {
   await expect.poll(learnedVideoCount).toBe(29);
 
   const abortSeriesRequest = (route) => route.abort();
-  await page.route('**/series/*', abortSeriesRequest);
+  await page.route(isAnySeriesUrl, abortSeriesRequest);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await injectUserscript(page);
   await waitForCatalog(page);
@@ -301,7 +311,7 @@ test('restores learned videos from browser storage', async ({ page }) => {
     .getByRole('button', { name: /^Painting Desk/ })
     .click();
   await expect(page.locator('.whtv-card:not([hidden])')).toHaveCount(26);
-  await page.unroute('**/series/*', abortSeriesRequest);
+  await page.unroute(isAnySeriesUrl, abortSeriesRequest);
 });
 
 test('keeps learned artwork and the featured banner across repeated reloads', async ({ page }) => {
@@ -323,15 +333,16 @@ test('keeps learned artwork and the featured banner across repeated reloads', as
   responsePayload.serverLoadedFeeds[0].feed.entry.forEach((entry) => {
     entry.media_group = [{ type: 'image', media_item: [{ key: 'image_base', src: artworkHref(entry.id) }] }];
   });
-  const fulfillSeries = (route) => route.fulfill({ json: responsePayload });
-  await page.route('**/series/101', fulfillSeries);
+  const isExampleSeriesData = isSeriesDataUrl(101);
+  const fulfillSeries = (route) => fulfillSeriesData(route, responsePayload);
+  await page.route(isExampleSeriesData, fulfillSeries);
 
   await openFixture(page);
   await waitForCatalog(page);
   await expect(hero.locator('.whtv-herotitle')).toHaveText('Example Battle');
   await expect.poll(learnedArtwork).toBe(artworkHref(201));
-  await page.unroute('**/series/101', fulfillSeries);
-  await page.route('**/series/*', (route) => route.abort());
+  await page.unroute(isExampleSeriesData, fulfillSeries);
+  await page.route(isAnySeriesUrl, (route) => route.abort());
 
   for (let reload = 0; reload < 2; reload += 1) {
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -399,10 +410,7 @@ test('paints the settled catalog first after a reload', async ({ page }) => {
 });
 
 test('does not fetch a series again after a reload when its videos are already learned', async ({ page }) => {
-  const seriesRequests = [];
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/series/101') seriesRequests.push(request.url());
-  });
+  const seriesRequests = watchSeriesRequests(page, 101);
   await openFixture(page);
   await waitForCatalog(page);
   await page
@@ -410,7 +418,7 @@ test('does not fetch a series again after a reload when its videos are already l
     .getByRole('button', { name: /^Example Series/ })
     .click();
   await expect(page.locator('.whtv-resultcount')).toHaveText('2 episodes');
-  await expect.poll(() => seriesRequests.length).toBe(1);
+  await expect.poll(() => seriesRequests).toEqual(['/series/101.data']);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await injectUserscript(page);
@@ -455,20 +463,20 @@ const openExampleSeries = async (page) => {
 };
 
 test('fetches a page-scanned series again until its artwork is known', async ({ page }) => {
-  const seriesRequests = [];
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/series/101') seriesRequests.push(request.url());
-  });
+  const seriesRequests = watchSeriesRequests(page, 101);
   const playerHref = (id) =>
     `/player?self-link=${encodeURIComponent(`https://zapp-gw.web.app/beacon/video-preload/${id}/streams/${id}`)}`;
   const scannedPage = `<!doctype html><html><body>
     <a href="${playerHref(201)}" aria-label="Play Example Battle"><img alt="Example Battle"></a>
     <a href="${playerHref(202)}" aria-label="Play Example Reinforcements"><img alt="Example Reinforcements"></a>
   </body></html>`;
-  await page.route('**/series/101', (route, request) =>
-    request.resourceType() === 'document'
-      ? route.fallback()
-      : route.fulfill({ contentType: 'text/html', body: scannedPage }),
+  const isExampleSeriesData = isSeriesDataUrl(101);
+  await page.route(
+    (url) => isExampleSeriesData(url) || url.pathname === '/series/101',
+    (route, request) =>
+      request.resourceType() === 'document'
+        ? route.fallback()
+        : route.fulfill({ contentType: 'text/html', body: scannedPage }),
   );
 
   await openFixture(page);
@@ -483,14 +491,11 @@ test('fetches a page-scanned series again until its artwork is known', async ({ 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await injectUserscript(page);
   await expect(page.locator('.whtv-resultcount')).toHaveText('2 episodes');
-  await expect.poll(() => seriesRequests.length).toBe(2);
+  await expect.poll(() => seriesRequests.filter((path) => path === '/series/101.data').length).toBe(2);
 });
 
 test('refreshes stored artwork from settings', async ({ page }) => {
-  const seriesRequests = [];
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/series/101') seriesRequests.push(request.url());
-  });
+  const seriesRequests = watchSeriesRequests(page, 101);
   await openFixture(page);
   await waitForCatalog(page);
   await openExampleSeries(page);
@@ -503,7 +508,7 @@ test('refreshes stored artwork from settings', async ({ page }) => {
     .getByRole('button', { name: 'Refresh' })
     .click();
   await expect(page.locator('.whtv-toast')).toContainText('Stored artwork cleared');
-  await expect.poll(() => seriesRequests.length).toBe(2);
+  await expect.poll(() => seriesRequests).toEqual(['/series/101.data', '/series/101.data']);
   await expect(page.locator('.whtv-card[data-id^="video:201:"] .whtv-card-img')).toHaveClass(/whtv-img-loaded/);
   await expect.poll(() => storedArtworkHrefs(page)).toEqual([artworkHref(201), '']);
 });

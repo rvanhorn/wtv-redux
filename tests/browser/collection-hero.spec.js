@@ -3,7 +3,7 @@
 // list arrived. The banner artwork also appeared at once instead of fading in over a placeholder.
 import { expect, test } from '@playwright/test';
 import { artworkHref, homePayload, seriesPayload } from './fixtures.js';
-import { installWarhammerRoutes, openFixture, routeHomeData } from './harness.js';
+import { fulfillSeriesData, installWarhammerRoutes, isSeriesDataUrl, openFixture, routeHomeData } from './harness.js';
 
 const artworkMedia = (id) => [{ type: 'image', media_item: [{ key: 'image_base', src: artworkHref(id) }] }];
 
@@ -22,11 +22,11 @@ test('holds the collection banner until its episode list settles, then shows one
     entry.extensions.release_date = `2025-0${index + 2}-01`;
   });
   let releaseCollection;
-  await page.route('**/series/101', async (route) => {
+  await page.route(isSeriesDataUrl(101), async (route) => {
     await new Promise((resolve) => {
       releaseCollection = resolve;
     });
-    await route.fulfill({ json: collection });
+    await fulfillSeriesData(route, collection);
   });
   let releaseArtwork;
   await page.route('**/art/202.svg', async (route) => {
@@ -73,11 +73,11 @@ test('holds the collection grid until its episode list settles, then paints each
   const collection = structuredClone(seriesPayload);
   collection.serverLoadedFeeds[0].feed.entry[0].media_group = artworkMedia('201-collection');
   let releaseCollection;
-  await page.route('**/series/101', async (route) => {
+  await page.route(isSeriesDataUrl(101), async (route) => {
     await new Promise((resolve) => {
       releaseCollection = resolve;
     });
-    await route.fulfill({ json: collection });
+    await fulfillSeriesData(route, collection);
   });
 
   await openFixture(page);

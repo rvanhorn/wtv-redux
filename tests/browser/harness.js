@@ -14,6 +14,27 @@ const seriesPayloads = { '/series/101': seriesPayload, '/series/25751': painting
 
 const isHomeDataUrl = (url) => url.pathname === '/_root.data' && url.searchParams.get('_routes') === HOME_ROUTE;
 
+export const isSeriesDataUrl = (id) => (url) =>
+  url.pathname === `/series/${id}.data` && url.searchParams.get('_routes') === SERIES_ROUTE;
+
+// Matches the page and the data address of every series.
+export const isAnySeriesUrl = (url) => url.pathname.startsWith('/series/');
+
+export async function fulfillSeriesData(route, payload) {
+  await route.fulfill({ contentType: SINGLE_FETCH_CONTENT_TYPE, body: singleFetchBody(SERIES_ROUTE, payload) });
+}
+
+// Lists the path of each request for the series, `/series/<id>` for the page and `/series/<id>.data`
+// for its data, so a test sees a request to either address.
+export function watchSeriesRequests(page, id) {
+  const paths = [];
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname === `/series/${id}` || pathname === `/series/${id}.data`) paths.push(pathname);
+  });
+  return paths;
+}
+
 export async function routeHomeData(page, payload) {
   await page.route(isHomeDataUrl, (route) =>
     route.fulfill({ contentType: SINGLE_FETCH_CONTENT_TYPE, body: singleFetchBody(HOME_ROUTE, payload) }),
@@ -38,6 +59,11 @@ export async function installWarhammerRoutes(page) {
       const body =
         url.pathname === '/' ? sitePage(HOME_ROUTE, homePayload) : sitePage(SERIES_ROUTE, seriesPayloads[url.pathname]);
       await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
+      return;
+    }
+    const seriesPath = url.pathname.replace(/\.data$/, '');
+    if (seriesPath in seriesPayloads && isSeriesDataUrl(seriesPath.split('/').pop())(url)) {
+      await fulfillSeriesData(route, seriesPayloads[seriesPath]);
       return;
     }
     if (url.pathname.startsWith('/art/')) {

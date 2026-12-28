@@ -75,7 +75,8 @@ export function createCatalogClient({ state, onData, onFailure, isLive }) {
           method: 'GET',
           credentials: 'same-origin',
           mode: 'same-origin',
-          cache: 'no-store',
+          // The site lets browsers reuse this answer for a minute, and its own pages request it too.
+          cache: force ? 'no-store' : 'default',
           redirect: 'error',
           signal: request.controller.signal,
         });

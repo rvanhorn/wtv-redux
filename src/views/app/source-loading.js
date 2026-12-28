@@ -3,6 +3,8 @@ import { combinedSourceItems, extractItems, mergeSourceItems, sourceSignature } 
 import { isInsideApp } from '../../utils/dom.js';
 import { isPlayerPage, shouldEagerMount } from '../../utils/url.js';
 
+const SCAN_AFTER_PAINT_MS = 50;
+
 /**
  * Reads catalog titles from the host page and the homepage data request, retries the page scan
  * while the host is still rendering, and watches the host for later changes.
@@ -42,7 +44,9 @@ export function createSourceLoader(context) {
     if (!extracted.length) return false;
     const nextItems = reset ? extracted : mergeSourceItems(state.items, extracted);
     const signature = sourceSignature(nextItems);
-    stopLoadTimer();
+    // Homepage data ends the retries, but a first scan that still waits must run: only the page
+    // holds the viewer's progress.
+    if (state.loadAttempt) stopLoadTimer();
     state.domLoading = false;
     const changed = signature !== state.sourceSignature;
     state.items = nextItems;
@@ -118,7 +122,10 @@ export function createSourceLoader(context) {
     setSourceStatus(state.items.length ? 'ready' : 'loading', message);
     if (state.mounted || shouldEagerMount()) context.mountApp();
     context.renderCatalog({ preserveScroll: true });
-    runLoadAttempt(reset);
+    // A series page lists its own episodes, and scanning its hundreds of links would hold back the
+    // first paint of the app. Elsewhere the scan can add titles to that first paint.
+    if (state.activeSeriesId) state.loadTimer = setTimeout(() => runLoadAttempt(reset), SCAN_AFTER_PAINT_MS);
+    else runLoadAttempt(reset);
   }
 
   function queueSourceRefresh(delay = SOURCE_REFRESH_DELAY) {

@@ -27,9 +27,16 @@ and lifecycle; the parts it composes live beside it, with owner-private parts un
 helpers. Storage functions keep the existing `whtv-better-ui` key for compatibility and match legacy records by
 URL or stable identity before using a new ID.
 
-Series requests remain isolated from the catalog request. The series service limits concurrency to
-two requests, uses a 12-second timeout, caches counts for six hours, and reports a failed series
-without clearing the catalog.
+Series requests remain isolated from the catalog request. The series service reads the site's series
+data route, limits concurrency to two requests with a 400 ms gap, uses a 12-second timeout, caches
+counts for six hours, and reports a failed series without clearing the catalog. A series page
+already embeds its own list, so the service reads that and sends no request for it. A season the
+site answers with "Season not found" does not make a list incomplete; any other failed season does.
+
+Three caches live only as long as the page and must stay correct when their source changes:
+`src/utils/url.js` keeps each parsed link, `src/state/catalog.js` keeps the links of each video
+record, which a merge replaces, and `src/state/store.js` keeps an index per saved or watched list,
+which it checks against the list because callers change lists in place.
 
 CSS is kept in `src/styles/` and concatenated by `scripts/build.mjs`. The output starts with the
 userscript metadata block so it can be installed directly.

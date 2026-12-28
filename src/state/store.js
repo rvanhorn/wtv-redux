@@ -47,17 +47,47 @@ export function writeStore(state, nextStore, showToast) {
   }
 }
 
+const bucketIndexes = new WeakMap();
+
+function indexBucket(bucket) {
+  const index = { entries: Object.entries(bucket), byHref: new Map(), byId: new Map() };
+  index.entries.forEach(([, entry], position) => {
+    if (!entry) return;
+    const href = canonicalHref(entry.href);
+    const id = stableItemId(entry.href, entry.title);
+    if (!index.byHref.has(href)) index.byHref.set(href, position);
+    if (!index.byId.has(id)) index.byId.set(id, position);
+  });
+  bucketIndexes.set(bucket, index);
+  return index;
+}
+
+function isCurrentIndex(index, bucket) {
+  let position = 0;
+  for (const key in bucket) {
+    const known = index.entries[position++];
+    if (!known || known[0] !== key || known[1] !== bucket[key]) return false;
+  }
+  return position === index.entries.length;
+}
+
+function indexedKey(index, item) {
+  const position = Math.min(
+    index.byHref.get(canonicalHref(item.href)) ?? Infinity,
+    index.byId.get(item.id) ?? Infinity,
+  );
+  return index.entries[position];
+}
+
+/** The key of the entry for `item`, by id, URL, or stable identity, or '' when the bucket has none. */
 export function matchingStoreKey(bucket, item) {
   if (bucket[item.id]) return item.id;
-  return (
-    Object.keys(bucket).find((key) => {
-      const entry = bucket[key];
-      return (
-        entry &&
-        (canonicalHref(entry.href) === canonicalHref(item.href) || stableItemId(entry.href, entry.title) === item.id)
-      );
-    }) || ''
-  );
+  const index = bucketIndexes.get(bucket);
+  const known = index && indexedKey(index, item);
+  if (known && bucket[known[0]] === known[1]) return known[0];
+  // Callers change a bucket in place, so a miss counts only while the index still describes it.
+  if (index && isCurrentIndex(index, bucket)) return '';
+  return indexedKey(indexBucket(bucket), item)?.[0] || '';
 }
 
 export function isSaved(store, item) {

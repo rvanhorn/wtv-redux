@@ -3,7 +3,9 @@ import {
   SERIES_CACHE_KEY,
   SERIES_CACHE_TTL,
   SERIES_AUTO_LIMIT,
+  SERIES_REQUEST_GAP_MS,
   SERIES_TIMEOUT,
+  seriesDataPath,
 } from '../constants.js';
 import { cleanText } from '../utils/text.js';
 import {
@@ -20,7 +22,8 @@ import {
 } from '../utils/url.js';
 import { extractDuration, extractEpisodeLabel, extractYear, firstUsefulLine, isInsideApp } from '../utils/dom.js';
 import { currentPayload } from './client.js';
-import { normalizeHomeData, payloadFromScripts } from './normalize.js';
+import { findFeedPayload, normalizeHomeData, payloadFromScripts } from './normalize.js';
+import { decodeRouteData } from './route-data.js';
 
 function seriesId(item) {
   const id = item?.sourceId || String(item?.id || '').replace(/^series:/, '');
@@ -32,6 +35,12 @@ function numberField(value) {
   if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+$/.test(value))) return null;
   const number = Number(value);
   return Number.isInteger(number) && number >= 0 && number <= 100000 ? number : null;
+}
+
+// A series page asks for a fixed set of seasons, and the site answers this for each one the series
+// does not have. Nothing is missing from the list, unlike after any other error.
+function isMissingSeason(feed) {
+  return !feed?.error && Number(feed?.statusCode) === 404 && feed.message === 'Season not found';
 }
 
 export function normalizeSeriesPayload(payload, item) {
@@ -56,10 +65,9 @@ export function normalizeSeriesPayload(payload, item) {
   const extensions = hero?.extensions || {};
   const metadata = all.find((entry) => entry.type === 'Series' && seriesId(entry) === id);
   const declared = numberField(extensions.episode_count ?? extensions.episodes_count ?? extensions.total_episodes);
-  const failed = (payload.serverLoadedFeeds || []).some(
-    (wrapper) => wrapper?.feed?.error || Number(wrapper?.feed?.statusCode) >= 400,
-  );
-  const hasNext = (payload.serverLoadedFeeds || []).some((wrapper) => wrapper?.feed?.next || wrapper?.feed?.next_page);
+  const feeds = (payload.serverLoadedFeeds || []).map((wrapper) => wrapper?.feed);
+  const failed = feeds.some((feed) => (feed?.error || Number(feed?.statusCode) >= 400) && !isMissingSeason(feed));
+  const hasNext = feeds.some((feed) => feed?.next || feed?.next_page);
   const caps = all.length >= 5000;
   const values = [...episodes.values()].sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
   const title = fieldText(extensions.title, 500) || fieldText(hero?.title, 500) || item.title;
@@ -79,7 +87,8 @@ export function normalizeSeriesPayload(payload, item) {
       fieldText(extensions.description) || fieldText(hero?.summary) || metadata?.description || item.description || '',
     releaseDate: dateValue(extensions.release_date) || metadata?.releaseDate || '',
     failedFeeds: failed,
-    usable: values.length > 0 || (!failed && (Boolean(hero) || declared === 0)),
+    // A page whose seasons are all missing describes nothing to watch.
+    usable: values.length > 0 || (!failed && !feeds.some(isMissingSeason) && (Boolean(hero) || declared === 0)),
   };
 }
 
@@ -265,6 +274,21 @@ export function createSeriesService({
     }
   }
 
+  /** The list a series page embeds for its own series, or null on any other page. */
+  function embeddedResult(id, item) {
+    if (location.pathname.replace(/\/$/, '') !== `/series/${id}`) return null;
+    const payload = currentPayload();
+    const result = payload && normalizeSeriesPayload(payload, item);
+    return result?.usable ? result : null;
+  }
+
+  // The series the viewer has open starts as soon as a request ends; the rest leave a gap.
+  function schedulePump() {
+    clearTimeout(state.seriesPumpTimer);
+    const isOpen = Boolean(state.activeSeriesId) && state.seriesQueue[0]?.id === state.activeSeriesId;
+    state.seriesPumpTimer = setTimeout(pump, isOpen ? 0 : SERIES_REQUEST_GAP_MS);
+  }
+
   function pump() {
     if (state.disabled || isPlayerPage() || state.seriesRequests.size >= 2 || !state.seriesQueue.length) return;
     const job = state.seriesQueue.shift();
@@ -273,33 +297,23 @@ export function createSeriesService({
     request.timer = setTimeout(() => request.controller.abort(), SERIES_TIMEOUT);
     (async () => {
       try {
-        let result;
-        if (location.pathname.replace(/\/$/, '') === `/series/${job.id}`) {
-          const payload = currentPayload();
-          if (payload) {
-            const local = normalizeSeriesPayload(payload, job.item);
-            if (local.usable) result = local;
-          }
-        }
-        if (!result) {
-          const response = await fetch(job.item.href, {
-            method: 'GET',
-            credentials: 'same-origin',
-            mode: 'same-origin',
-            redirect: 'error',
-            headers: { Accept: 'text/html, application/json' },
-            signal: request.controller.signal,
-          });
-          if (!response.ok) throw new Error('Series data unavailable');
-          if (Number(response.headers.get('content-length')) > HOME_DATA_MAX_CHARS)
-            throw new Error('Series data unavailable');
-          const text = await response.text();
-          if (text.length > HOME_DATA_MAX_CHARS) throw new Error('Series data unavailable');
-          result = /\bjson\b/i.test(response.headers.get('content-type') || '')
-            ? normalizeSeriesPayload(JSON.parse(text), job.item)
-            : parseSeriesHTML(text, job.item);
-          if (!result.usable) throw new Error('Series data unavailable');
-        }
+        const response = await fetch(new URL(seriesDataPath(job.id), location.origin).href, {
+          method: 'GET',
+          credentials: 'same-origin',
+          mode: 'same-origin',
+          redirect: 'error',
+          signal: request.controller.signal,
+        });
+        if (!response.ok) throw new Error('Series data unavailable');
+        if (Number(response.headers.get('content-length')) > HOME_DATA_MAX_CHARS)
+          throw new Error('Series data unavailable');
+        const text = await response.text();
+        if (text.length > HOME_DATA_MAX_CHARS) throw new Error('Series data unavailable');
+        // The site has answered a retired data address with the page itself before.
+        const result = /\bx-script\b/i.test(response.headers.get('content-type') || '')
+          ? normalizeSeriesPayload(findFeedPayload(decodeRouteData(text)), job.item)
+          : parseSeriesHTML(text, job.item);
+        if (!result.usable) throw new Error('Series data unavailable');
         if (!state.disabled && state.seriesRequests.get(job.id) === request) adoptResult(job.id, result);
       } catch {
         if (!state.disabled && state.seriesRequests.get(job.id) === request) {
@@ -318,12 +332,10 @@ export function createSeriesService({
         clearTimeout(request.timer);
         state.seriesRequests.delete(job.id);
         state.seriesPending.delete(job.id);
-        clearTimeout(state.seriesPumpTimer);
-        state.seriesPumpTimer = setTimeout(pump, 400);
+        schedulePump();
       }
     })();
-    clearTimeout(state.seriesPumpTimer);
-    state.seriesPumpTimer = setTimeout(pump, 400);
+    schedulePump();
   }
 
   function queue(item, explicit = false) {
@@ -332,6 +344,11 @@ export function createSeriesService({
     const record = state.seriesData.get(id);
     const isFresh = record ? Date.now() - record.savedAt < SERIES_CACHE_TTL : false;
     if (isFresh && record.status === 'ready') return;
+    const embedded = state.seriesRequests.has(id) ? null : embeddedResult(id, item);
+    if (embedded) {
+      adoptResult(id, embedded);
+      return;
+    }
     // A restored cache record holds only the count. The learned catalog holds the episodes, so a
     // complete catalog entry makes the fetch redundant.
     if (isFresh && record.status === 'cached' && catalogHasCompleteSeries?.(id)) return;
@@ -343,7 +360,10 @@ export function createSeriesService({
     if (state.seriesPending.has(id)) {
       if (explicit) {
         const index = state.seriesQueue.findIndex((job) => job.id === id);
-        if (index >= 0) state.seriesQueue.unshift(state.seriesQueue.splice(index, 1)[0]);
+        if (index >= 0) {
+          state.seriesQueue.unshift(state.seriesQueue.splice(index, 1)[0]);
+          schedulePump();
+        }
       }
       return;
     }

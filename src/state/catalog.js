@@ -312,7 +312,6 @@ export function createCatalogStore({ state, onChange }) {
     );
     if (seriesRecord) mergeSeries(seriesRecord, true);
     void persist(seriesRecord ? [state.catalogSeries.get(seriesRecord.id)] : [], videoRecords);
-    onChange?.();
   }
 
   function seriesItemFromRecord(record, index = 0) {
@@ -335,18 +334,32 @@ export function createCatalogStore({ state, onChange }) {
     return [...state.catalogSeries.values()].map(seriesItemFromRecord);
   }
 
+  // A merge replaces a video's record, so the links parsed for a record stay right for its lifetime.
+  const videoLinks = new WeakMap();
+  function linksOf(record) {
+    let links = videoLinks.get(record);
+    if (!links) {
+      const { href } = new URL(record.href, location.origin);
+      links = {
+        id: stableItemId(href, record.title),
+        href,
+        seriesHref: record.seriesId ? new URL(`/series/${record.seriesId}`, location.origin).href : '',
+      };
+      videoLinks.set(record, links);
+    }
+    return links;
+  }
+
   function videoItems(seriesId = '') {
     return [...state.catalogVideos.values()]
       .filter((record) => !seriesId || record.seriesId === seriesId)
       .map((record, index) => ({
-        id: stableItemId(new URL(record.href, location.origin).href, record.title),
+        ...linksOf(record),
         sourceId: record.id,
         type: 'Episode',
         title: record.title,
-        href: new URL(record.href, location.origin).href,
         parentSeriesId: record.seriesId || '',
         series: record.seriesId ? state.catalogSeries.get(record.seriesId)?.title || '' : '',
-        seriesHref: record.seriesId ? new URL(`/series/${record.seriesId}`, location.origin).href : '',
         category: 'Catalog',
         categories: ['Catalog'],
         keywords: [...(record.keywords || [])],

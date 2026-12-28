@@ -2,14 +2,46 @@ import { PLAYER_PATH } from '../constants.js';
 import { uniqueText, cleanText } from './text.js';
 
 const EXCLUDED_SERIES_IDS = new Set(['25852']);
+const MAX_PARSED_LINKS = 4000;
+
+// A render asks for the identity of every title several times, and a player link is about 2,000
+// characters long, so each link is parsed once.
+const parsedLinks = new Map();
+
+function parseLink(href) {
+  let link = parsedLinks.get(href);
+  if (link) return link;
+  try {
+    const url = new URL(href, window.location.origin);
+    const selfLink = url.searchParams.get('self-link') || '';
+    const video = selfLink.match(/video-preload\/(\d+)\/streams\/(\d+)/i);
+    const compactSelfLink = selfLink.split(/[?&]play_next_/i)[0];
+    link = {
+      pathname: url.pathname,
+      seriesId: url.origin === window.location.origin ? url.pathname.match(/^\/series\/(\d{1,12})\/?$/)?.[1] || '' : '',
+      // Empty when only the title can tell this link's item from another.
+      itemId: url.pathname.startsWith('/series/')
+        ? `series:${url.pathname.split('/').filter(Boolean).pop()}`
+        : video
+          ? `video:${video[1]}:${video[2]}`
+          : compactSelfLink
+            ? `player:${compactSelfLink}`
+            : '',
+    };
+    url.hash = '';
+    url.searchParams.delete('screen-id');
+    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
+    link.canonicalHref = url.toString();
+  } catch {
+    link = { isInvalid: true, seriesId: '', canonicalHref: String(href || '') };
+  }
+  if (parsedLinks.size >= MAX_PARSED_LINKS) parsedLinks.clear();
+  parsedLinks.set(href, link);
+  return link;
+}
 
 export function seriesIdFromHref(value) {
-  try {
-    const url = new URL(value, window.location.origin);
-    return url.origin === window.location.origin ? url.pathname.match(/^\/series\/(\d{1,12})\/?$/)?.[1] || '' : '';
-  } catch {
-    return '';
-  }
+  return parseLink(value).seriesId;
 }
 
 export function isExcludedSeriesId(value) {
@@ -22,30 +54,15 @@ export function isExcludedSeriesHref(value) {
 }
 
 export function canonicalHref(href) {
-  try {
-    const url = new URL(href, window.location.origin);
-    url.hash = '';
-    url.searchParams.delete('screen-id');
-    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
-    return url.toString();
-  } catch {
-    return String(href || '');
-  }
+  return parseLink(href).canonicalHref;
 }
 
+/** `title` may be a function, which runs only when the link alone does not identify the item. */
 export function stableItemId(href, title = '') {
-  try {
-    const url = new URL(href, window.location.origin);
-    if (url.pathname.startsWith('/series/')) return `series:${url.pathname.split('/').filter(Boolean).pop()}`;
-    const selfLink = url.searchParams.get('self-link') || '';
-    const videoMatch = selfLink.match(/video-preload\/(\d+)\/streams\/(\d+)/i);
-    if (videoMatch) return `video:${videoMatch[1]}:${videoMatch[2]}`;
-    const compactSelfLink = selfLink.split(/[?&]play_next_/i)[0];
-    if (compactSelfLink) return `player:${compactSelfLink}`;
-    return `player:${url.pathname}:${uniqueText(title)}`;
-  } catch {
-    return `${href}::${uniqueText(title)}`;
-  }
+  const link = parseLink(href);
+  if (link.itemId) return link.itemId;
+  const titleText = uniqueText(typeof title === 'function' ? title() : title);
+  return link.isInvalid ? `${href}::${titleText}` : `player:${link.pathname}:${titleText}`;
 }
 
 export function currentRouteKey() {
