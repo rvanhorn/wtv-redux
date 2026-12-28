@@ -159,6 +159,9 @@ Native elements first: `<details>` menus with radio inputs, `<dialog>` for detai
 and plain buttons. Every control shows hover, focus-visible (accent outline), and pressed or
 selected states.
 
+A shelf is a section title with its count, one row of cards, and an accent button that opens the rest.
+Numbered episodes are rows instead: number, artwork, title and summary, runtime, and Mark Watched.
+
 Banner copy stays readable over any artwork, white included: 3:1 for the title and 4.5:1 for the
 rest. The shade and the text shadow in `views.css` provide it. A toast that appears while a dialog is
 open sits inside the dialog, because everything outside it cannot be pressed. A page that loaded only
@@ -189,3 +192,5 @@ repeating animation.
 - 2026-11-07 Do: the skeleton count animation; the global rule in `animations.css` stops it under reduced motion. Owner approved. `df-design-ignore: reduced-motion #whtv-redux-app .whtv-count[data-loading='true']`
 - 2026-11-07 Do: muted help text under each settings heading; it is a description, not a label. Owner approved. `df-design-ignore: muted-heading #whtv-redux-app .whtv-settings-label p`
 - 2026-11-07 Do: the sidebar "Collections" heading in Title Case, main text color, and normal letter spacing. Owner's choice over the tracked uppercase label.
+- 2026-12-28 Do: a numbered series runs from its first episode, the banner offers the next unwatched one, and every row has its own Mark Watched button. Owner's pick.
+- 2026-12-28 Do: a collection of several parts opens on what it is about and one shelf per part, not on a banner for one of its videos. Owner's pick.

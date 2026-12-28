@@ -1,0 +1,162 @@
+#whtv-redux-app .whtv-shelf {
+  margin-bottom: 40px;
+}
+#whtv-redux-app .whtv-shelf-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 16px;
+}
+#whtv-redux-app .whtv-shelf-head h2 {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+#whtv-redux-app .whtv-shelf-note {
+  color: var(--muted);
+}
+#whtv-redux-app .whtv-shelf-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-shelf-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#whtv-redux-app .whtv-shelf-more .whtv-icon {
+  width: 16px;
+  height: 16px;
+}
+#whtv-redux-app .whtv-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+/* Numbered episodes of a story */
+#whtv-redux-app .whtv-episode {
+  display: grid;
+  grid-template-columns: 28px 160px minmax(0, 1fr) 72px 160px;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+#whtv-redux-app .whtv-episode-number {
+  font-size: 20px;
+  font-weight: 650;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#whtv-redux-app .whtv-episode .whtv-card-art {
+  border-radius: 8px;
+}
+#whtv-redux-app .whtv-episode[data-watched='true'] .whtv-card-media {
+  opacity: 0.45;
+}
+#whtv-redux-app .whtv-episode:is(:hover, :focus-within) .whtv-card-play {
+  opacity: 1;
+}
+#whtv-redux-app .whtv-episode h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-episode-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--muted);
+}
+#whtv-redux-app .whtv-episode-runtime {
+  color: var(--muted);
+  white-space: nowrap;
+}
+#whtv-redux-app .whtv-watched-toggle {
+  white-space: nowrap;
+}
+#whtv-redux-app .whtv-watched-toggle .whtv-icon {
+  width: 16px;
+  height: 16px;
+}
+#whtv-redux-app .whtv-watched-toggle[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-surface);
+}
+
+/* What a collection of several parts is about */
+#whtv-redux-app .whtv-intro {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+#whtv-redux-app .whtv-introimg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 16px;
+  background: var(--art-bg);
+}
+#whtv-redux-app .whtv-intro p {
+  max-width: 68ch;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+#whtv-redux-app .whtv-intro .whtv-button {
+  margin-top: 16px;
+}
+
+@media (max-width: 960px) {
+  #whtv-redux-app .whtv-episode {
+    grid-template-columns: 24px 128px minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+  #whtv-redux-app .whtv-episode-runtime {
+    display: none;
+  }
+  #whtv-redux-app .whtv-intro {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+@media (max-width: 560px) {
+  #whtv-redux-app .whtv-shelf {
+    margin-bottom: 24px;
+  }
+  #whtv-redux-app .whtv-shelf-grid {
+    gap: 16px 12px;
+  }
+  #whtv-redux-app .whtv-episode {
+    grid-template-columns: 20px 112px minmax(0, 1fr) 44px;
+    gap: 12px;
+  }
+  #whtv-redux-app .whtv-episode-description {
+    display: none;
+  }
+  /* Icon only. Its name stays for screen readers, and its fill shows the state. */
+  #whtv-redux-app .whtv-episode .whtv-watched-toggle {
+    min-height: 44px;
+    padding: 0;
+  }
+  #whtv-redux-app .whtv-episode .whtv-watched-toggle span {
+    display: none;
+  }
+  #whtv-redux-app .whtv-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+}

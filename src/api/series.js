@@ -43,6 +43,32 @@ function isMissingSeason(feed) {
   return !feed?.error && Number(feed?.statusCode) === 404 && feed.message === 'Season not found';
 }
 
+const SEASON_NAME = /^(?:episodes|season \d+)$/i;
+
+function isNewestFirst(episodes) {
+  return (
+    episodes.length > 1 &&
+    episodes.every(
+      ({ episodeNumber }, index) =>
+        episodeNumber !== null && (index === 0 || episodeNumber < episodes[index - 1].episodeNumber),
+    )
+  );
+}
+
+/**
+ * Give each episode its place on the collection's page. The site lists some seasons newest first and
+ * numbers them downward; those run from the first episode here. Topics such as trailers stay newest first.
+ */
+function assignPositions(episodes) {
+  const parts = new Map();
+  for (const episode of episodes) parts.set(episode.part, [...(parts.get(episode.part) || []), episode]);
+  let position = 0;
+  for (const [part, partEpisodes] of parts) {
+    if (SEASON_NAME.test(part) && isNewestFirst(partEpisodes)) partEpisodes.reverse();
+    for (const episode of partEpisodes) episode.position = position++;
+  }
+}
+
 export function normalizeSeriesPayload(payload, item) {
   const id = seriesId(item);
   const all = normalizeHomeData(payload).items;
@@ -74,6 +100,7 @@ export function normalizeSeriesPayload(payload, item) {
   values.forEach((episode) => {
     episode.series = title;
   });
+  assignPositions(values);
   return {
     item: { ...item, title },
     episodes: values,

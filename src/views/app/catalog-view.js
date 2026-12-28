@@ -1,13 +1,11 @@
 import { ALL_TITLES, OTHER_VIDEOS } from '../../constants.js';
 import { sourceSignature } from '../../api/catalog.js';
-import { accessLabel } from '../../api/normalize.js';
 import { icon, setText } from '../../components/icons.js';
 import { renderMediaGrid } from '../../components/media-grid.js';
 import { syncChoiceMenu } from '../../components/navbar.js';
 import { filterItems, renderMetadata } from '../../features/metadata.js';
 import { readStore } from '../../state/store.js';
 import { makeElement } from '../../utils/dom.js';
-import { dedupeStrings } from '../../utils/text.js';
 import { homeDescription } from '../home.js';
 import { libraryDescription } from '../library.js';
 import { renderEmpty } from './_components/empty-state.js';
@@ -34,7 +32,7 @@ function skeletonCard() {
 export function createCatalogView(context) {
   const { state } = context;
 
-  function renderSeriesHeader() {
+  function renderSeriesHeader(layout) {
     const { series } = context;
     const refs = state.refs;
     const item = series.activeSeries();
@@ -53,15 +51,7 @@ export function createCatalogView(context) {
     const id = series.seriesId(item);
     const record = state.seriesData.get(id);
     const episodes = series.activeEpisodes(id);
-    const seasons = dedupeStrings(
-      episodes.map((episode) => episode.seasonLabel || episode.episodeLabel?.match(/^Season \d+/)?.[0] || ''),
-    ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    syncChoiceMenu(
-      refs.seasonControl,
-      [['all', 'All Seasons'], ...seasons.map((season) => [season, season])],
-      state.season,
-    );
-    refs.seasonControl.menu.hidden = seasons.length < 2;
+    context.renderPartsMenu(layout.sections);
     refs.seriesRetry.dataset.id = item.id;
     // With no episode to show, the empty panel explains the failure and offers its own Retry.
     const isIncomplete = Boolean(episodes.length) && (record?.status === 'failed' || Boolean(record?.partial));
@@ -80,6 +70,19 @@ export function createCatalogView(context) {
 
   function isLoadingAnySeries() {
     return [...state.seriesData.values()].some((record) => record.status === 'loading');
+  }
+
+  /** What a card needs besides its item: how to name its facts, and the collection records behind them. */
+  function cardOptions() {
+    const { series } = context;
+    return {
+      sourceSignature,
+      seriesCountLabel: series.seriesCountLabel,
+      runtimeText: series.runtimeText,
+      seriesData: state.seriesData,
+      seriesId: series.seriesId,
+      renderMetadata,
+    };
   }
 
   function cancelFilterSkeleton() {
@@ -139,7 +142,9 @@ export function createCatalogView(context) {
       state.mode === 'catalog' &&
       !active &&
       (['idle', 'loading'].includes(state.apiStatus) || state.catalogStatus === 'seeded');
-    const visible = isAwaitingCatalog ? [] : filterItems(state, items, store, context.filterOptions());
+    const listed = isAwaitingCatalog ? [] : filterItems(state, items, store, context.filterOptions());
+    const layout = active ? context.collectionLayout(active, listed, store) : null;
+    const visible = layout?.videos || listed;
     const reason = isAwaitingCatalog ? 'loading' : visible.length ? '' : emptyReason(store, active, items);
     const isAllVideos = state.mode === 'catalog' && !active && state.type !== 'Series';
     const name = active
@@ -177,7 +182,17 @@ export function createCatalogView(context) {
             ? 'Browse videos from all your collections.'
             : homeDescription,
       );
-    const noun = active ? 'episode' : isAllVideos ? 'video' : state.mode === 'catalog' ? 'collection' : 'title';
+    // A collection of several parts holds single videos rather than the episodes of one show.
+    const isDividedCollection = Boolean(layout) && !layout.hasBanner;
+    const noun = isDividedCollection
+      ? 'video'
+      : active
+        ? 'episode'
+        : isAllVideos
+          ? 'video'
+          : state.mode === 'catalog'
+            ? 'collection'
+            : 'title';
     setText(refs.pageCount, countText(items.length, noun));
     // On the personal lists this would count the whole catalog; the section count shows the list.
     // Before the first title loads, a count would claim that the catalog is empty.
@@ -185,7 +200,8 @@ export function createCatalogView(context) {
     setText(
       refs.resultTitle,
       active
-        ? 'Episodes'
+        ? (layout.sections.find((section) => section.title === state.season)?.title ??
+            (isDividedCollection ? 'Videos' : 'Episodes'))
         : state.query
           ? 'Search Results'
           : state.category !== ALL_TITLES
@@ -226,26 +242,25 @@ export function createCatalogView(context) {
     const displayIcon = state.view === 'compact' ? 'compact' : state.view === 'list' ? 'list' : 'browse';
     refs.viewControl.toggle.querySelector('.whtv-icon').replaceWith(icon(displayIcon));
     context.renderCollections(active ? state.items : items, store);
-    renderSeriesHeader();
+    renderSeriesHeader(layout);
+    context.renderIntro(active, layout, store);
     // With no title to show, the empty panel offers its own Retry.
     refs.homeNotice.hidden =
       Boolean(active) || state.mode !== 'catalog' || state.apiStatus !== 'failed' || !items.length;
-    context.renderHero(visible);
+    context.renderHero(visible, layout);
     const isSkeleton = isAwaitingCollection || (Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter'));
     const wasHidden = refs.grid.hidden;
     renderEmpty(state, isSkeleton ? '' : reason, active);
-    refs.grid.hidden = Boolean(reason) || isSkeleton;
+    const shelves = reason || isSkeleton ? [] : layout?.shelves || [];
+    // Each shelf has its own heading and count.
+    refs.sectionhead.hidden = shelves.length > 0;
+    context.renderShelves(shelves, store);
+    refs.grid.hidden = Boolean(reason) || isSkeleton || shelves.length > 0;
     refs.grid.setAttribute('aria-busy', String(reason === 'loading' || isAwaitingCollection));
     renderGridSkeleton(isSkeleton ? Math.min(visible.length || 3, MAX_SKELETON_CARDS) : 0);
-    renderMediaGrid(state, visible, store, {
+    renderMediaGrid({ grid: refs.grid, cardNodes: state.cardNodes }, shelves.length ? [] : visible, store, {
+      ...cardOptions(),
       knownItems: context.knownItems,
-      sourceSignature,
-      seriesCountLabel: series.seriesCountLabel,
-      runtimeText: series.runtimeText,
-      seriesData: state.seriesData,
-      seriesId: series.seriesId,
-      accessLabel,
-      renderMetadata,
     });
     if (wasHidden && !refs.grid.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       refs.grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
@@ -276,5 +291,5 @@ export function createCatalogView(context) {
     series.observeCards(context.itemById);
   }
 
-  return { renderCatalog, renderFilterChange };
+  return { renderCatalog, renderFilterChange, cardOptions };
 }

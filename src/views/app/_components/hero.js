@@ -1,7 +1,9 @@
 import { HERO_CYCLE_MS, HERO_DESCRIPTION_MAX_CHARS, HERO_SWAP_MS } from '../../../constants.js';
 import { icon, setImage, setText } from '../../../components/icons.js';
-import { filterItems, renderMetadata } from '../../../features/metadata.js';
-import { isWatched, matchingStoreKey, readStore } from '../../../state/store.js';
+import { patchWatchedButton } from '../../../components/media-card.js';
+import { episodeOf, episodeTitle, nextUnwatched, watchedCount } from '../../../features/collection-parts.js';
+import { renderMetadata } from '../../../features/metadata.js';
+import { isWatched, readStore } from '../../../state/store.js';
 
 function truncateDescription(text) {
   if (text.length <= HERO_DESCRIPTION_MAX_CHARS) return text;
@@ -10,28 +12,15 @@ function truncateDescription(text) {
   return `${(lastSpace > HERO_DESCRIPTION_MAX_CHARS / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:]+$/, '')}…`;
 }
 
-export function selectCollectionHeroItem(items, store) {
+/** The video a collection's banner offers. A `isStory` collection starts at its first episode. */
+export function selectCollectionHeroItem(items, store, { isStory = false } = {}) {
   const eligible = items.filter((item) => item.image);
   const inProgress = eligible.find((item) => item.progress > 0 && item.progress < 100);
   if (inProgress) return inProgress;
-  const mostRecentCompletion = items.reduce((mostRecent, item, index) => {
-    const key = matchingStoreKey(store.watched, item);
-    if (!key && !(item.progress >= 100)) return mostRecent;
-    const watchedAt = Number(store.watched[key]?.watchedAt || 0);
-    if (
-      !mostRecent ||
-      watchedAt > mostRecent.watchedAt ||
-      (watchedAt === mostRecent.watchedAt && index > mostRecent.index)
-    )
-      return { index, watchedAt };
-    return mostRecent;
-  }, null);
-  if (mostRecentCompletion) {
-    const nextAvailable = items
-      .slice(mostRecentCompletion.index + 1)
-      .find((item) => item.image && !isWatched(store, item) && !(item.progress >= 100));
-    if (nextAvailable) return nextAvailable;
-  }
+  const hasHistory = items.some((item) => item.progress >= 100 || isWatched(store, item));
+  const next = isStory || hasHistory ? nextUnwatched(eligible, store) : null;
+  if (next) return next;
+  if (isStory) return eligible[0] || null;
   return eligible.reduce((latest, item) => {
     if (!latest) return item;
     const latestDate = Date.parse(latest.releaseDate || '');
@@ -60,6 +49,8 @@ function heroTopics(item, collection) {
 /** The featured banner above the grid and its timed rotation. */
 export function createHero(context) {
   const { state } = context;
+  // What the last render was given, so that a rotation between renders shows the same titles.
+  let shown = [[]];
 
   /** Show the shimmer placeholder until the banner artwork decodes, so it fades in instead of popping. */
   function syncHeroImageLoading() {
@@ -67,20 +58,25 @@ export function createHero(context) {
     state.refs.hero.dataset.imageLoading = String(!image.hidden && !image.classList.contains('whtv-img-loaded'));
   }
 
-  function renderHero(items) {
+  /** `layout` is the open collection's page, from `collectionLayout`. */
+  function renderHero(items, layout = null) {
     const { series } = context;
     const refs = state.refs;
     if (!refs.hero) return;
+    shown = [items, layout];
     const active = series.activeSeries();
     const store = readStore();
+    const stories = (layout?.sections || []).filter((section) => section.isStory);
+    const isStory = stories.length > 0;
+    const collectionItems = (isStory ? stories : layout?.sections || []).flatMap((section) => section.items);
     const eligible = active
-      ? [selectCollectionHeroItem(context.availableItems(store), store)].filter(Boolean)
+      ? [layout?.hasBanner && selectCollectionHeroItem(collectionItems, store, { isStory })].filter(Boolean)
       : items.filter((item) => item.image);
     // The episodes known before a collection loads are a partial list, so a pick made from them
     // can differ from the settled pick. Hold the placeholder until the collection settles.
     const isLoading = Boolean(active && state.seriesData.get(series.seriesId(active))?.status === 'loading');
     state.heroCandidates = eligible.map((item) => item.id);
-    refs.hero.hidden = !state.showHero || (!eligible.length && !isLoading);
+    refs.hero.hidden = !state.showHero || (!eligible.length && !(isLoading && layout?.hasBanner));
     refs.hero.dataset.loading = String(isLoading);
     refs.hero.setAttribute('aria-busy', String(isLoading));
     if (isLoading) refs.hero.setAttribute('aria-label', 'Loading Featured Title from This Collection');
@@ -105,12 +101,17 @@ export function createHero(context) {
       refs.heroEyebrow.href = collection.href;
       setText(refs.heroEyebrow, collection.title);
     }
-    setText(refs.heroTitle, item.title);
+    setText(refs.heroTitle, isStory ? episodeTitle(item) : item.title);
     const topics = heroTopics(item, collection);
+    const seen = isStory ? watchedCount(collectionItems, store) : 0;
+    const isUpNext = isStory && !isWatched(store, item);
+    if (isUpNext) setText(refs.heroEyebrow, `${seen ? 'Up Next in' : 'Start'} ${collection.title}`);
     renderMetadata(refs.heroMetadata, [
+      stories.length > 1 ? stories.find((section) => section.items.includes(item)).title : '',
       item.year,
       series.runtimeText(item),
-      topics.length ? `Topics: ${topics.join(', ')}` : '',
+      isStory ? `${seen} of ${collectionItems.length} episodes watched` : '',
+      topics.length && !isStory ? `Topics: ${topics.join(', ')}` : '',
     ]);
     setText(refs.heroDescription, truncateDescription(item.description || ''));
     refs.heroPlay.href = item.href;
@@ -118,8 +119,17 @@ export function createHero(context) {
     refs.heroPlay.querySelector('.whtv-icon').replaceWith(icon(isSeries ? 'film' : 'play'));
     setText(
       refs.heroPlay.querySelector('span'),
-      isSeries ? 'View Episodes' : item.progress > 0 && item.progress < 100 ? 'Resume' : 'Watch Now',
+      isSeries
+        ? 'View Episodes'
+        : item.progress > 0 && item.progress < 100
+          ? 'Resume'
+          : isUpNext
+            ? `Watch Episode ${episodeOf(item).number}`
+            : 'Watch Now',
     );
+    refs.heroWatched.hidden = !active;
+    refs.heroWatched.dataset.id = item.id;
+    patchWatchedButton(refs.heroWatched, item, store, true);
     setText(refs.heroPosition, `${state.heroCandidates.indexOf(item.id) + 1} / ${state.heroCandidates.length}`);
     refs.heroPager.hidden = state.heroCandidates.length < 2;
     const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -152,7 +162,7 @@ export function createHero(context) {
     Promise.all([fade, preload]).then(() => {
       if (!state.mounted || token !== state.heroSwapToken) return;
       state.heroId = nextId;
-      renderHero(filterItems(state, context.availableItems(), readStore(), context.filterOptions()));
+      renderHero(...shown);
       delete hero.dataset.swapping;
       restartHeroCycle();
     });

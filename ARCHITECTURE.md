@@ -33,6 +33,11 @@ counts for six hours, and reports a failed series without clearing the catalog. 
 already embeds its own list, so the service reads that and sends no request for it. A season the
 site answers with "Season not found" does not make a list incomplete; any other failed season does.
 
+A collection's own page is the only source of its parts and its order, so the learned catalog stores
+both with each video (`part`, `position`). A video without a position makes the service read the
+collection's page once more. `src/features/collection-parts.js` divides the videos into those parts
+and decides which part is a story: one where at least half of the titles start with an episode number.
+
 Three caches live only as long as the page and must stay correct when their source changes:
 `src/utils/url.js` keeps each parsed link, `src/state/catalog.js` keeps the links of each video
 record, which a merge replaces, and `src/state/store.js` keeps an index per saved or watched list,

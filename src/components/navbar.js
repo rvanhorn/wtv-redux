@@ -221,7 +221,7 @@ export function createShell(state) {
   pagecopy.append(breadcrumb, pageDescription);
   pagehead.append(pagecopy, pageCount);
   main.append(pagehead);
-  const seasonControl = makeChoiceMenu('Season', 'film', [['all', 'All Seasons']], 'season', state.season);
+  const seasonControl = makeChoiceMenu('Parts', 'film', [['all', 'All Parts']], 'season', state.season);
   choiceMenus.push(seasonControl.menu);
   // A notice says what is missing from a page that could only load in part, with the button that tries again.
   const makeNotice = (message, retry) => {
@@ -254,7 +254,8 @@ export function createShell(state) {
   const heroActions = makeElement('div', 'whtv-actions');
   const heroPlay = makeElement('a', 'whtv-button whtv-primary');
   heroPlay.append(icon('play'), makeElement('span', '', 'Watch Now'));
-  heroActions.append(heroPlay);
+  const heroWatched = actionButton('watched', 'Mark Watched', 'check', 'whtv-button whtv-watched-toggle');
+  heroActions.append(heroPlay, heroWatched);
   const heroFooter = makeElement('div', 'whtv-herofooter');
   const heroPager = makeElement('div', 'whtv-heropager');
   heroFooter.append(heroActions, heroPager);
@@ -273,6 +274,18 @@ export function createShell(state) {
     iconButton('hero-next', 'Next Featured Title', 'right'),
   );
   main.append(hero);
+  // What a collection of several parts is about. It stands in for the banner, which shows one video.
+  const intro = makeElement('section', 'whtv-intro');
+  intro.setAttribute('aria-label', 'About This Collection');
+  intro.hidden = true;
+  const introImage = createImage('whtv-introimg', false);
+  const introCopy = makeElement('div');
+  const introDescription = makeElement('p');
+  const introMetadata = makeElement('div', 'whtv-metadata');
+  const introSave = actionButton('save', 'Add to Watchlist', 'bookmark');
+  introCopy.append(introDescription, introMetadata, introSave);
+  intro.append(introImage, introCopy);
+  main.append(intro);
   const sectionhead = makeElement('div', 'whtv-sectionhead');
   const resultTitle = makeElement('h2', '', 'Explore the Catalog');
   const resultCount = makeElement('span', 'whtv-resultcount');
@@ -357,7 +370,9 @@ export function createShell(state) {
   const gridSkeleton = makeElement('div', 'whtv-grid-skeleton');
   gridSkeleton.hidden = true;
   gridSkeleton.setAttribute('aria-hidden', 'true');
-  main.append(empty, gridSkeleton, grid);
+  const shelves = makeElement('div', 'whtv-shelves');
+  shelves.hidden = true;
+  main.append(empty, shelves, gridSkeleton, grid);
   const footer = makeElement('footer', 'whtv-footer');
   const footerScope = makeElement('span', '', 'Only titles loaded on this page are searchable.');
   footer.append(footerScope, actionButton('settings', 'Local Watchlist · Settings', '', 'whtv-textbutton'));
@@ -413,10 +428,18 @@ export function createShell(state) {
     heroMetadata,
     heroDescription,
     heroPlay,
+    heroWatched,
     heroPager,
     heroPosition,
     heroPause,
     heroRing,
+    intro,
+    introImage,
+    introDescription,
+    introMetadata,
+    introSave,
+    sectionhead,
+    shelves,
     resultTitle,
     resultCount,
     toolbar,

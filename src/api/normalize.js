@@ -1,6 +1,6 @@
 import { HOME_DATA_MAX_CHARS } from '../constants.js';
 import { dedupeStrings } from '../utils/text.js';
-import { catalogHref, dateValue, fieldText, imageHref, stableItemId } from '../utils/url.js';
+import { catalogHref, dateValue, fieldText, imageHref, stableItemId, yearValue } from '../utils/url.js';
 import { extractEpisodeLabel } from '../utils/dom.js';
 import { embeddedRouteData } from './route-data.js';
 
@@ -20,13 +20,14 @@ export function mergeItemData(target, incoming) {
     'ageRatingDescription',
     'ageRatingCountry',
     'dataSource',
+    'part',
   ])
     if (!target[key] && incoming[key]) target[key] = incoming[key];
   if (incoming.description && (!target.description || target.description.length < incoming.description.length))
     target.description = incoming.description;
   target.keywords = dedupeStrings([...(target.keywords || []), ...(incoming.keywords || [])]);
   target.collectionPositions = { ...incoming.collectionPositions, ...target.collectionPositions };
-  for (const key of ['sourceFree', 'requiresAuthentication', 'durationApproximate'])
+  for (const key of ['sourceFree', 'requiresAuthentication', 'durationApproximate', 'position'])
     if (target[key] == null && incoming[key] != null) target[key] = incoming[key];
   if (incoming.progress != null) target.progress = incoming.progress;
   if (!target.href && incoming.href) target.href = incoming.href;
@@ -87,13 +88,8 @@ export function normalizeHomeData(payload) {
         .flatMap((group) => (Array.isArray(group.media_item) ? group.media_item : []))
         .filter((image) => imageHref(image?.src));
       const image = images.find((candidate) => candidate.key === 'image_base') || images[0];
-      const year =
-        typeof extensions.production_year === 'number' &&
-        Number.isInteger(extensions.production_year) &&
-        extensions.production_year >= 1800 &&
-        extensions.production_year <= 2200
-          ? extensions.production_year
-          : null;
+      // The rebuilt site sends `year`, and 0 when it does not know the year.
+      const year = yearValue(extensions.production_year) || yearValue(extensions.year);
       const length =
         typeof extensions.length === 'number' &&
         Number.isFinite(extensions.length) &&
@@ -134,6 +130,8 @@ export function normalizeHomeData(payload) {
         duration,
         episodeLabel: [seasonLabel, extractEpisodeLabel(title)].filter(Boolean).join(' · '),
         seasonLabel,
+        part: type === 'Episode' ? fieldText(extensions.season_name, 160) : '',
+        episodeNumber: Number.isInteger(extensions.episode_number) ? extensions.episode_number : null,
         releaseDate: dateValue(extensions.release_date),
         progress: null,
         series: '',

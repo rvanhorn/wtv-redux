@@ -87,6 +87,10 @@ function normalizeVideo(value, fallbackVerifiedAt = '') {
           .filter(Boolean)
           .slice(0, MAX_KEYWORDS)
       : null,
+    // The part of the collection that holds the video, and its place on the collection's page. Only
+    // that page tells them, so `null` means that the collection has not been read since.
+    part: typeof value.part === 'string' ? text(value.part, 160) : null,
+    position: count(value.position),
   };
 }
 
@@ -179,6 +183,8 @@ export function createCatalogStore({ state, onChange }) {
         : secondary?.keywords?.length
           ? secondary.keywords
           : (primary.keywords ?? secondary?.keywords ?? null),
+      part: primary.part ?? secondary?.part ?? null,
+      position: primary.position ?? secondary?.position ?? null,
     });
     return incomingWins;
   }
@@ -267,6 +273,8 @@ export function createCatalogStore({ state, onChange }) {
           image: item.image || (JSON_DATA_SOURCES.has(item.dataSource) ? '' : null),
           description: item.description || (JSON_DATA_SOURCES.has(item.dataSource) ? '' : null),
           keywords: item.keywords?.length ? item.keywords : JSON_DATA_SOURCES.has(item.dataSource) ? [] : null,
+          part: item.dataSource === 'series-json' ? item.part : null,
+          position: item.position,
         });
         if (record && mergeVideo(record, true)) videoRecords.push(state.catalogVideos.get(record.id));
       }
@@ -369,6 +377,8 @@ export function createCatalogStore({ state, onChange }) {
         releaseDate: record.releaseDate,
         duration: record.duration,
         image: record.image || '',
+        part: record.part || '',
+        position: record.position,
         dataSource: 'catalog-cache',
       }));
   }
@@ -391,7 +401,7 @@ export function createCatalogStore({ state, onChange }) {
       if (!record || record.lastKnownVideoCount == null || !record.videoCountIsExact) return false;
       const learnedVideos = [...state.catalogVideos.values()].filter((video) => video.seriesId === id);
       return (
-        learnedVideos.length >= record.lastKnownVideoCount &&
+        learnedVideos.filter((video) => video.position !== null).length >= record.lastKnownVideoCount &&
         learnedVideos.every((video) => video.image !== null && video.description !== null)
       );
     },

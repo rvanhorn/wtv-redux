@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- [Userscript] A numbered series runs from its first episode, and its banner offers the next one you have not watched. Each
+  episode has its own Mark Watched button, and extras such as a Final Cut follow under their own heading.
+- [Userscript] Large collections are divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones, with
+  a page head that says what the collection is about.
+- [Userscript] Marking a title watched shows a notification with Undo.
+
 ### Changed
 
 - [Repo] The build and checks use pnpm 12.31.0, which fixes a critical pnpm security advisory, and current versions of
