@@ -9,6 +9,7 @@ import { isSearching, matchesSearch, searchTerms, shownMode } from '../../featur
 import { toggleWatched } from '../../features/watched.js';
 import { placeOf } from '../../router/routes.js';
 import { readStore, resetFilters, savePreference } from '../../state/store.js';
+import { PHONE_QUERY } from '../../utils/dom.js';
 import { stableItemId } from '../../utils/url.js';
 
 const FILTER_KEYS_FROM_CONTROLS = ['category', 'year', 'status', 'sort', 'view', 'season'];
@@ -261,6 +262,8 @@ export function createActionHandlers(context) {
       state.hasOpenedVideo = false;
       context.renderCatalog({ preserveScroll: true });
     });
+    // Turning a phone on its side can cross the width at which Home and Collections change their layout.
+    matchMedia(PHONE_QUERY).addEventListener('change', () => context.renderCatalog({ preserveScroll: true }));
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY && state.mounted) context.renderCatalog({ preserveScroll: true });
     });

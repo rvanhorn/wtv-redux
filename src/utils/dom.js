@@ -2,6 +2,9 @@ import { APP_ID, PLAYER_PATH, SECTION_NAMES } from '../constants.js';
 import { cleanText, dedupeStrings, uniqueText, clamp } from './text.js';
 import { stableItemId } from './url.js';
 
+/** The width below which `responsive.css` lays the page out for a phone. */
+export const PHONE_QUERY = '(max-width: 560px)';
+
 export function isVisible(element) {
   if (!element || element.nodeType !== Node.ELEMENT_NODE) return false;
   const style = window.getComputedStyle(element);

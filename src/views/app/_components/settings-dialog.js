@@ -96,6 +96,13 @@ export function createSettingsDialog(context) {
     head.append(heading);
     body.append(head);
 
+    // On a phone the search field takes the room of this button in the top bar.
+    const originalSite = settingsRow(
+      'Original Site',
+      'Show Warhammer TV without Redux. Reload the page to come back.',
+      actionButton('original', 'Open', 'external'),
+    );
+    originalSite.classList.add('whtv-setting-phone');
     body.append(
       settingsSection(
         'Appearance',
@@ -112,6 +119,7 @@ export function createSettingsDialog(context) {
           preferenceSwitch('showHero', state.showHero, 'whtv-setting-hero'),
           { labelFor: 'whtv-setting-hero' },
         ),
+        originalSite,
       ),
     );
 

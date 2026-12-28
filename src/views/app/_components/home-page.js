@@ -1,7 +1,6 @@
 import { NEW_RELEASES } from '../../../constants.js';
 import { continueWatching } from '../../../features/continue-watching.js';
-
-const PHONE_QUERY = '(max-width: 560px)';
+import { PHONE_QUERY } from '../../../utils/dom.js';
 
 /** The Home page: what to watch next, what is new, and where to look for more. */
 export function createHomePage(context) {
