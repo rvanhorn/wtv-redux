@@ -68,7 +68,7 @@ export function createRouter(state, handlers) {
     if (seriesId) handlers.queueSeries(handlers.seriesItem(seriesId), true);
     handlers.loadHomeData();
     handlers.renderCatalog({ preserveScroll: false });
-    if (snapshot && state.refs.scroller) state.refs.scroller.scrollTop = snapshot.scroll;
+    if (snapshot) handlers.restorePlace(snapshot.place);
     state.refs.pageTitle?.focus({ preventScroll: true });
   }
 
