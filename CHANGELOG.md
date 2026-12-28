@@ -9,6 +9,10 @@
 - [Userscript] Large collections are divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones, with
   a page head that says what the collection is about.
 - [Userscript] Marking a title watched shows a notification with Undo.
+- [Userscript] A search opens a results page: the number of matches, the matching collections, then the videos, with the
+  titles that hold your words first. Buttons say where it looks and move the same search to My Watchlist, Watched, or every
+  video.
+- [Userscript] Search finds a word in either spelling, such as armor and armour, or Tau and T'au.
 - [Userscript] Pointing at a card, or reaching it with the keyboard, shows Watchlist, Mark Watched, and Details together.
   Until now a title could be marked watched only from its details.
 

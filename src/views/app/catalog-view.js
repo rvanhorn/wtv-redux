@@ -2,8 +2,9 @@ import { ALL_TITLES, OTHER_VIDEOS } from '../../constants.js';
 import { sourceSignature } from '../../api/catalog.js';
 import { icon, setText } from '../../components/icons.js';
 import { renderMediaGrid } from '../../components/media-grid.js';
-import { syncChoiceMenu } from '../../components/navbar.js';
-import { filterItems, renderMetadata } from '../../features/metadata.js';
+import { sortEntries, syncChoiceMenu } from '../../components/navbar.js';
+import { filterItems, hasFilters, renderMetadata } from '../../features/metadata.js';
+import { isSearching } from '../../features/search.js';
 import { readStore } from '../../state/store.js';
 import { makeElement } from '../../utils/dom.js';
 import { homeDescription } from '../home.js';
@@ -39,9 +40,7 @@ export function createCatalogView(context) {
     refs.backBrowse.hidden = !item;
     // An SVG element has no `hidden` property, so set the attribute.
     refs.breadcrumbSeparator.toggleAttribute('hidden', !item);
-    refs.typeButtons.forEach((button) => {
-      button.parentElement.hidden = Boolean(item);
-    });
+    refs.types.hidden = Boolean(item) || isSearching(state);
     refs.filterPanel.hidden = Boolean(item);
     if (!item) {
       refs.seasonControl.menu.hidden = true;
@@ -62,7 +61,8 @@ export function createCatalogView(context) {
     const bucket = state.mode === 'library' ? store.saved : store.watched;
     const record = active ? state.seriesData.get(context.series.seriesId(active)) : null;
     if (state.mode !== 'catalog' && !Object.keys(bucket).length) return state.mode;
-    if (items.length || record?.status === 'ready' || state.mode !== 'catalog') return 'filter';
+    if (items.length || record?.status === 'ready' || state.mode !== 'catalog')
+      return state.query.trim() && !hasFilters(state) ? 'search' : 'filter';
     if (active) return record?.status === 'failed' ? 'series-source' : 'loading';
     return state.sourceStatus === 'loading' || isLoadingAnySeries() ? 'loading' : 'source';
   }
@@ -144,10 +144,12 @@ export function createCatalogView(context) {
       !active &&
       (['idle', 'loading'].includes(state.apiStatus) || state.catalogStatus === 'seeded');
     const listed = isAwaitingCatalog ? [] : filterItems(state, items, store, context.filterOptions());
-    const layout = active ? context.collectionLayout(active, listed, store) : null;
-    const visible = layout?.videos || listed;
-    const reason = isAwaitingCatalog ? 'loading' : visible.length ? '' : emptyReason(store, active, items);
-    const isAllVideos = state.mode === 'catalog' && !active && state.type !== 'Series';
+    const layout = active ? context.collectionLayout(active, items, listed, store) : null;
+    const search = isSearching(state) ? context.searchLayout(listed) : null;
+    const visible = layout?.videos || search?.videos || listed;
+    const hasResults = visible.length > 0 || Boolean(search?.shelves.length);
+    const reason = isAwaitingCatalog ? 'loading' : hasResults ? '' : emptyReason(store, active, items);
+    const isAllVideos = state.mode === 'catalog' && !active && (Boolean(search) || state.type !== 'Series');
     const name = active
       ? state.seriesData.get(series.seriesId(active))?.item?.title || active.title
       : state.mode === 'library'
@@ -171,9 +173,9 @@ export function createCatalogView(context) {
             : '',
       );
     });
-    setText(refs.pageTitle, name);
+    setText(refs.pageTitle, !search ? name : reason === 'loading' ? 'Searching…' : search.title);
     refs.pageTitle.classList.toggle('whtv-breadcrumb-current', Boolean(active));
-    refs.pageDescription.hidden = Boolean(active);
+    refs.pageDescription.hidden = Boolean(active || search);
     if (!active)
       setText(
         refs.pageDescription,
@@ -189,7 +191,7 @@ export function createCatalogView(context) {
       ? 'video'
       : active
         ? 'episode'
-        : isAllVideos
+        : isAllVideos || search
           ? 'video'
           : state.mode === 'catalog'
             ? 'collection'
@@ -197,14 +199,16 @@ export function createCatalogView(context) {
     setText(refs.pageCount, countText(items.length, noun));
     // On the personal lists this would count the whole catalog; the section count shows the list.
     // Before the first title loads, a count would claim that the catalog is empty.
-    refs.pageCount.hidden = Boolean(active) || state.mode !== 'catalog' || reason === 'loading';
+    refs.pageCount.hidden = Boolean(active || search) || state.mode !== 'catalog' || reason === 'loading';
     setText(
       refs.resultTitle,
       active
-        ? (layout.sections.find((section) => section.title === state.season)?.title ??
+        ? state.query.trim()
+          ? `Results for “${state.query.trim()}”`
+          : (layout.sections.find((section) => section.title === state.season)?.title ??
             (isDividedCollection ? 'Videos' : 'Episodes'))
-        : state.query
-          ? 'Search Results'
+        : search
+          ? 'Videos'
           : state.category !== ALL_TITLES
             ? state.category
             : state.mode === 'library'
@@ -230,7 +234,7 @@ export function createCatalogView(context) {
     if (refs.searchInput.value !== state.query) refs.searchInput.value = state.query;
     refs.searchClear.hidden = !state.query;
     refs.searchKey.hidden = Boolean(state.query);
-    syncChoiceMenu(refs.sortControl, null, state.sort);
+    syncChoiceMenu(refs.sortControl, sortEntries(Boolean(search)), state.sort);
     syncChoiceMenu(refs.statusControl, null, state.status);
     refs.typeButtons.forEach((button) =>
       button.setAttribute(
@@ -244,6 +248,7 @@ export function createCatalogView(context) {
     refs.viewControl.toggle.querySelector('.whtv-icon').replaceWith(icon(displayIcon));
     context.renderCollections(active ? state.items : items, store);
     renderSeriesHeader(layout);
+    context.renderSearchScope(active ? name : '');
     context.renderIntro(active, layout, store);
     // With no title to show, the empty panel offers its own Retry.
     refs.homeNotice.hidden =
@@ -252,14 +257,18 @@ export function createCatalogView(context) {
     const isSkeleton = isAwaitingCollection || (Boolean(state.filterSkeletonTimer) && (!reason || reason === 'filter'));
     const wasHidden = refs.grid.hidden;
     renderEmpty(state, isSkeleton ? '' : reason, active);
-    const shelves = reason || isSkeleton ? [] : layout?.shelves || [];
+    const shelves = reason || isSkeleton ? [] : (layout || search)?.shelves || [];
+    // The shelves of a collection hold all its videos. Those of a search stand above the matching videos.
+    const isGridReplaced = shelves.length > 0 && (!search || !visible.length);
     // Each shelf has its own heading and count.
-    refs.sectionhead.hidden = shelves.length > 0;
+    refs.sectionhead.hidden = isGridReplaced;
+    const headTarget = search ? refs.empty : refs.toolbar;
+    if (refs.sectionhead.nextElementSibling !== headTarget) headTarget.before(refs.sectionhead);
     context.renderShelves(shelves, store);
-    refs.grid.hidden = Boolean(reason) || isSkeleton || shelves.length > 0;
+    refs.grid.hidden = Boolean(reason) || isSkeleton || isGridReplaced;
     refs.grid.setAttribute('aria-busy', String(reason === 'loading' || isAwaitingCollection));
     renderGridSkeleton(isSkeleton ? Math.min(visible.length || 3, MAX_SKELETON_CARDS) : 0);
-    renderMediaGrid({ grid: refs.grid, cardNodes: state.cardNodes }, shelves.length ? [] : visible, store, {
+    renderMediaGrid({ grid: refs.grid, cardNodes: state.cardNodes }, isGridReplaced ? [] : visible, store, {
       ...cardOptions(),
       knownItems: context.knownItems,
     });

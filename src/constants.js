@@ -46,6 +46,7 @@ export function createState() {
   return {
     items: [],
     query: '',
+    isMatchRowExpanded: false,
     category: ALL_TITLES,
     sort: 'recommended',
     view: 'grid',

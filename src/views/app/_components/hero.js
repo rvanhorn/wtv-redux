@@ -76,7 +76,9 @@ export function createHero(context) {
     // can differ from the settled pick. Hold the placeholder until the collection settles.
     const isLoading = Boolean(active && state.seriesData.get(series.seriesId(active))?.status === 'loading');
     state.heroCandidates = eligible.map((item) => item.id);
-    refs.hero.hidden = !state.showHero || (!eligible.length && !(isLoading && layout?.hasBanner));
+    // A search leads with its results.
+    refs.hero.hidden =
+      !state.showHero || Boolean(state.query.trim()) || (!eligible.length && !(isLoading && layout?.hasBanner));
     refs.hero.dataset.loading = String(isLoading);
     refs.hero.setAttribute('aria-busy', String(isLoading));
     if (isLoading) refs.hero.setAttribute('aria-label', 'Loading Featured Title from This Collection');

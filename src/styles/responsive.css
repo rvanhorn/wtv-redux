@@ -225,6 +225,9 @@
   }
 }
 @media (max-width: 360px) {
+  #whtv-redux-app .whtv-segment button {
+    padding-inline: 8px;
+  }
   #whtv-redux-app .whtv-details-actions {
     flex-direction: column;
   }
