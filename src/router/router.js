@@ -1,4 +1,11 @@
-import { currentRouteKey, isExcludedSeriesId, isPlayerPage, seriesIdFromHref, shouldEagerMount } from '../utils/url.js';
+import {
+  currentRouteKey,
+  isExcludedSeriesId,
+  isPlayerPage,
+  isSignInPage,
+  seriesIdFromHref,
+  shouldEagerMount,
+} from '../utils/url.js';
 import { overlayHash, parseOverlay, placeOf } from './routes.js';
 
 export function createRouter(state, handlers) {
@@ -124,6 +131,14 @@ export function createRouter(state, handlers) {
         return;
       }
       sync();
+      return;
+    }
+    // The site moves a signed-out viewer's address to its sign-in page by itself, a moment after loading.
+    // The page open in this app stays, and so does the homepage request it waits for.
+    if (state.mounted && isSignInPage()) {
+      if (state.apiRequest) state.apiRequest.route = nextRoute;
+      state.routeKey = nextRoute;
+      state.overlayHash = '';
       return;
     }
     handlers.rememberScroll();
