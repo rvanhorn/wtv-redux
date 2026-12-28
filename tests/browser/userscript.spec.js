@@ -207,6 +207,9 @@ test('keeps long sidebar labels separate from counts and artwork inside its fram
 
   await page.setViewportSize({ width: 375, height: 812 });
   const displayToggle = page.locator('.whtv-choice-menu summary[aria-label="Display"]');
+  await expect(displayToggle).toBeHidden();
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await expect(displayToggle).toBeVisible();
   await displayToggle.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   await displayToggle.click();
   await page.getByRole('radio', { name: 'Compact Grid' }).check();
@@ -792,8 +795,11 @@ test('uses compact controls and icon menus for catalog display choices', async (
   await expect(page.locator('.whtv-card:not([hidden])').first()).toContainText('Brush Control');
 });
 
+// Owner's request: up to 560px wide, one Filters button holds the filters and Display. A filter that is
+// on stays in view, so that the viewer sees why videos are missing and can switch it off.
 for (const width of [1280, 375]) {
-  test(`keeps catalog filters visible and menus usable at ${width}px`, async ({ page }) => {
+  test(`keeps catalog filters within reach and menus usable at ${width}px`, async ({ page }) => {
+    const isPhone = width === 375;
     await page.setViewportSize({ width, height: 900 });
     await openFixture(page);
     await waitForCatalog(page);
@@ -801,8 +807,37 @@ for (const width of [1280, 375]) {
     await expect(types.getByRole('button')).toHaveText(['All', 'Collections']);
     await expect(types.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.whtv-filterpanel .whtv-choice-menu')).toHaveCount(3);
-    await expect(page.locator('.whtv-choice-menu summary[aria-label="Viewing Status"]')).toBeVisible();
-    await expect(page.locator('.whtv-choice-menu summary[aria-label="Year"]')).toBeVisible();
+
+    const filterToggle = page.locator('.whtv-toolbar').getByRole('button', { name: 'Filters', exact: true });
+    const menuToggle = (name) => page.locator(`.whtv-choice-menu summary[aria-label="${name}"]`);
+    const foldingMenus = ['Collections', 'Viewing Status', 'Year', 'Display'];
+    const expectMenus = async (visibleNames) => {
+      for (const name of foldingMenus)
+        await expect(menuToggle(name), name).toBeVisible({ visible: visibleNames.includes(name) });
+    };
+    const expectFoldedMenus = async () => {
+      await expect(filterToggle).toBeVisible();
+      await expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+      await expectMenus([]);
+    };
+    if (isPhone) {
+      await expectFoldedMenus();
+      await expect(filterToggle).toHaveClass(/(^|\s)whtv-filtertoggle(\s|$)/);
+      const [typesBounds, filterBounds, sortBounds] = await Promise.all(
+        [types, filterToggle, menuToggle('Sort')].map((control) => control.boundingBox()),
+      );
+      const centerOf = (bounds) => bounds.y + bounds.height / 2;
+      expect(Math.abs(centerOf(filterBounds) - centerOf(typesBounds))).toBeLessThanOrEqual(1);
+      expect(Math.abs(centerOf(filterBounds) - centerOf(sortBounds))).toBeLessThanOrEqual(1);
+      await filterToggle.click();
+      await expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
+      await expectMenus(foldingMenus);
+      await filterToggle.click();
+      await expectFoldedMenus();
+    } else {
+      await expect(page.locator('.whtv-filtertoggle')).toBeHidden();
+      await expectMenus(foldingMenus);
+    }
     await expect(page.locator('.whtv-filterchip, .whtv-typehelp')).toHaveCount(0);
     await types.getByRole('button', { name: 'Collections', exact: true }).click();
     const cards = page.locator('.whtv-card:not([hidden])');
@@ -812,12 +847,25 @@ for (const width of [1280, 375]) {
     ).toBe(true);
     await types.getByRole('button', { name: 'All', exact: true }).click();
     await expect(cards).toHaveCount(29);
-    await page.locator('.whtv-choice-menu summary[aria-label="Viewing Status"]').click();
+    if (isPhone) await filterToggle.click();
+    await menuToggle('Viewing Status').click();
     await page.getByRole('radio', { name: 'Watched', exact: true }).check();
     await expect(cards).toHaveCount(0);
-    await page.locator('.whtv-choice-menu summary[aria-label="Viewing Status"]').click();
+    if (isPhone) {
+      await filterToggle.click();
+      await expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+      await expectMenus(['Viewing Status']);
+      await expect(cards).toHaveCount(0);
+    }
+    await menuToggle('Viewing Status').click();
     await page.getByRole('radio', { name: 'Any Status', exact: true }).check();
     await expect(cards).toHaveCount(29);
+    if (isPhone) {
+      // The filter is off and the viewer has left its menu, so it folds away with the others.
+      await page.locator('.whtv-sectionhead').click();
+      await expectFoldedMenus();
+      await filterToggle.click();
+    }
 
     const sort = page.locator('.whtv-choice-menu:has(summary[aria-label="Sort"])');
     const display = page.locator('.whtv-choice-menu:has(summary[aria-label="Display"])');
@@ -841,6 +889,62 @@ for (const width of [1280, 375]) {
     await sort.locator('summary').click();
     await page.locator('.whtv-sectionhead').click();
     await expect(sort).not.toHaveAttribute('open', '');
+    if (!isPhone) return;
+
+    // Realistic failure: a menu just above the bottom navigation opened its choices behind it.
+    await page.setViewportSize({ width, height: 667 });
+    const belowNavigationTop = (locator) =>
+      locator.evaluate(
+        (element) =>
+          element.getBoundingClientRect().bottom -
+          document.querySelector('.whtv-mobilenav').getBoundingClientRect().top,
+      );
+    await expect(page.locator('.whtv-mobilenav')).toBeVisible();
+    for (const name of [...foldingMenus, 'Sort']) {
+      const toggle = menuToggle(name);
+      const distance = await belowNavigationTop(toggle);
+      await page.locator('.whtv-scroller').evaluate((scroller, offset) => {
+        scroller.scrollTop += Math.ceil(offset);
+      }, distance);
+      expect(Math.abs(await belowNavigationTop(toggle)), name).toBeLessThan(2);
+      await toggle.click();
+      const choices = page.locator('.whtv-choice-menu[open] fieldset');
+      await expect(choices).toBeVisible();
+      await expect.poll(() => belowNavigationTop(choices), name).toBeLessThanOrEqual(0);
+      await toggle.press('Escape');
+      await expect(choices).toHaveCount(0);
+    }
+
+    // Search and the personal lists fold the same menus.
+    await filterToggle.click();
+    const expectFiltersToUnfoldAndFold = async () => {
+      await expectFoldedMenus();
+      await filterToggle.click();
+      await expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
+      await expectMenus(foldingMenus);
+      await filterToggle.click();
+      await expectFoldedMenus();
+    };
+    const search = page.getByRole('searchbox');
+    await search.fill('reinforcements');
+    await expect(page.getByRole('heading', { name: '1 Video for “reinforcements”', level: 1 })).toBeVisible();
+    await expectFiltersToUnfoldAndFold();
+    await search.fill('');
+
+    // A personal list shows the toolbar once it holds a video.
+    await page.getByRole('button', { name: 'Details for Brush Control' }).click();
+    const details = page.getByRole('dialog', { name: 'Brush Control' });
+    await details.getByRole('button', { name: 'Add to Watchlist', exact: true }).click();
+    await details.getByRole('button', { name: 'Mark Watched', exact: true }).click();
+    await page.getByRole('button', { name: 'Close Details' }).click();
+    for (const [mode, title] of [
+      ['library', 'My Watchlist'],
+      ['watched', 'Watched'],
+    ]) {
+      await page.locator(`.whtv-mobilenav [data-mode="${mode}"]`).click();
+      await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+      await expectFiltersToUnfoldAndFold();
+    }
   });
 }
 

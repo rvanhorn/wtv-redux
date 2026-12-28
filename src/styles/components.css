@@ -1012,6 +1012,7 @@
   border-top: 1px solid var(--hairline-faint);
 }
 #whtv-redux-app .whtv-setting-phone,
+#whtv-redux-app .whtv-filtertoggle,
 #whtv-redux-app .whtv-browseall {
   display: none;
 }
