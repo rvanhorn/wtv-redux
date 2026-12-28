@@ -8,9 +8,15 @@
   esbuild, Lucide, Playwright, oxlint, oxfmt, and the GitHub workflow actions.
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.
 - [Userscript] The sidebar Collections heading now uses Title Case and the main text color instead of small spaced capitals.
+- [Userscript] Searching, sorting, and saving stay quick with long Watchlist and Watched lists. With 330 titles in them, each
+  of these actions froze the page for 5 to 28 seconds; now none freezes it for more than one second in total.
+- [Userscript] A collection page shows its episodes about three times sooner, straight from the list the page holds.
+- [Userscript] A first visit downloads less than half as much data, and a reload within a minute reuses the homepage data.
 
 ### Fixed
 
+- [Userscript] A collection that is fully listed no longer counts as incomplete because the site has no such season. Opening
+  one after a reload loaded it again.
 - [Userscript] The catalog loads its full data again after Warhammer TV rebuilt its site in December 2026. Episode years,
   release dates, runtimes, and series lists no longer depend on scanning the visible page.
 - [Repo] The daily catalog refresh reads the rebuilt site's data addresses instead of failing.

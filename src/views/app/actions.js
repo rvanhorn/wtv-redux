@@ -105,7 +105,7 @@ export function createActionHandlers(context) {
     context.closeDialog();
     context.renderCatalog({ preserveScroll: true });
     if (state.activeSeriesId) series.queue(series.activeSeries(), true);
-    else context.refreshKnownSeries();
+    context.refreshKnownSeries();
     context.showToast(message);
   }
 

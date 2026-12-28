@@ -1,12 +1,18 @@
 // Realistic failure: warhammertv.com moved to React Router "single fetch" and answered the old data
 // addresses with its ordinary HTML page, so every daily refresh of the bundled catalog failed. The
 // refresh reads the site's current data addresses, and a failed request never damages the seed.
+//
+// Realistic failure: the site lists one feed per possible season and answers a season that does not
+// exist with a 404 "Season not found". Counted as a failure, it marks every series incomplete, so the
+// app downloads each one again on every visit. Ignoring a real failure is worse: a half-downloaded
+// series is stored as complete and its missing videos are never fetched.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { refreshCatalog } from '../../scripts/refresh-catalog.mjs';
+import { normalizeSeriesPayload } from '../../src/api/series.js';
 import { homePayload, paintingDeskPayload, seriesPayload } from '../browser/fixtures.js';
 import {
   HOME_ROUTE,
@@ -43,6 +49,31 @@ function fakeFetch(seriesPayloads) {
     if (payload && pathname === (id ? `/series/${id}.data` : '/_root.data') && searchParams.get('_routes') === route)
       return response(singleFetchBody(route, payload), SINGLE_FETCH_CONTENT_TYPE);
     return new Response('not found', { status: 404 });
+  };
+}
+
+const seriesItem = {
+  id: 'series:101',
+  sourceId: '101',
+  type: 'Series',
+  title: 'Example Series',
+  href: 'https://warhammertv.com/series/101',
+};
+
+// Without a declared episode count, completeness rests on the feeds alone.
+function seriesWithFeeds(...extraFeeds) {
+  const payload = structuredClone(seriesPayload);
+  delete payload.screenEntry.extensions.episode_count;
+  payload.serverLoadedFeeds.push(...extraFeeds.map((feed) => ({ feed })));
+  return payload;
+}
+
+function missingSeason(season) {
+  return {
+    statusCode: 404,
+    message: 'Season not found',
+    _feedPath: `https://zapp-gw.web.app/beacon/series/101/seasons/${season}`,
+    _webLink: `/series/101?season=${season}`,
   };
 }
 
@@ -95,6 +126,38 @@ test('rebuilds the seed from the homepage, the previous seed, and each series pa
   });
   assert.equal(second.written, false);
   assert.equal(JSON.parse(await fs.readFile(catalogPath, 'utf8')).updatedAt, '2026-09-20T12:00:00.000Z');
+});
+
+test('a season that does not exist leaves a fully listed series complete', async (context) => {
+  const payload = seriesWithFeeds(missingSeason(2), missingSeason(3));
+
+  const { partial, count, episodes, usable } = normalizeSeriesPayload(payload, seriesItem);
+  assert.deepEqual(
+    { partial, count, titles: episodes.map((episode) => episode.title), usable },
+    { partial: false, count: 2, titles: ['Example Battle', 'Example Reinforcements'], usable: true },
+  );
+
+  const { catalog } = await refreshCatalog({
+    fetch: fakeFetch({ 101: payload, 25751: paintingDeskPayload, 303: { serverLoadedFeeds: [] } }),
+    catalogPath: await temporaryCatalog(context),
+    log: quietLog,
+  });
+  const record = catalog.series.find((series) => series.id === '101');
+  assert.deepEqual([record.lastKnownVideoCount, record.videoCountIsExact], [2, true]);
+});
+
+test('a season that failed to load keeps its series incomplete', () => {
+  const failures = {
+    'feed error': { error: 'Feed unavailable' },
+    'server error': { statusCode: 503, message: 'Service Unavailable' },
+    'server error with the missing-season message': { statusCode: 500, message: 'Season not found' },
+    'another 404': { statusCode: 404, message: 'Not Found' },
+  };
+  const incomplete = Object.entries(failures)
+    .filter(([, feed]) => normalizeSeriesPayload(seriesWithFeeds(missingSeason(3), feed), seriesItem).partial)
+    .map(([name]) => name);
+
+  assert.deepEqual(incomplete, Object.keys(failures));
 });
 
 test('leaves the seed untouched when a series page cannot be fetched', async (context) => {

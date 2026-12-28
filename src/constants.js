@@ -11,10 +11,13 @@ export const HERO_CYCLE_MS = 12000;
 export const HERO_SWAP_MS = 320;
 export const HERO_DESCRIPTION_MAX_CHARS = 220;
 export const HOME_DATA_PATH = '/_root.data?_routes=routes%2F_index';
+export const seriesDataPath = (id) => `/series/${id}.data?_routes=routes%2F%24`;
 export const HOME_DATA_TIMEOUT_MS = 12000;
 export const HOME_DATA_MAX_CHARS = 8 * 1024 * 1024;
 export const SERIES_CACHE_TTL = 6 * 60 * 60 * 1000;
 export const SERIES_TIMEOUT = 12000;
+// The site answers too many requests with HTTP 429, for its own pages too.
+export const SERIES_REQUEST_GAP_MS = 400;
 export const SERIES_AUTO_LIMIT = 60;
 export const SECTION_NAMES = [
   'New Releases',

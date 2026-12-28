@@ -1,14 +1,19 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME_DATA_MAX_CHARS, HOME_DATA_PATH, HOME_DATA_TIMEOUT_MS, SERIES_TIMEOUT } from '../src/constants.js';
+import {
+  HOME_DATA_MAX_CHARS,
+  HOME_DATA_PATH,
+  HOME_DATA_TIMEOUT_MS,
+  SERIES_TIMEOUT,
+  seriesDataPath,
+} from '../src/constants.js';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const defaultCatalogPath = path.join(root, 'src', 'data', 'catalog.json');
 // The www host has answered every request with Cloudflare's HTTP 525 since 2026-10-23; the apex
 // host serves the same data routes.
 export const SITE_ORIGIN = 'https://warhammertv.com';
-const SERIES_DATA_ROUTE = 'routes/$';
 const MAX_CONCURRENT_SERIES_REQUESTS = 2;
 
 // The app modules read `location.origin` and `window.location` inside their functions, never at
@@ -146,7 +151,7 @@ export async function refreshCatalog({
       releaseDate: existing?.releaseDate || '',
       year: existing?.year ?? null,
     };
-    const url = `${SITE_ORIGIN}/series/${id}.data?_routes=${encodeURIComponent(SERIES_DATA_ROUTE)}`;
+    const url = `${SITE_ORIGIN}${seriesDataPath(id)}`;
     let payload;
     try {
       payload = await fetchFeedPayload(fetchImplementation, url, SERIES_TIMEOUT);

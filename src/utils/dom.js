@@ -79,11 +79,7 @@ export function getTitle(link) {
 }
 
 export function getDocumentOrder() {
-  return new Map(
-    Array.from(document.querySelectorAll('body *'))
-      .filter((element) => !isInsideApp(element))
-      .map((element, index) => [element, index]),
-  );
+  return new Map(Array.from(document.querySelectorAll('body *'), (element, index) => [element, index]));
 }
 
 export function getSectionMarkers(order) {
@@ -96,9 +92,9 @@ export function getSectionMarkers(order) {
   const fallback = Array.from(document.querySelectorAll('body *'))
     .filter(
       (element) =>
+        element.children.length <= 2 &&
         !isInsideApp(element) &&
         names.has(cleanText(element.textContent)) &&
-        element.children.length <= 2 &&
         isVisible(element),
     )
     .map((element) => ({ name: cleanText(element.textContent), index: order.get(element) ?? -1 }));
@@ -121,6 +117,19 @@ export function sectionForLink(link, markers, order) {
   return section;
 }
 
+// Stops at the second item: reading a title lays the page out, and a shared row holds hundreds.
+function holdsSeveralItems(links) {
+  let firstId = '';
+  for (const link of links) {
+    if (link.origin !== location.origin || !(link.pathname === PLAYER_PATH || link.pathname.startsWith('/series/')))
+      continue;
+    const id = stableItemId(link.href, () => getTitle(link));
+    if (firstId && id !== firstId) return true;
+    firstId = id;
+  }
+  return false;
+}
+
 export function getItemContext(link) {
   const directArticle = link.closest('article, li, [role="listitem"]');
   if (directArticle && !isInsideApp(directArticle)) return directArticle;
@@ -129,17 +138,10 @@ export function getItemContext(link) {
   for (let depth = 0; depth < 6 && current && current !== document.body; depth += 1) {
     current = current.parentElement;
     if (!current || isInsideApp(current)) break;
-    const links = Array.from(current.querySelectorAll('a[href]')).filter((anchor) => {
-      try {
-        const url = new URL(anchor.href, location.origin);
-        return url.origin === location.origin && (url.pathname === PLAYER_PATH || url.pathname.startsWith('/series/'));
-      } catch {
-        return false;
-      }
-    });
-    if (new Set(links.map((anchor) => stableItemId(anchor.href, getTitle(anchor)))).size > 1) break;
+    const links = Array.from(current.querySelectorAll('a[href]'));
+    if (holdsSeveralItems(links)) break;
     const text = cleanText(current.innerText);
-    const linkCount = current.querySelectorAll('a[href]').length;
+    const linkCount = links.length;
     if (text.length <= 1600 && linkCount <= 5) best = current;
     if (text.length > 2600 || linkCount > 12) break;
   }

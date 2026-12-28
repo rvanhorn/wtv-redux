@@ -1,15 +1,16 @@
 export function cleanText(value) {
-  return String(value || '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = String(value || '');
+  // Most text is already clean, and rebuilding it costs far more than this test.
+  return (/\s\s|[^\S ]/.test(text) ? text.replace(/\s+/g, ' ') : text).trim();
 }
 
 export function uniqueText(value) {
   const text = cleanText(value);
   if (!text) return '';
   for (let repetitions = 2; repetitions <= 6; repetitions += 1) {
-    if (text.length % repetitions !== 0) continue;
-    const chunk = text.slice(0, text.length / repetitions);
+    const length = text.length / repetitions;
+    if (!Number.isInteger(length) || text[0] !== text[length]) continue;
+    const chunk = text.slice(0, length);
     if (chunk.repeat(repetitions) === text) return chunk.trim();
   }
   return text;
