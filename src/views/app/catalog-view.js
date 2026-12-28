@@ -2,7 +2,7 @@ import { ALL_TITLES, OTHER_VIDEOS } from '../../constants.js';
 import { sourceSignature } from '../../api/catalog.js';
 import { icon, setText } from '../../components/icons.js';
 import { renderMediaGrid } from '../../components/media-grid.js';
-import { sortEntries, syncChoiceMenu } from '../../components/navbar.js';
+import { setFiltersOpen, sortEntries, syncChoiceMenu } from '../../components/navbar.js';
 import { filterItems, hasFilters, renderMetadata } from '../../features/metadata.js';
 import { isSearching, shownMode } from '../../features/search.js';
 import { placeOf } from '../../router/routes.js';
@@ -52,6 +52,7 @@ export function createCatalogView(context) {
     // An SVG element has no `hidden` property, so set the attribute.
     refs.breadcrumbSeparator.toggleAttribute('hidden', !item);
     refs.types.hidden = Boolean(item) || isSearching(state);
+    refs.filterToggle.hidden = Boolean(item);
     refs.filterPanel.hidden = Boolean(item);
     if (!item) {
       refs.seasonControl.menu.hidden = true;
@@ -186,7 +187,9 @@ export function createCatalogView(context) {
         : PLACE_NAMES[place];
     const isRowList = place === 'collections' && !active && matchMedia(PHONE_QUERY).matches;
     const view = isRowList ? 'rows' : state.view;
-    refs.main.dataset.page = isRowList ? 'collection-rows' : mode;
+    const page = isRowList ? 'collection-rows' : mode;
+    if (refs.main.dataset.page !== page) setFiltersOpen(refs, false);
+    refs.main.dataset.page = page;
     refs.navs.forEach((ref) => {
       if ([mode, place].includes(ref.mode) && !active) ref.button.setAttribute('aria-current', 'page');
       else ref.button.removeAttribute('aria-current');

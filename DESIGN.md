@@ -145,7 +145,8 @@ Display sizes appear only in the featured banner title. Only the "Redux" badge i
 A fixed overlay over the host page: a 216px sidebar and a workspace with a 76px top bar. Below
 960px the sidebar is replaced by a bottom navigation bar, and the toast sits above it. Below 560px
 the grid shows two columns, the page header stacks, and only search and Settings stay in the top bar.
-Targets in the bars and the toolbar are 44px there.
+Targets in the bars and the toolbar are 44px there. The toolbar's filters and Display fold behind one
+Filters button; a filter that is on stays in view beside it.
 
 ## Shapes
 

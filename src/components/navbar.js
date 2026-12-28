@@ -96,9 +96,17 @@ function makeChoiceMenu(label, iconName, entries, key, value) {
     if (!menu.open) return;
     menu.classList.remove('whtv-menu-align-start');
     menu.classList.toggle('whtv-menu-align-start', options.getBoundingClientRect().left < 12);
+    // Low on the screen, the choices would open behind a phone's bottom navigation.
+    options.scrollIntoView({ block: 'nearest' });
   });
   installMenuBehavior(menu, toggle);
   return control;
+}
+
+/** On a phone the filters and Display stay folded away until the Filters button shows them. */
+export function setFiltersOpen({ toolbar, filterToggle }, isOpen) {
+  toolbar.dataset.filters = isOpen ? 'open' : 'closed';
+  filterToggle.setAttribute('aria-expanded', String(isOpen));
 }
 
 export function sortEntries(isSearch) {
@@ -371,10 +379,16 @@ export function createShell(state) {
   );
   filterPanel.append(categoryControl.menu, statusControl.menu, yearControl.menu);
   choiceMenus.push(categoryControl.menu, statusControl.menu, yearControl.menu, sortControl.menu, viewControl.menu);
+  const filterToggle = actionButton('filters', 'Filters', 'filters', 'whtv-button whtv-filtertoggle');
+  setFiltersOpen({ toolbar, filterToggle }, false);
+  filterToggle.addEventListener('click', () =>
+    setFiltersOpen({ toolbar, filterToggle }, toolbar.dataset.filters !== 'open'),
+  );
   toolbar.append(
     seriesActions,
     scopes,
     types,
+    filterToggle,
     filterPanel,
     seasonControl.menu,
     makeElement('span', 'whtv-toolbar-spacer'),
@@ -476,6 +490,7 @@ export function createShell(state) {
     scopes,
     scopeButtons,
     viewControl,
+    filterToggle,
     filterPanel,
     categoryControl,
     yearControl,

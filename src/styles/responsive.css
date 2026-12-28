@@ -117,6 +117,31 @@
   #whtv-redux-app .whtv-toolbar .whtv-segment button {
     min-height: 38px;
   }
+  /* The Filters button shows the filters and Display in rows below it. While they are folded away, a
+     filter that is on stays in view, and so does a menu the viewer is using. */
+  #whtv-redux-app .whtv-filtertoggle:not([hidden]) {
+    display: inline-flex;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  #whtv-redux-app .whtv-filtertoggle[aria-expanded='true'] {
+    background: var(--control-bg-hover);
+    border-color: var(--control-line-hover);
+  }
+  #whtv-redux-app .whtv-filterpanel .whtv-choice-menu,
+  #whtv-redux-app .whtv-toolbar > .whtv-choice-menu:last-child {
+    order: 1;
+  }
+  #whtv-redux-app
+    .whtv-toolbar[data-filters='closed']
+    .whtv-filterpanel
+    .whtv-choice-menu:not([open], :focus-within, :has(.whtv-filter-selected)),
+  #whtv-redux-app
+    .whtv-toolbar[data-filters='closed']
+    > .whtv-filterpanel:not([hidden])
+    ~ .whtv-choice-menu:last-child:not([open], :focus-within) {
+    display: none;
+  }
   #whtv-redux-app .whtv-pagehead {
     align-items: flex-start;
     flex-direction: column;
@@ -167,10 +192,7 @@
     justify-content: space-between;
     margin-bottom: 8px;
   }
-  #whtv-redux-app
-    .whtv-content[data-page='collection-rows']
-    .whtv-filterpanel
-    .whtv-choice-menu:not(:has(.whtv-filter-selected)),
+  #whtv-redux-app .whtv-content[data-page='collection-rows'] .whtv-filtertoggle,
   #whtv-redux-app .whtv-content[data-page='collection-rows'] .whtv-toolbar > .whtv-choice-menu:last-child {
     display: none;
   }
@@ -344,6 +366,10 @@
   }
   #whtv-redux-app .whtv-segment button {
     padding-inline: 8px;
+  }
+  /* Without icons, Filters and Sort still fit beside All and Collections. */
+  #whtv-redux-app .whtv-toolbar .whtv-button .whtv-icon {
+    display: none;
   }
   #whtv-redux-app .whtv-details-actions {
     flex-direction: column;
