@@ -10,7 +10,7 @@ export const SOURCE_REFRESH_DELAY = 650;
 export const HERO_CYCLE_MS = 12000;
 export const HERO_SWAP_MS = 320;
 export const HERO_DESCRIPTION_MAX_CHARS = 220;
-export const HOME_DATA_PATH = '/?_data=routes/_index';
+export const HOME_DATA_PATH = '/_root.data?_routes=routes%2F_index';
 export const HOME_DATA_TIMEOUT_MS = 12000;
 export const HOME_DATA_MAX_CHARS = 8 * 1024 * 1024;
 export const SERIES_CACHE_TTL = 6 * 60 * 60 * 1000;

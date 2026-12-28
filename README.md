@@ -123,11 +123,12 @@ Force pushes are not supported by the release detector.
 
 ## Data and privacy
 
-- The homepage adapter uses the same-origin `/?_data=routes/_index` response and falls back to a DOM scan.
+- The homepage adapter reads the data the homepage embeds, then the same-origin `/_root.data` response, and falls back
+  to a DOM scan.
 - Series requests use the browser's existing same-origin session.
 - The script does not download media, replay third-party feed URLs, or bypass player access checks.
 - Watchlist, watched, and preference data stays in browser storage unless you export it.
 - The learned catalog is stored in same-origin IndexedDB. Clearing Warhammer TV site data or storage eviction can
   remove learned records.
-- `pnpm run catalog:refresh` updates the bundled series catalog from the public homepage and series JSON routes. It
+- `pnpm run catalog:refresh` updates the bundled series catalog from the public homepage and series data routes. It
   runs during `pnpm version` and in the scheduled catalog-refresh workflow.

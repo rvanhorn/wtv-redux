@@ -18,14 +18,7 @@ import {
   stableItemId,
   yearValue,
 } from '../utils/url.js';
-import {
-  extractDuration,
-  extractEpisodeLabel,
-  extractYear,
-  firstUsefulLine,
-  isInsideApp,
-  jsonLiteral,
-} from '../utils/dom.js';
+import { extractDuration, extractEpisodeLabel, extractYear, firstUsefulLine, isInsideApp } from '../utils/dom.js';
 import { currentPayload } from './client.js';
 import { normalizeHomeData, payloadFromScripts } from './normalize.js';
 
@@ -245,7 +238,7 @@ export function createSeriesService({
   function parseSeriesHTML(text, item) {
     const template = document.createElement('template');
     template.innerHTML = text;
-    const payload = payloadFromScripts(template.content.querySelectorAll('script'), jsonLiteral);
+    const payload = payloadFromScripts(template.content.querySelectorAll('script'));
     if (payload) {
       const result = normalizeSeriesPayload(payload, item);
       if (result.usable) return result;

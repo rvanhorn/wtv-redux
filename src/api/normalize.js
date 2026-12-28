@@ -2,6 +2,7 @@ import { HOME_DATA_MAX_CHARS } from '../constants.js';
 import { dedupeStrings } from '../utils/text.js';
 import { catalogHref, dateValue, fieldText, imageHref, stableItemId } from '../utils/url.js';
 import { extractEpisodeLabel } from '../utils/dom.js';
+import { embeddedRouteData } from './route-data.js';
 
 export function mergeItemData(target, incoming) {
   target.categories = dedupeStrings([...(target.categories || []), ...(incoming.categories || [])]);
@@ -178,15 +179,22 @@ export function accessLabel(item) {
   return '';
 }
 
+/**
+ * Finds the feeds in a payload, in a page's `loaderData`, or in a `.data` response, which wraps
+ * each route's payload in `data`.
+ */
 export function findFeedPayload(value) {
   if (value && Array.isArray(value.serverLoadedFeeds)) return value;
-  const data = value?.state?.loaderData || value?.loaderData;
-  if (data && typeof data === 'object')
-    for (const entry of Object.values(data)) if (entry && Array.isArray(entry.serverLoadedFeeds)) return entry;
+  const routes = value?.loaderData || value;
+  if (routes && typeof routes === 'object')
+    for (const route of Object.values(routes)) {
+      if (Array.isArray(route?.serverLoadedFeeds)) return route;
+      if (Array.isArray(route?.data?.serverLoadedFeeds)) return route.data;
+    }
   return null;
 }
 
-export function payloadFromScripts(scripts, jsonLiteral) {
+export function payloadFromScripts(scripts) {
   for (const script of [...scripts].slice(0, 100)) {
     const text = script.textContent || '';
     if (text.length > HOME_DATA_MAX_CHARS) continue;
@@ -196,18 +204,6 @@ export function payloadFromScripts(scripts, jsonLiteral) {
         if (payload) return payload;
       } catch {}
     }
-    const assignment = /\b(?:window\.)?__remixContext\s*=\s*/.exec(text);
-    if (!assignment) continue;
-    const rest = text.slice(assignment.index + assignment[0].length);
-    const value = jsonLiteral(rest, 0);
-    const payload = findFeedPayload(value);
-    if (payload) return payload;
-    const encoded = /^JSON\.parse\(\s*("(?:\\.|[^"\\])*")\s*\)/.exec(rest);
-    if (encoded)
-      try {
-        const found = findFeedPayload(JSON.parse(JSON.parse(encoded[1])));
-        if (found) return found;
-      } catch {}
   }
-  return null;
+  return findFeedPayload(embeddedRouteData(scripts));
 }

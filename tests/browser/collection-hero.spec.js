@@ -3,7 +3,7 @@
 // list arrived. The banner artwork also appeared at once instead of fading in over a placeholder.
 import { expect, test } from '@playwright/test';
 import { artworkHref, homePayload, seriesPayload } from './fixtures.js';
-import { installWarhammerRoutes, openFixture } from './harness.js';
+import { installWarhammerRoutes, openFixture, routeHomeData } from './harness.js';
 
 const artworkMedia = (id) => [{ type: 'image', media_item: [{ key: 'image_base', src: artworkHref(id) }] }];
 
@@ -15,10 +15,7 @@ test('holds the collection banner until its episode list settles, then shows one
   // The homepage knows episode 201 with artwork; the collection's own list adds a newer episode 202.
   const home = structuredClone(homePayload);
   home.serverLoadedFeeds[0].feed.entry[2].media_group = artworkMedia(201);
-  await page.route(
-    (url) => url.searchParams.get('_data') === 'routes/_index',
-    (route) => route.fulfill({ json: home }),
-  );
+  await routeHomeData(page, home);
   const collection = structuredClone(seriesPayload);
   collection.serverLoadedFeeds[0].feed.entry.forEach((entry, index) => {
     entry.media_group = artworkMedia(entry.id);
@@ -72,10 +69,7 @@ test('holds the collection grid until its episode list settles, then paints each
   // The homepage gives episode 201 one artwork; the collection's own list gives it another.
   const home = structuredClone(homePayload);
   home.serverLoadedFeeds[0].feed.entry[2].media_group = artworkMedia(201);
-  await page.route(
-    (url) => url.searchParams.get('_data') === 'routes/_index',
-    (route) => route.fulfill({ json: home }),
-  );
+  await routeHomeData(page, home);
   const collection = structuredClone(seriesPayload);
   collection.serverLoadedFeeds[0].feed.entry[0].media_group = artworkMedia('201-collection');
   let releaseCollection;
