@@ -1,4 +1,5 @@
-#whtv-redux-app {
+#whtv-redux-app,
+.whtv-player-menus {
   --bg: #0c0e12;
   --surface: #13161c;
   --raised: #1c2028;
@@ -49,6 +50,7 @@
   /* Scrims and controls over artwork */
   --scrim-soft: #04070b50;
   --glass: #0b0f17cf;
+  --player-bar: #2b333fb3;
   --backdrop: #04060a9e;
 
   /* Featured banner */

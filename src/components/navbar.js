@@ -25,7 +25,7 @@ export function navButton(mode, label, iconName) {
 const UNFILTERED_VALUES = ['all', ALL_TITLES, 'recommended'];
 
 /** Keyboard and focus behavior shared by the `<details>` menus of radio choices. */
-function installMenuBehavior(menu, toggle) {
+export function installMenuBehavior(menu, toggle) {
   menu.addEventListener('pointerdown', () => {
     delete menu.dataset.browsing;
   });

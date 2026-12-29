@@ -1,8 +1,8 @@
 # Warhammer TV Redux
 
 Warhammer TV Redux (WTV Redux) is a userscript that adds a searchable catalog overlay to Warhammer TV. It keeps
-series metadata, watchlist and watched state, filters, and import/export tools in one place. The original player and
-account controls remain unchanged.
+series metadata, watchlist and watched state, filters, and import/export tools in one place. The original player
+gains Speed and Quality menus. Its other controls and the account controls remain unchanged.
 
 > [!IMPORTANT]
 > **Account and access notice**
@@ -23,8 +23,8 @@ account controls remain unchanged.
 For a local build, follow the setup steps in [Development](#development), run `pnpm run build`, and import
 `dist/WarhammerTV-Redux.user.js` into your userscript manager.
 
-Watchlist entries, watched marks, the last 50 videos you opened, display preferences, and accent color stay in this
-browser. Settings > Your Lists saves a JSON backup of your watchlist, watched marks, and display preferences. When you add
+Watchlist entries, watched marks, the last 50 videos you opened, display preferences, accent color, and the player's
+speed and quality stay in this browser. Settings > Your Lists saves a JSON backup of your watchlist, watched marks, and display preferences. When you add
 a backup, you first see what the file holds. It adds to your lists without removing anything, and it replaces your display
 preferences.
 
@@ -52,6 +52,7 @@ _Review synopsis, content guidance, topics, and watchlist actions before playbac
 - One search for collections and videos, in every video, My Watchlist, Watched, or one collection.
 - Series that run from the first episode, offer the next unwatched one, and mark each episode watched in place.
 - Large collections divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones.
+- Speed and Quality menus in the video player, which keep your choices for the next video.
 - Grid, compact, and detailed list layouts with filters and sorting.
 - Keyboard use: `/` searches, Skip to Videos passes the navigation, and the arrow keys move between videos.
 - Settings in four groups: Display, Your Lists, Catalog, and Help and About, which explains how to use Redux, its keyboard

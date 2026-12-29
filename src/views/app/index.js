@@ -27,6 +27,7 @@ import { createSearchPage } from './_components/search-page.js';
 import { createSettingsDialog } from './_components/settings/index.js';
 import { createShelves } from './_components/shelves.js';
 import { createToast } from './_components/toast.js';
+import { createPlayerMenu } from './player-menu.js';
 import { createSourceLoader } from './source-loading.js';
 
 const SORT_OPTIONS = ['recommended', 'alphabetical', 'category', 'year', 'saved', 'unwatched', 'duration'];
@@ -46,7 +47,7 @@ const COOKIE_NOTICE_ID = 'onetrust-consent-sdk';
  * - `catalog`, `series`, `client`, `router`: the learned catalog, series service, homepage data
  *   client, and router.
  * - Every public function returned by the part factories under this folder.
- * - `mountApp`, `removeApp`, `rememberScroll`, `restoreScroll`, and `queueSeries` from here.
+ * - `addStyle`, `mountApp`, `removeApp`, `rememberScroll`, `restoreScroll`, and `queueSeries` from here.
  */
 export function createApplication({ state = createState(), styleText = '' } = {}) {
   const context = { state };
@@ -155,7 +156,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
 
   Object.assign(
     context,
-    { mountApp, removeApp, rememberScroll, restoreScroll, queueSeries },
+    { addStyle, mountApp, removeApp, rememberScroll, restoreScroll, queueSeries },
     createToast(state),
     createDialogHost(state),
     createCatalogItems(context),
@@ -170,6 +171,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     createCatalogView(context),
     createSourceLoader(context),
     createActionHandlers(context),
+    createPlayerMenu(context),
   );
 
   context.catalog = createCatalogStore({
@@ -214,6 +216,8 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     installObserver: context.installObserver,
     mountApp,
     removeApp,
+    startPlayerMenu: context.startPlayerMenu,
+    stopPlayerMenu: context.stopPlayerMenu,
     restoreScroll,
     beginLoading: context.beginLoading,
     queueSourceRefresh: context.queueSourceRefresh,
@@ -236,10 +240,14 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     if (state.activeSeriesId) state.mode = 'catalog';
     catalog.loadBundled();
     series.loadCache();
-    addStyle();
     router.install();
     context.installKeyboardShortcuts();
-    if (isPlayerPage()) return;
+    // The player page starts before the page has a head. Its styles come with the menus.
+    if (isPlayerPage()) {
+      context.startPlayerMenu();
+      return;
+    }
+    addStyle();
     context.installObserver();
     catalogHydration = catalog.hydrate().finally(() => {
       catalogHydration = null;

@@ -32,7 +32,15 @@ const viewerStore = {
   },
   watched: listEntry(400, 'Painting Desk Video 1', 'watchedAt', 1750000003000),
   opened: listEntry(401, 'Painting Desk Video 2', 'openedAt', 1750000004000),
-  prefs: { sort: 'year', view: 'compact', showHero: false, accent: 'crimson', collectionSort: 'alphabetical' },
+  prefs: {
+    sort: 'year',
+    view: 'compact',
+    showHero: false,
+    accent: 'crimson',
+    collectionSort: 'alphabetical',
+    playerQuality: '1080',
+    playerSpeed: 1.5,
+  },
 };
 
 const backup = {
@@ -186,7 +194,8 @@ test('imports a backup only once confirmed, and Undo restores what was there', a
   expect(hrefsOf(imported.saved)).toEqual(hrefsOf({ ...viewerStore.saved, ...backup.saved }));
   expect(hrefsOf(imported.watched)).toEqual(hrefsOf({ ...viewerStore.watched, ...backup.watched }));
   expect(imported.opened).toEqual(viewerStore.opened);
-  expect(imported.prefs).toEqual(backup.prefs);
+  // A backup holds no player choices, so this computer's stay.
+  expect(imported.prefs).toEqual({ ...backup.prefs, playerQuality: '1080', playerSpeed: 1.5 });
 
   await page.locator('.whtv-toast').getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => storedLists(page)).toEqual(listsOf(viewerStore));
@@ -240,6 +249,7 @@ test('restores both lists and every display setting from an exported file', asyn
     Object.values(list).map(({ title, href, savedAt, watchedAt }) => ({ title, href, savedAt, watchedAt }));
   expect(ownFields(restored.saved)).toEqual(ownFields(viewerStore.saved));
   expect(ownFields(restored.watched)).toEqual(ownFields(viewerStore.watched));
-  expect(restored.prefs).toEqual(viewerStore.prefs);
+  // Quality and speed belong to the computer they were chosen on, so a new one starts at the defaults.
+  expect(restored.prefs).toEqual({ ...viewerStore.prefs, playerQuality: 'auto', playerSpeed: 1 });
   await emptyBrowser.close();
 });

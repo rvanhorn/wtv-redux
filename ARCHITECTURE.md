@@ -21,7 +21,8 @@ src/components and src/views
 dist/WarhammerTV-Redux.user.js
 ```
 
-`src/main.js` only creates the application and starts it. `src/views/app/index.js` owns composition
+`src/main.js` only creates the application and starts it: on the player page at once, before the site makes
+its player, and on every other page when its content is there. `src/views/app/index.js` owns composition
 and lifecycle; the parts it composes live beside it, with owner-private parts under
 `src/views/app/_components/`. API modules return normalized title records. Components receive records and state
 helpers. Storage functions keep the existing `whtv-better-ui` key for compatibility and match legacy records by
@@ -53,6 +54,18 @@ for the undrawn cards above it, and the scroll position alone would then lead to
 The site gives this app no position within a video. `src/features/continue-watching.js` therefore works
 from watched marks and from `opened`, the last 50 videos opened from the app, which the local list
 adapter stores beside the saved and watched lists. An export leaves `opened` out.
+
+On the player page the app does not mount. `src/views/app/player-menu.js` adds Speed and Quality to the
+control bar of the site's own player, from the router's `startPlayerMenu` until `stopPlayerMenu`. The site
+replaces its whole page while it starts and makes a new player for each video, so the module watches the
+document and adds the menus to every player it finds. The site can keep the player and drop our styles, so the
+module puts them back. It chooses only among the versions that player lists, through its public functions. A
+version the player rules out leaves the menu. A player without those functions stays as the site made it. Two
+private parts of the player are used as well, to drop the video it has already loaded. Without them the player
+first plays up to half a minute in the old version, so a choice seems to do nothing.
+`src/features/playback.js` decides which versions to offer, and which one stands for a choice made on
+another video. The site's own buttons fill a control bar narrower than 1100 pixels, so there the two menus
+stand in a row above it.
 
 Three caches live only as long as the page and must stay correct when their source changes:
 `src/utils/url.js` keeps each parsed link, `src/state/catalog.js` keeps the links of each video

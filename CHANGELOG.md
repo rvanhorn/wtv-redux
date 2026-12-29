@@ -12,6 +12,8 @@
 - [Userscript] A numbered series runs from its first episode, and its banner offers the next one you have not watched. Each
   episode shows its year, length, and age rating, with buttons for Watchlist, Mark Watched, and Details. Extras such as a
   Final Cut follow in the same rows under their own heading.
+- [Userscript] The video player has a Speed and a Quality menu beside Full Screen. Quality lists the versions the player
+  offers for the video and starts on Automatic. The next video keeps both choices.
 - [Userscript] Large collections are divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones, with
   a page head that says what the collection is about.
 - [Userscript] Marking a title watched shows a notification with Undo.

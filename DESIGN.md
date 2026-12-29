@@ -42,6 +42,7 @@ colors:
   highlight-strong: '#ffffff66'
   scrim-soft: '#04070b50'
   glass: '#0b0f17cf'
+  player-bar: '#2b333fb3'
   backdrop: '#04060a9e'
   hero-bg: '#171e25'
   hero-shade: '#10151b'
@@ -179,6 +180,11 @@ The Parts, Sort, and Display controls of a collection stand on the line of its t
 keep a row above the videos. A count or a name stands once on a page: where a show holds more than its
 numbered episodes, the line under its title explains the sidebar's count.
 
+The site's own video player gets two buttons beside Full Screen, Speed and Quality. Each shows its choice
+and opens its own small menu of radio inputs, as wide as its longest row. The buttons are as wide as
+their text and stand 16px apart. In a window narrower than 1100px the site's buttons fill the
+bar, so the two stand in a 44px row above it, in the bar's color.
+
 ## Interaction
 
 - Every mode or state the user can enter is visible on screen without opening anything.
@@ -215,3 +221,5 @@ repeating animation.
 - 2026-12-28 Do: Settings is a centered window with its four groups, Display, Your Lists, Catalog, and Help and About, in a menu at the left, so that a setting is found by its group and not by scrolling. On a phone the groups are four tabs above the content. Owner's pick.
 - 2026-12-28 Do: 14px as the smallest text, so that lengths, counts, and menus are read without leaning in. Owner's pick.
 - 2026-12-28 Do: an episode row gives the year, length, and age rating under the title, and its actions are three small icons, because a labeled Mark Watched button on every row outweighed the episodes. A collection's other videos use the same rows. Owner's pick.
+- 2026-12-28 Do: the player's Speed and Quality are two buttons with one narrow menu each, because the two lists side by side in one menu looked mismatched. Owner's pick.
+- 2026-12-28 Don't: empty room in the player's Speed and Quality buttons for a longer choice; it set the two too far apart. Owner's complaint.
