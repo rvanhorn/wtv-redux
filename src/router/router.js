@@ -164,8 +164,11 @@ export function createRouter(state, handlers) {
     if (state.disabled || isPlayerPage()) {
       handlers.cancelSeriesRequests();
       handlers.removeApp();
+      if (state.disabled) handlers.stopPlayerMenu();
+      else handlers.startPlayerMenu();
       return;
     }
+    handlers.stopPlayerMenu();
     handlers.installObserver();
     if (shouldEagerMount()) {
       handlers.mountApp();

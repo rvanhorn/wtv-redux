@@ -7,11 +7,11 @@ export function createDevLoaderSource(origin) {
   return `// ==UserScript==
 // @name         WTV Redux - Local Development
 // @namespace    local.warhammertv.redux.development
-// @version      2
+// @version      3
 // @description  Loads the latest local WTV Redux build and reloads after successful rebuilds.
 // @match        https://warhammertv.com/*
 // @match        https://www.warhammertv.com/*
-// @run-at       document-idle
+// @run-at       document-start
 // @noframes
 // @sandbox      raw
 // @connect      ${developmentUrl.hostname}

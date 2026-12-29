@@ -11,6 +11,7 @@ import { fieldText } from '../utils/url.js';
 import { migrateStore } from '../storage/migrations.js';
 import { CURRENT_SCHEMA_VERSION } from '../storage/schema.js';
 import { DEFAULT_ACCENT_ID, isAccentId } from '../features/accent.js';
+import { isPlaybackSpeed, isQualityChoice } from '../features/playback.js';
 
 export function readStore() {
   try {
@@ -27,6 +28,12 @@ export function readStore() {
         collectionSort: COLLECTION_SORTS.includes(parsed.prefs?.collectionSort)
           ? parsed.prefs.collectionSort
           : defaultStore.prefs.collectionSort,
+        playerQuality: isQualityChoice(parsed.prefs?.playerQuality)
+          ? parsed.prefs.playerQuality
+          : defaultStore.prefs.playerQuality,
+        playerSpeed: isPlaybackSpeed(parsed.prefs?.playerSpeed)
+          ? parsed.prefs.playerSpeed
+          : defaultStore.prefs.playerSpeed,
       },
     };
   } catch {

@@ -7,6 +7,6 @@
 // @homepageURL  https://github.com/rvanhorn/wtv-redux
 // @match        https://warhammertv.com/*
 // @match        https://www.warhammertv.com/*
-// @run-at       document-idle
+// @run-at       document-start
 // @grant        none
 // ==/UserScript==

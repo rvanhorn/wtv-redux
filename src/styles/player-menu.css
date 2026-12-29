@@ -1,0 +1,154 @@
+/* The menus stand inside the site's player, outside the app, so they repeat the few base rules they need. */
+.whtv-player-menus,
+.whtv-player-menus * {
+  box-sizing: border-box;
+}
+.whtv-player-menus {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  color: var(--text);
+  color-scheme: dark;
+  font:
+    400 14px/1.5 ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  text-align: left;
+}
+.whtv-player-menu {
+  position: relative;
+}
+.whtv-player-menu[hidden] {
+  display: none;
+}
+.whtv-player-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 8px;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+}
+.whtv-player-menu summary::-webkit-details-marker {
+  display: none;
+}
+.whtv-player-menu summary:hover,
+.whtv-player-menu[open] summary {
+  color: var(--accent);
+}
+.whtv-player-menu :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.whtv-player-menu .whtv-icon {
+  width: auto;
+  height: 28px;
+  aspect-ratio: 1;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.whtv-player-menu .whtv-player-options {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  min-width: 128px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  background: var(--surface);
+}
+.whtv-player-menu .whtv-player-options legend {
+  float: left;
+  width: 100%;
+  padding: 4px 8px 8px;
+  font-weight: 650;
+}
+.whtv-player-menu .whtv-player-options label {
+  clear: both;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.whtv-player-menu .whtv-player-options label:hover {
+  background: var(--raised);
+}
+.whtv-player-menu .whtv-player-options label:has(input:checked) {
+  color: var(--accent);
+  background: var(--accent-surface);
+}
+.whtv-player-menu .whtv-player-options input {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.whtv-player-menu .whtv-player-options input:checked {
+  border: 5px solid var(--accent);
+}
+.whtv-player-menu .whtv-player-detail {
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.whtv-player-menu .whtv-player-detail:empty {
+  display: none;
+}
+/* The site's own buttons fill a narrow bar, and two more would push Full Screen out of view. */
+@media (max-width: 1099px) {
+  .whtv-player-menus {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    justify-content: flex-end;
+    height: 44px;
+    background: var(--player-bar);
+  }
+  .whtv-player-menu .whtv-icon {
+    height: 24px;
+  }
+  .whtv-player-menu .whtv-player-options {
+    max-height: calc(100vh - 132px);
+  }
+}
+@media (pointer: coarse) {
+  .whtv-player-menu .whtv-player-options label {
+    min-height: 44px;
+  }
+}
+/* A phone on its side has room for every choice only in lower rows without the title. */
+@media (max-height: 480px) {
+  .whtv-player-menu .whtv-player-options legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .whtv-player-menu .whtv-player-options label {
+    min-height: 32px;
+  }
+}

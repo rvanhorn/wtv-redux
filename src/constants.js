@@ -52,7 +52,15 @@ export const defaultStore = {
   saved: {},
   watched: {},
   opened: {},
-  prefs: { sort: 'recommended', view: 'grid', showHero: true, accent: 'gold', collectionSort: 'page' },
+  prefs: {
+    sort: 'recommended',
+    view: 'grid',
+    showHero: true,
+    accent: 'gold',
+    collectionSort: 'page',
+    playerQuality: 'auto',
+    playerSpeed: 1,
+  },
 };
 
 export function createState() {
