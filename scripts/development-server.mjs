@@ -7,7 +7,7 @@ export function createDevLoaderSource(origin) {
   return `// ==UserScript==
 // @name         WTV Redux - Local Development
 // @namespace    local.warhammertv.redux.development
-// @version      3
+// @version      4
 // @description  Loads the latest local WTV Redux build and reloads after successful rebuilds.
 // @match        https://warhammertv.com/*
 // @match        https://www.warhammertv.com/*
@@ -24,8 +24,39 @@ export function createDevLoaderSource(origin) {
   'use strict';
 
   const developmentOrigin = '${developmentUrl.origin}';
+  const keptBuildKey = 'wtv-redux-development-build';
   let loadedRevision = null;
   let synchronizationIsRunning = false;
+  let failuresInARow = 0;
+
+  // The tab keeps the build, so that the next page runs it at document-start, as an installed userscript does.
+  // After the two requests below, the player page is already on screen without its loading screen.
+  function keptBuild() {
+    try {
+      return JSON.parse(sessionStorage.getItem(keptBuildKey));
+    } catch {
+      return null;
+    }
+  }
+
+  function forgetBuild() {
+    try {
+      sessionStorage.removeItem(keptBuildKey);
+    } catch {}
+  }
+
+  function keepBuild(build) {
+    try {
+      sessionStorage.setItem(keptBuildKey, JSON.stringify(build));
+    } catch {
+      forgetBuild();
+    }
+  }
+
+  function runBuild({ revision, source }) {
+    loadedRevision = revision;
+    Function(source + '\\n//# sourceURL=wtv-redux-local-development.user.js')();
+  }
 
   const request = (pathname) =>
     new Promise((resolve, reject) => {
@@ -52,12 +83,12 @@ export function createDevLoaderSource(origin) {
     if (synchronizationIsRunning) return;
     synchronizationIsRunning = true;
     try {
+      const kept = loadedRevision === null && keptBuild();
+      if (kept) runBuild(kept);
+
       const status = await readStatus();
-      if (!status.ready) return;
-      if (loadedRevision !== null) {
-        if (status.revision !== loadedRevision) location.reload();
-        return;
-      }
+      failuresInARow = 0;
+      if (!status.ready || status.revision === loadedRevision) return;
 
       const response = await request('/WarhammerTV-Redux.user.js?revision=' + encodeURIComponent(status.revision));
       if (response.status !== 200) throw new Error('Bundle request returned HTTP ' + response.status + '.');
@@ -67,9 +98,14 @@ export function createDevLoaderSource(origin) {
         throw new Error('The development server returned an unexpected script.');
       }
 
-      loadedRevision = status.revision;
-      Function(source + '\\n//# sourceURL=wtv-redux-local-development.user.js')();
+      const build = { revision: status.revision, source };
+      keepBuild(build);
+      if (loadedRevision === null) runBuild(build);
+      else location.reload();
     } catch (error) {
+      // Without its server the next page starts clean. One failure can be a page that a click is leaving.
+      failuresInARow += 1;
+      if (failuresInARow > 1) forgetBuild();
       console.error('[WTV Redux development loader]', error);
     } finally {
       synchronizationIsRunning = false;
