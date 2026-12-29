@@ -122,12 +122,12 @@ export function orderSelect(id, filter, entries) {
   return { box, select };
 }
 
-export function externalLink(label, href) {
-  const link = makeElement('a', 'whtv-button');
+export function externalLink(label, href, iconName, className = 'whtv-button') {
+  const link = makeElement('a', className);
   link.href = href;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.append(icon('external'), makeElement('span', '', label));
+  link.append(icon(iconName), makeElement('span', '', label));
   return link;
 }
 

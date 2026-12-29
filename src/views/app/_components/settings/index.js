@@ -28,6 +28,7 @@ const LISTS = [
   ['opened', 'Continue Watching', 'openedAt', 'video', ', from the last 50 you opened'],
 ];
 const LIST_IMAGES = 3;
+const HELP_IMAGES = 5;
 
 const countText = (count, noun) => `${count.toLocaleString()} ${noun}${count === 1 ? '' : 's'}`;
 const sectionHeading = (text) => makeElement('h4', 'whtv-settings-heading', text);
@@ -135,12 +136,14 @@ export function createSettingsDialog(context) {
       sectionHeading('Backup'),
       settingRow(
         'Save a Backup',
-        'Puts your Watchlist, Watched, and display settings in a file. Clearing the data of this browser also clears your lists.',
+        'Puts your Watchlist, Watched, and display settings in a file. Your lists live in this browser only, and clearing its data clears them.',
         [actionButton('export', 'Export', 'download')],
       ),
-      settingRow('Add From a Backup', 'You see what the file holds before anything changes.', [
-        actionButton('import', 'Choose File', 'upload'),
-      ]),
+      settingRow(
+        'Add From a Backup',
+        'Brings lists back, or moves them here from another browser. You see what the file holds before anything changes.',
+        [actionButton('import', 'Choose File', 'upload')],
+      ),
       preview,
       file,
     ];
@@ -196,7 +199,25 @@ export function createSettingsDialog(context) {
     ];
   }
 
+  /** Images for the help pictures. They keep the first artwork the catalog has, so that none changes while you read. */
+  function helpArtwork() {
+    const images = [];
+    let urls = [];
+    updates.push(() => {
+      if (urls.length === HELP_IMAGES) return;
+      const known = [...context.knownSeriesItems(), ...context.allVideoItems()].map((item) => item.image);
+      urls = [...new Set([...urls, ...known.filter(Boolean)])].slice(0, HELP_IMAGES);
+      images.forEach(([image, index]) => setImage(image, urls[index % urls.length]));
+    });
+    return (index) => {
+      const image = createImage('whtv-help-art');
+      images.push([image, index]);
+      return image;
+    };
+  }
+
   function helpGroup() {
+    const artwork = helpArtwork();
     const pages = makeElement('div', 'whtv-segment');
     pages.setAttribute('role', 'group');
     pages.setAttribute('aria-label', 'Help Pages');
@@ -208,7 +229,7 @@ export function createSettingsDialog(context) {
       const body = makeElement('div');
       body.dataset.helpPage = id;
       body.hidden = index > 0;
-      body.append(...build());
+      body.append(...build(artwork));
       return body;
     });
     return [pages, ...bodies];

@@ -55,8 +55,8 @@ _Review synopsis, content guidance, topics, and watchlist actions before playbac
 - Speed and Quality menus in the video player, which keep your choices for the next video.
 - Grid, compact, and detailed list layouts with filters and sorting.
 - Keyboard use: `/` searches, Skip to Videos passes the navigation, and the arrow keys move between videos.
-- Settings in four groups: Display, Your Lists, Catalog, and Help and About, which explains how to use Redux, its keyboard
-  shortcuts, and what to do about a problem.
+- Settings in four groups: Display, Your Lists, Catalog, and Help and About, which explains how to use Redux and its
+  keyboard shortcuts, and has a button to report a problem.
 - A JSON backup of your watchlist, watched marks, and display preferences.
 - A bundled series catalog that shows collection names, counts, and years before a collection is opened.
 

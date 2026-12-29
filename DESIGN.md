@@ -28,7 +28,6 @@ colors:
   control-bg-hover: '#ffffff1c'
   control-line: '#ffffff24'
   control-line-hover: '#ffffff45'
-  kbd-bg: '#ffffff08'
   inset-highlight: '#ffffff0a'
   hairline-faint: '#ffffff0c'
   hairline: '#ffffff12'
@@ -223,3 +222,6 @@ repeating animation.
 - 2026-12-28 Do: an episode row gives the year, length, and age rating under the title, and its actions are three small icons, because a labeled Mark Watched button on every row outweighed the episodes. A collection's other videos use the same rows. Owner's pick.
 - 2026-12-28 Do: the player's Speed and Quality are two buttons with one narrow menu each, because the two lists side by side in one menu looked mismatched. Owner's pick.
 - 2026-12-28 Don't: empty room in the player's Speed and Quality buttons for a longer choice; it set the two too far apart. Owner's complaint.
+- 2026-12-29 Do: Help and About has three topics, How To, Shortcuts, and About. How To shows each tip in a picture made of the app's own parts, and Shortcuts lights the keys on a drawn keyboard. Owner's pick.
+- 2026-12-29 Do: About opens on the name and version over a wall of covers, then has one row with a button each for your data, the original site, and a report, like the rows of the other groups. Owner's pick over boxes, large sentences, and two lists.
+- 2026-12-29 Don't: a help topic that gathers fixes for problems. Each fix stands in the group it belongs to, such as missing images in Catalog and lost lists in Your Lists. Owner's request.

@@ -1001,8 +1001,32 @@
   line-height: 1.4;
   font-weight: 650;
 }
-#whtv-redux-app .whtv-settings-panel .whtv-segment {
+#whtv-redux-app .whtv-settings-panel h3:has(+ .whtv-segment) {
   margin-bottom: 8px;
+}
+/* The help pages are words in a row, so that they stand below the groups in rank. */
+#whtv-redux-app .whtv-settings-panel .whtv-segment {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 0;
+  background: none;
+}
+#whtv-redux-app .whtv-settings-panel .whtv-segment button {
+  min-height: 40px;
+  padding: 0 12px;
+  /* Firefox draws a stray line at the side of an inset shadow, so the underline is a border. */
+  border-block: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text);
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-settings-panel .whtv-segment button:is(:hover, [aria-pressed='true']) {
+  color: var(--accent);
+  background: none;
+}
+#whtv-redux-app .whtv-settings-panel .whtv-segment button[aria-pressed='true'] {
+  border-block-end-color: var(--accent);
 }
 #whtv-redux-app .whtv-setting {
   display: flex;
@@ -1141,13 +1165,300 @@
 #whtv-redux-app .whtv-keys kbd {
   display: grid;
   place-items: center;
-  min-width: 28px;
-  height: 28px;
+  min-width: 32px;
+  height: 32px;
   padding-inline: 8px;
-  border: 1px solid var(--control-line);
-  border-radius: 4px;
-  background: var(--kbd-bg);
+  border: 1px solid var(--control-line-hover);
+  border-bottom-width: 2px;
+  border-radius: 8px;
+  background: var(--raised);
   font: inherit;
+}
+#whtv-redux-app .whtv-help-tips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+#whtv-redux-app .whtv-help-title {
+  margin-bottom: 4px;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-help-tips p {
+  color: var(--hero-copy);
+  text-wrap: pretty;
+}
+#whtv-redux-app .whtv-for-touch {
+  display: none;
+}
+#whtv-redux-app .whtv-pressed {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+#whtv-redux-app .whtv-lit {
+  color: var(--accent);
+  background: var(--accent-surface-strong);
+}
+/* The features of the app, drawn with its own controls on artwork of the catalog. */
+#whtv-redux-app .whtv-scene {
+  position: relative;
+  display: grid;
+  height: 140px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--art-bg);
+  isolation: isolate;
+}
+/* The top of the artwork, because its lower edge often holds a title. */
+#whtv-redux-app .whtv-help-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+#whtv-redux-app .whtv-scene .whtv-help-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+#whtv-redux-app .whtv-scene-find {
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+}
+#whtv-redux-app :is(.whtv-scene-find, .whtv-scene-hide) .whtv-help-art {
+  filter: brightness(0.7);
+}
+#whtv-redux-app .whtv-scene-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 264px;
+  max-width: 100%;
+  height: 40px;
+  padding-inline: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--panel);
+  white-space: nowrap;
+}
+#whtv-redux-app .whtv-scene-caret {
+  width: 1px;
+  height: 20px;
+  margin-inline-start: -4px;
+  background: var(--accent);
+}
+#whtv-redux-app .whtv-scene-scopes {
+  display: flex;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+#whtv-redux-app .whtv-scene-scopes > span {
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+#whtv-redux-app .whtv-scene-bar {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  background: var(--glass);
+}
+#whtv-redux-app .whtv-scene-bar > span:not(.whtv-for-touch) {
+  display: grid;
+}
+#whtv-redux-app .whtv-scene-bar > span {
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+#whtv-redux-app .whtv-scene-next {
+  display: grid;
+  gap: 8px;
+  align-self: end;
+  padding: 40px 16px 16px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 95%, transparent) 50%);
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-scene-steps {
+  display: flex;
+  gap: 4px;
+}
+#whtv-redux-app .whtv-scene-steps > span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+}
+#whtv-redux-app .whtv-scene-steps > span:not(.whtv-pressed) {
+  background: var(--highlight);
+}
+#whtv-redux-app .whtv-scene-menu {
+  display: grid;
+  align-self: center;
+  justify-self: start;
+  width: 160px;
+  margin-inline-start: 12px;
+  padding: 4px;
+  border: 1px solid var(--panel-line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+#whtv-redux-app .whtv-scene-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding-inline: 32px 8px;
+  border-radius: 4px;
+}
+#whtv-redux-app .whtv-scene-menu > :is(b, .whtv-lit) {
+  padding-inline-start: 8px;
+}
+#whtv-redux-app .whtv-scene-menu b {
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-scene-menu .whtv-icon {
+  width: 16px;
+  height: 16px;
+}
+/* The artwork stays clear of the menu. */
+#whtv-redux-app .whtv-scene-hide .whtv-help-art {
+  inset-inline-start: auto;
+  width: 72%;
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+#whtv-redux-app .whtv-keyboard {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+#whtv-redux-app .whtv-keyboard > span {
+  display: flex;
+  gap: 8px;
+}
+#whtv-redux-app .whtv-keyboard > span > span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 4px;
+}
+#whtv-redux-app .whtv-keyboard > span > span:not(.whtv-pressed) {
+  background: var(--control-bg);
+}
+#whtv-redux-app .whtv-keyboard .whtv-pressed {
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-help-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 24px;
+}
+#whtv-redux-app .whtv-help-shortcuts > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* The same devices that show one button on a video in place of three. */
+@media (hover: none), (max-width: 560px) {
+  #whtv-redux-app :is(p, .whtv-scene-bar > span).whtv-for-pointer {
+    display: none;
+  }
+  #whtv-redux-app p.whtv-for-touch {
+    display: block;
+  }
+  #whtv-redux-app .whtv-scene-bar > .whtv-for-touch {
+    display: grid;
+  }
+}
+/* The name and version of the app on a tilted wall of covers, which is larger than its frame. */
+#whtv-redux-app .whtv-about {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  min-height: 256px;
+  margin-bottom: 12px;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 12px;
+  text-align: center;
+  isolation: isolate;
+}
+#whtv-redux-app .whtv-about::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--bg) 95%, transparent) 40%,
+    color-mix(in srgb, var(--bg) 65%, transparent) 72%,
+    color-mix(in srgb, var(--bg) 40%, transparent)
+  );
+}
+#whtv-redux-app .whtv-about-covers {
+  position: absolute;
+  inset: -72px -48px;
+  z-index: -2;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  transform: rotate(-6deg);
+}
+#whtv-redux-app .whtv-about-covers > span {
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--art-bg);
+}
+/* Taller than its tile, so that the title at the lower edge is out of sight. */
+#whtv-redux-app .whtv-about-covers .whtv-help-art {
+  height: 144%;
+}
+#whtv-redux-app .whtv-about-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 720;
+}
+#whtv-redux-app .whtv-about-name span {
+  padding: 4px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 16px;
+  color: var(--accent);
+  background: var(--accent-surface);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 650;
+}
+#whtv-redux-app .whtv-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+#whtv-redux-app .whtv-about-links .whtv-button:not(.whtv-primary) {
+  background: var(--panel);
+}
+#whtv-redux-app .whtv-about ~ .whtv-setting {
+  min-height: 72px;
+}
+#whtv-redux-app .whtv-about ~ .whtv-setting .whtv-setting-help {
+  color: var(--hero-copy);
 }
 #whtv-redux-app .whtv-accent-swatch {
   display: grid;

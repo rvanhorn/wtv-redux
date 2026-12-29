@@ -392,21 +392,30 @@
   #whtv-redux-app .whtv-settings-panel {
     padding: 16px;
   }
-  /* One row of plain words, so that the help pages stand below the groups in rank. */
   #whtv-redux-app .whtv-settings-panel .whtv-segment {
-    display: flex;
-    padding: 0;
-    background: none;
+    gap: 0;
   }
   #whtv-redux-app .whtv-settings-panel .whtv-segment button {
     flex: auto;
     padding-inline: 4px;
     white-space: nowrap;
   }
-  #whtv-redux-app .whtv-settings-panel .whtv-segment button[aria-pressed='true'] {
-    background: none;
-    border-radius: 0;
-    box-shadow: inset 0 -2px var(--accent);
+  /* A phone has no keys to press. */
+  #whtv-redux-app .whtv-segment [data-page='shortcuts'] {
+    display: none;
+  }
+  #whtv-redux-app .whtv-help-tips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #whtv-redux-app .whtv-about {
+    padding: 28px 16px;
+  }
+  #whtv-redux-app .whtv-about-links .whtv-button {
+    flex-grow: 1;
+    justify-content: center;
+  }
+  #whtv-redux-app .whtv-about-links .whtv-primary {
+    flex-basis: 100%;
   }
   #whtv-redux-app .whtv-settings-panel :is(.whtv-button, .whtv-segment button) {
     min-height: 44px;

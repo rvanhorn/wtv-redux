@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  CodeXml,
   Download,
   Ellipsis,
   ExternalLink,
@@ -19,6 +20,7 @@ import {
   Image,
   Info,
   List,
+  MessageCircleQuestionMark,
   Palette,
   Play,
   RefreshCw,
@@ -26,6 +28,7 @@ import {
   Search,
   Settings2,
   SlidersHorizontal,
+  Sparkles,
   SquareCheckBig,
   Upload,
   X,
@@ -64,6 +67,9 @@ const ICON_NODES = {
   palette: Palette,
   undo: RotateCcw,
   speed: Gauge,
+  new: Sparkles,
+  code: CodeXml,
+  report: MessageCircleQuestionMark,
 };
 
 export function icon(name) {

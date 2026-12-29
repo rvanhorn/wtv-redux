@@ -1,4 +1,5 @@
 import { actionButton } from '../../../../components/icons.js';
+import { makeElement } from '../../../../utils/dom.js';
 import {
   SETTINGS_CHANGELOG_URL,
   SETTINGS_ISSUES_URL,
@@ -7,99 +8,113 @@ import {
   SETTINGS_VERSION,
 } from '../../../settings.js';
 import { externalLink, keyCaps, settingRow } from './controls.js';
+import { FEATURE_PICTURES, keyboardDrawing, wallOfCovers } from './help-pictures.js';
 
-function groupButton(group, label, iconName) {
-  const button = actionButton('settings-group', label, iconName);
-  button.dataset.group = group;
-  return button;
+// A touch screen has other controls, so two tips say it in their own words there.
+const TIPS = [
+  {
+    picture: 'find',
+    title: 'Find a Video',
+    text: 'Type a title, a faction, or a technique. Then choose where to look: every video, your Watchlist, or Watched.',
+  },
+  {
+    picture: 'save',
+    title: 'Save It for Later',
+    text: 'Press the bookmark on a video. It waits for you in My Watchlist until you take it off.',
+    touchText: 'Press the three dots on a video, then Add to Watchlist. It waits for you there until you take it off.',
+  },
+  {
+    picture: 'track',
+    title: 'Keep Your Place in a Series',
+    text: 'Redux does not mark episodes for you. Press the check mark on one you have seen, and Home offers the next.',
+  },
+  {
+    picture: 'hide',
+    title: 'Hide What You Have Seen',
+    text: 'Open Viewing Status above the videos and choose Unwatched. What you marked watched leaves the page.',
+    touchText:
+      'Open Filters above the videos and set Viewing Status to Unwatched. What you marked watched leaves the page.',
+  },
+];
+
+const SHORTCUTS = [
+  [['/'], 'Search'],
+  [['Tab', 'Enter'], 'Skip to the Videos'],
+  [['←', '↑', '↓', '→'], 'Move Between Videos'],
+  [['Enter'], 'Play It'],
+  [['Esc'], 'Close a Window or Clear the Search'],
+];
+
+function guide(artwork) {
+  const tips = makeElement('div', 'whtv-help-tips');
+  for (const { picture, title, text, touchText } of TIPS) {
+    const tip = makeElement('div');
+    tip.append(
+      FEATURE_PICTURES[picture](artwork),
+      makeElement('h4', 'whtv-help-title', title),
+      makeElement('p', touchText ? 'whtv-for-pointer' : '', text),
+    );
+    if (touchText) tip.append(makeElement('p', 'whtv-for-touch', touchText));
+    tips.append(tip);
+  }
+  return [tips];
 }
 
-const guide = () => [
-  settingRow(
-    'Find a Video',
-    'Search looks in titles, series, descriptions, and topics. The buttons above the results choose where it looks.',
-  ),
-  settingRow(
-    'Save It for Later',
-    'Choose the bookmark on a video to put it on your Watchlist. On a touch screen, open More on the video first.',
-  ),
-  settingRow(
-    'Mark What You Have Watched',
-    'Redux cannot see how far you played a video, so mark it yourself with the check mark beside the bookmark.',
-  ),
-  settingRow('Continue a Series', 'Home offers the next episode of each series you have started.'),
-  settingRow(
-    'Hide What You Have Watched',
-    'Set Viewing Status above the videos to Unwatched. On a phone it is behind the Filters button.',
-  ),
-  settingRow('Move to Another Browser', 'Save a backup here, then open Settings there and add it.', [
-    groupButton('lists', 'Your Lists', 'bookmark'),
-  ]),
-];
+function shortcuts() {
+  const list = makeElement('div', 'whtv-help-shortcuts');
+  for (const [keys, label] of SHORTCUTS) {
+    const shortcut = makeElement('div');
+    shortcut.append(keyCaps(keys), makeElement('span', 'whtv-setting-title', label));
+    list.append(shortcut);
+  }
+  return [keyboardDrawing(), list];
+}
 
-const shortcuts = () => [
-  settingRow('Search', 'From anywhere on the page.', [keyCaps(['/'])]),
-  settingRow('Clear the Search', 'While you type in the search field.', [keyCaps(['Esc'])]),
-  settingRow('Skip the Menu', 'On a page you just opened. It goes to the first video on screen.', [
-    keyCaps(['Tab', 'Enter']),
-  ]),
-  settingRow('Move Between Videos', 'Once a video is selected.', [keyCaps(['←', '↑', '↓', '→'])]),
-  settingRow('Play the Selected Video', '', [keyCaps(['Enter'])]),
-  settingRow('Close a Window', 'Such as Settings or the details of a video.', [keyCaps(['Esc'])]),
-];
+function aboutBanner(artwork) {
+  const banner = makeElement('div', 'whtv-about');
+  const name = makeElement('h4', 'whtv-about-name', 'Warhammer TV');
+  name.append(' ', makeElement('span', '', 'Redux'));
+  const links = makeElement('div', 'whtv-about-links');
+  links.append(
+    externalLink("What's New", SETTINGS_CHANGELOG_URL, 'new', 'whtv-button whtv-primary'),
+    externalLink('Latest Version', SETTINGS_RELEASE_URL, 'download'),
+    externalLink('GitHub', SETTINGS_REPOSITORY_URL, 'code'),
+  );
+  const summary = makeElement('div');
+  summary.append(
+    makeElement('p', 'whtv-setting-title', `Version ${SETTINGS_VERSION}`),
+    makeElement(
+      'p',
+      '',
+      'One searchable catalog for Warhammer TV, with your own lists and your place in every series.',
+    ),
+  );
+  banner.append(wallOfCovers(artwork), name, summary, links);
+  return banner;
+}
 
-const problems = () => [
-  settingRow(
-    'My Lists Are Empty',
-    'They belong to one browser. Another browser, a private window, or clearing its data starts without them. A backup brings them back.',
-    [groupButton('lists', 'Your Lists', 'bookmark')],
-  ),
-  settingRow('A Video, an Image, or a Count Is Wrong', 'Catalog has a button for each of these.', [
-    groupButton('catalog', 'Catalog', 'film'),
-  ]),
-  settingRow(
-    'A Video Does Not Play',
-    'Warhammer TV runs the player. See whether the video plays without Redux. Reload the page to come back.',
-    [actionButton('original', 'Original Site', 'external')],
-  ),
-  settingRow(
-    'My Changes Are Not Kept',
-    'The browser is not storing data for Warhammer TV. This is usual in a private window or when its storage is full.',
-  ),
-  settingRow('Something Else', `Say what you did, what happened, and that you use version ${SETTINGS_VERSION}.`, [
-    externalLink('Report a Problem', SETTINGS_ISSUES_URL),
-  ]),
-];
+function about(artwork) {
+  const openLists = actionButton('settings-group', 'Open Your Lists', 'bookmark');
+  openLists.dataset.group = 'lists';
+  return [
+    aboutBanner(artwork),
+    settingRow(
+      'Your Data',
+      'Your lists and settings stay in this browser, and Redux sends them nowhere. Your account stays with Warhammer TV.',
+      [openLists],
+    ),
+    settingRow('Use the Site Without Redux', 'Shows Warhammer TV as it is. Reload to come back.', [
+      actionButton('original', 'Original Site', 'external'),
+    ]),
+    settingRow('Something Not Working?', 'Tell us what you did and what happened.', [
+      externalLink('Report a Problem', SETTINGS_ISSUES_URL, 'report'),
+    ]),
+  ];
+}
 
-const about = () => [
-  settingRow(
-    `WTV Redux ${SETTINGS_VERSION}`,
-    'A userscript that adds a searchable catalog and personal lists to Warhammer TV.',
-    [externalLink("What's New", SETTINGS_CHANGELOG_URL)],
-  ),
-  settingRow('Use Warhammer TV Without Redux', 'Shows the site as it is. Reload the page to bring Redux back.', [
-    actionButton('original', 'Original Site', 'external'),
-  ]),
-  settingRow('Update Redux', 'Download the newest file and install it over this one. Your lists stay.', [
-    externalLink('Latest Version', SETTINGS_RELEASE_URL),
-  ]),
-  settingRow(
-    'Your Data',
-    'Your lists and settings are stored in this browser and sent nowhere. Redux has no account and no tracking.',
-  ),
-  settingRow(
-    'Your Warhammer TV Account',
-    'Signing in, subscriptions, and playback stay with Warhammer TV. Redux does not unlock any video.',
-  ),
-  settingRow('Source Code', 'Everything Redux does is open to read.', [
-    externalLink('GitHub', SETTINGS_REPOSITORY_URL),
-  ]),
-];
-
-/** The pages of Help and About: an id, a name, and the function that builds its rows. */
+/** The pages of Help and About: an id, a name, and the function that builds it from `artwork(index)`. */
 export const HELP_PAGES = [
   ['guide', 'How To', guide],
   ['shortcuts', 'Shortcuts', shortcuts],
-  ['problems', 'Fix a Problem', problems],
   ['about', 'About', about],
 ];
