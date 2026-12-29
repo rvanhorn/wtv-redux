@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T12:22:46.168Z",
+  "updatedAt": "2026-12-29T15:01:59.623Z",
   "series": [
     {
       "id": "24905",
@@ -153,7 +153,7 @@
     {
       "id": "25780",
       "title": "Scribes & Scriveners",
-      "lastKnownVideoCount": 19,
+      "lastKnownVideoCount": 20,
       "videoCountIsExact": false,
       "year": 2025
     },
