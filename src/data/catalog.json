@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T05:50:25.327Z",
+  "updatedAt": "2026-12-30T14:21:10.587Z",
   "series": [
     {
       "id": "24905",
@@ -173,7 +173,7 @@
     {
       "id": "25828",
       "title": "Brainboyz",
-      "lastKnownVideoCount": 9,
+      "lastKnownVideoCount": 10,
       "videoCountIsExact": true,
       "year": 2025
     },
