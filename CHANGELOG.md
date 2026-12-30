@@ -6,9 +6,17 @@
 
 The **Sort** menu above the videos now shows all seven options when you open it. Before, **Category** was cut off at the bottom until you scrolled inside the menu.
 
+### Also New
+
+- WTV Redux can now update automatically through your userscript manager.
+
 ### Fixed
 
 - In **Settings**, the title and the close button stay in place while you scroll, and so do the tabs in **Help and About**. The close button no longer covers the pictures in **How To**.
+
+### Upgrading from 1.0.0
+
+Install 1.0.1 by hand once. After that, your userscript manager installs new versions for you, as long as updates are turned on for WTV Redux.
 
 ## [1.0.0] - 2026-12-29
 
