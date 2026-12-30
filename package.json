@@ -17,6 +17,7 @@
     "build": "node scripts/build.mjs",
     "catalog:refresh": "node scripts/refresh-catalog.mjs",
     "version": "pnpm run catalog:refresh",
+    "release:notes": "node scripts/preview-release.mjs",
     "dev": "node scripts/dev.mjs",
     "browser": "node scripts/browser-server.mjs",
     "check": "node scripts/check.mjs && pnpm run lint && pnpm run format:check",

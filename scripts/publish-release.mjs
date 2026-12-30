@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
+import { USERSCRIPT_NAME } from './release-page.mjs';
+
 function github(...argumentsList) {
   return execFileSync('gh', argumentsList, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 }
@@ -9,7 +11,8 @@ const { version } = JSON.parse(await fs.readFile('package.json', 'utf8'));
 const tag = `v${version}`;
 const commit = process.env.GITHUB_SHA;
 const repository = process.env.GITHUB_REPOSITORY;
-const artifact = 'dist/WarhammerTV-Redux.user.js';
+const title = `WTV Redux ${version}`;
+const artifact = `dist/${USERSCRIPT_NAME}`;
 const output = await fs.readFile(artifact, 'utf8');
 if (!output.startsWith('// ==UserScript==') || !output.includes(`// @version      ${version}\n`)) {
   throw new Error('The built userscript does not contain the expected metadata.');
@@ -30,9 +33,20 @@ if (existing && !existing.draft) {
     throw new Error('Existing draft targets a different commit.');
   }
   if (!existing) {
-    github('release', 'create', tag, '--target', commit, '--title', tag, '--notes-file', 'release-notes.md', '--draft');
+    github(
+      'release',
+      'create',
+      tag,
+      '--target',
+      commit,
+      '--title',
+      title,
+      '--notes-file',
+      'release-notes.md',
+      '--draft',
+    );
   }
-  github('release', 'upload', tag, artifact, '--clobber');
+  github('release', 'upload', tag, `${artifact}#${title} (userscript)`, '--clobber');
   github('release', 'edit', tag, '--notes-file', 'release-notes.md', '--draft=false');
   console.log(`Published ${tag}.`);
 }

@@ -12,21 +12,30 @@ gains Speed and Quality menus. Its other controls and the account controls remai
 > already exposed by the site or your browser session. It does not add unavailable data, bypass player access checks,
 > or change playback permissions.
 
+## Download WTV Redux
+
+You’ll need your own Warhammer TV account and a **userscript manager**, a browser extension that runs scripts like this one.
+
+[Download the userscript from the latest release](https://github.com/rvanhorn/wtv-redux/releases/latest).
+
 ## How to Install
 
-1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/),
-   [Violentmonkey](https://violentmonkey.github.io/), or Greasemonkey.
-2. Download `WarhammerTV-Redux.user.js` from the [latest GitHub release](https://github.com/rvanhorn/wtv-redux/releases).
-3. Open the file in your userscript manager and confirm the installation.
-4. Open [Warhammer TV](https://warhammertv.com/). WTV Redux matches both the `www` and non-`www` site URLs.
+1. Install a userscript manager, such as [Tampermonkey](https://www.tampermonkey.net/).
+2. In Chrome or Edge, open the extension’s details and turn on **Allow User Scripts**. If that switch is missing, turn on **Developer mode** on the extensions page.
+3. Open the download in your userscript manager and confirm the installation.
+4. Open [Warhammer TV](https://warhammertv.com/) and sign in.
 
-For a local build, follow the setup steps in [Development](#development), run `pnpm run build`, and import
-`dist/WarhammerTV-Redux.user.js` into your userscript manager.
+### Where your lists stay
 
 Watchlist entries, watched marks, the last 50 videos you opened, display preferences, accent color, and the player's
 speed and quality stay in this browser. Settings > Your Lists saves a JSON backup of your watchlist, watched marks, and display preferences. When you add
 a backup, you first see what the file holds. It adds to your lists without removing anything, and it replaces your display
 preferences.
+
+### Install a local build
+
+Follow the setup steps in [Development](#development), run `pnpm run build`, and import
+`dist/WarhammerTV-Redux.user.js` into your userscript manager.
 
 ---
 
@@ -117,18 +126,8 @@ no runtime dependency on this repository or a development server.
 
 ## Releases
 
-`package.json` owns the stable release version. The build writes that version into the userscript header.
-
-1. Run `pnpm version patch --no-git-tag-version` or set the requested stable version. The `version` script refreshes
-   `src/data/catalog.json`; if the refresh fails, run `pnpm run catalog:refresh` after fixing the cause.
-2. Add one matching `## [version]` section to `CHANGELOG.md`.
-3. Run `pnpm run verify`, commit the source and release files, and push to `main`.
-
-One GitHub workflow runs `pnpm run verify` on each push to `main` and on each pull request. After a push to `main`, it
-publishes the tested `dist/WarhammerTV-Redux.user.js` when the package version increases and the matching changelog
-section exists. When the checks fail, push the fix with the same version: a version without a release tag is
-still published. The first push to a branch establishes its version baseline and does not publish a release. Force pushes
-are not supported by the release detector.
+[Preparing a release](RELEASING.md) says how to write the changelog entry, preview the GitHub page, and publish.
+The [release notes](CHANGELOG.md) list what changed in each version.
 
 ---
 
