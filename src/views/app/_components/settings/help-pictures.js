@@ -1,4 +1,5 @@
 import { icon } from '../../../../components/icons.js';
+import { doorLock } from '../../../../components/loading-screen.js';
 import { makeElement } from '../../../../utils/dom.js';
 
 const LIT_KEYS = new Set(['Esc', '/', 'Tab', 'Enter', '←', '↑', '↓', '→']);
@@ -78,6 +79,15 @@ export const FEATURE_PICTURES = {
         choice('Watched'),
       ),
     ),
+  player: (artwork) =>
+    drawing(
+      'whtv-scene whtv-scene-player',
+      artwork(1),
+      part('whtv-scene-menu', choice('Automatic'), choice('1080p', true), choice('720p')),
+      part('whtv-scene-controls', part('', icon('speed'), '1.25×'), part('', icon('settings'), '1080p')),
+    ),
+  loading: (artwork) =>
+    drawing('whtv-scene whtv-scene-doors', artwork(5), part('', doorLock('left')), part('', doorLock('right'))),
 };
 
 /** A keyboard with the keys of the shortcuts lit. */

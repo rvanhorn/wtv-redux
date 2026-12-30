@@ -29,7 +29,7 @@ const LISTS = [
   ['opened', 'Continue Watching', 'openedAt', 'video', ', from the last 50 you opened'],
 ];
 const LIST_IMAGES = 3;
-const HELP_IMAGES = 5;
+const HELP_IMAGES = 6;
 
 const countText = (count, noun) => `${count.toLocaleString()} ${noun}${count === 1 ? '' : 's'}`;
 const sectionHeading = (text) => makeElement('h4', 'whtv-settings-heading', text);
