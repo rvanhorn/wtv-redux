@@ -1,6 +1,6 @@
 # WTV Redux Changelog
 
-## [Unreleased]
+## [1.0.0]
 
 ### Added
 
@@ -47,7 +47,7 @@
 - [Userscript] On a phone, one Filters button holds the filters and the Display menu, so the videos start higher up. A filter
   that is on stays in view, and a menu opens above the bottom navigation instead of behind it.
 - [Userscript] Cards show the whole artwork. The length, Watched, and Saved stand below it, beside the series name.
-- [Userscript] The smallest text is 14 pixels instead of 12, in menus, counts, buttons, and settings.
+- [Userscript] Text in menus, counts, buttons, and settings is at least 14 pixels. Before, some of it was 10 or 11.
 - [Repo] The build and checks use pnpm 12.31.0, which fixes a critical pnpm security advisory, and current versions of
   esbuild, Lucide, Playwright, oxlint, oxfmt, and the GitHub workflow actions.
 - [Repo] Git now runs the full verification suite before each commit and stops the commit if a check or test fails.
@@ -96,7 +96,6 @@
   ignored every press.
 - [Userscript] Notifications and their Undo button work while the details or settings dialog is open, and they no longer
   cover the bottom navigation on phones and tablets.
-- [Userscript] Phones show Settings and Original Site in the top bar, and the search field has its own row.
 - [Userscript] Banner text stays readable over bright artwork, and the main button stays readable under the pointer.
 - [Userscript] The close button of the details and settings dialogs stays in view while their content scrolls.
 - [Userscript] Pages say what went wrong: a failed homepage request, a collection with missing videos, and a search without
@@ -109,8 +108,8 @@
 - [Userscript] Reduced motion stops the flicker of placeholders and the spinner, and disables the banner's Pause button.
 - [Userscript] The banner says View Episodes for a collection and shows no rotation ring for a single title.
 - [Userscript] The same import file can be chosen again after a failed import.
-- [Userscript] Small text is at least 12 pixels, card buttons no longer overlap on narrow phones, and the internal names
-  Catalog and Library no longer appear as collections.
+- [Userscript] Card buttons no longer overlap on narrow phones, and the internal names Catalog and Library no longer appear
+  as collections.
 
 ## [0.5.0]
 

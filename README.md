@@ -18,7 +18,7 @@ gains Speed and Quality menus. Its other controls and the account controls remai
    [Violentmonkey](https://violentmonkey.github.io/), or Greasemonkey.
 2. Download `WarhammerTV-Redux.user.js` from the [latest GitHub release](https://github.com/rvanhorn/wtv-redux/releases).
 3. Open the file in your userscript manager and confirm the installation.
-4. Open [Warhammer TV](https://www.warhammertv.com/). WTV Redux matches both the `www` and non-`www` site URLs.
+4. Open [Warhammer TV](https://warhammertv.com/). WTV Redux matches both the `www` and non-`www` site URLs.
 
 For a local build, follow the setup steps in [Development](#development), run `pnpm run build`, and import
 `dist/WarhammerTV-Redux.user.js` into your userscript manager.
@@ -32,17 +32,17 @@ preferences.
 
 ## Screenshots
 
-![All Videos catalog with featured content and filters](assets/readme/wtv-redux-01.webp)
+![Home page with a new release, Continue Watching, and New Releases](assets/readme/wtv-redux-01.webp)
 
-_Browse all videos, collections, filters, sorting, and display options in one catalog._
+_Home opens on the new releases and the next episode of each series you started._
 
-![Series page with featured content and episodes](assets/readme/wtv-redux-02.webp)
+![Angels of Death page with the next episode and the episode list](assets/readme/wtv-redux-02.webp)
 
-_Open a series to view its metadata, episode count, recommendations, and episodes._
+_A series offers the next episode you have not watched, then lists every episode in order._
 
 ![Video details dialog with playback and list actions](assets/readme/wtv-redux-03.webp)
 
-_Review synopsis, content guidance, topics, and watchlist actions before playback._
+_Details give the synopsis, content advice, and topics, with buttons to watch, save, or mark watched._
 
 ---
 

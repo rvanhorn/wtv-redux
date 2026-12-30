@@ -1,138 +1,138 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T15:01:59.623Z",
+  "updatedAt": "2026-12-30T05:50:25.327Z",
   "series": [
     {
       "id": "24905",
       "title": "Hammer and Bolter",
       "lastKnownVideoCount": 17,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "24988",
       "title": "Angels of Death",
       "lastKnownVideoCount": 14,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2021
     },
     {
       "id": "24992",
       "title": "Warhammer Colour Masterclass",
       "lastKnownVideoCount": 130,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2021
     },
     {
       "id": "25010",
       "title": "Loremasters",
       "lastKnownVideoCount": 165,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2021
     },
     {
       "id": "25054",
       "title": "Deep Strike",
       "lastKnownVideoCount": 25,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2022
     },
     {
       "id": "25089",
       "title": "The Exodite",
       "lastKnownVideoCount": 3,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2022
     },
     {
       "id": "25113",
       "title": "Interrogator",
       "lastKnownVideoCount": 10,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2022
     },
     {
       "id": "25161",
       "title": "Angels of Death Original Score",
       "lastKnownVideoCount": 33,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "25163",
       "title": "Interrogator Original Score",
       "lastKnownVideoCount": 15,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "25242",
       "title": "Hammer & Bolter Original Score",
       "lastKnownVideoCount": 10,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "25244",
       "title": "The Exodite Original Score",
       "lastKnownVideoCount": 13,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "25337",
       "title": "Blacktalon",
       "lastKnownVideoCount": 13,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2023
     },
     {
       "id": "25352",
       "title": "Iron Within Original Score",
       "lastKnownVideoCount": 7,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "25401",
       "title": "Pariah Nexus",
       "lastKnownVideoCount": 4,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25502",
       "title": "Broken Lance",
       "lastKnownVideoCount": 1,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25526",
       "title": "The Tithes",
       "lastKnownVideoCount": 3,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25542",
       "title": "Iron Within",
       "lastKnownVideoCount": 1,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "25647",
       "title": "Arena of Death",
       "lastKnownVideoCount": 9,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25749",
       "title": "Questing Nights",
       "lastKnownVideoCount": 9,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25751",
       "title": "Painting Desk",
       "lastKnownVideoCount": 33,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "releaseDate": "2025-06-01",
       "year": 2025
     },
@@ -140,89 +140,89 @@
       "id": "25756",
       "title": "How We Roll",
       "lastKnownVideoCount": 20,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25758",
       "title": "Scrap Demon",
       "lastKnownVideoCount": 12,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25780",
       "title": "Scribes & Scriveners",
       "lastKnownVideoCount": 20,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25791",
       "title": "Da Mekboy'z Workshop",
       "lastKnownVideoCount": 10,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25799",
       "title": "The Enemy Without: A Deathwatch Vignette",
       "lastKnownVideoCount": 1,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "25828",
       "title": "Brainboyz",
       "lastKnownVideoCount": 9,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25843",
       "title": "Trazyn's Tesseract Trials",
       "lastKnownVideoCount": 6,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25858",
       "title": "Ultimate Paint-off",
       "lastKnownVideoCount": 12,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25865",
       "title": "Armies of Renown",
       "lastKnownVideoCount": 12,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "25871",
       "title": "Warhammer+ Trailers",
       "lastKnownVideoCount": 47,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "29989",
       "title": "Kill Lupercal",
       "lastKnownVideoCount": 4,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "31273",
       "title": "Victory Pointers",
       "lastKnownVideoCount": 11,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "31276",
       "title": "Weapons & Wargear",
       "lastKnownVideoCount": 6,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
@@ -236,69 +236,69 @@
       "id": "31467",
       "title": "Tale of Four Gamers",
       "lastKnownVideoCount": 9,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "31474",
       "title": "Astartes",
       "lastKnownVideoCount": 3,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     },
     {
       "id": "31477",
       "title": "Sigmar's Toll",
       "lastKnownVideoCount": 4,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "31488",
       "title": "Tale of Four Painters",
       "lastKnownVideoCount": 3,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2025
     },
     {
       "id": "31675",
       "title": "Adepta Sororitas: Penitence",
       "lastKnownVideoCount": 4,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2026
     },
     {
       "id": "31793",
       "title": "Aeronautica Imperialis",
       "lastKnownVideoCount": 4,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2026
     },
     {
       "id": "31917",
       "title": "Adepta Sororitas: Penitence - Original Score",
       "lastKnownVideoCount": 3,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2026
     },
     {
       "id": "31925",
       "title": "Aeronautica Imperialis – Original Score",
       "lastKnownVideoCount": 3,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2026
     },
     {
       "id": "31947",
       "title": "Arkanaut",
       "lastKnownVideoCount": 3,
-      "videoCountIsExact": false,
+      "videoCountIsExact": true,
       "year": 2026
     },
     {
       "id": "31961",
       "title": "Kill Lupercal – Original Score",
       "lastKnownVideoCount": 1,
-      "videoCountIsExact": false
+      "videoCountIsExact": true
     }
   ],
   "videos": []
