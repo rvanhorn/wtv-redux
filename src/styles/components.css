@@ -144,13 +144,19 @@
   inset-inline-end: 0;
   top: calc(100% + 4px);
   width: 190px;
-  max-height: 320px;
+  /* Seven options and the heading fit. A low window leaves room for its bars and the button. */
+  max-height: min(400px, calc(100dvh - 200px));
   overflow-y: auto;
   margin: 0;
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
+}
+/* The longest order, with its icon, stays on one line. In a window under 380px the menu is narrower,
+   so that it ends inside the window from either side of its button. */
+#whtv-redux-app .whtv-choice-options {
+  width: min(220px, calc(50vw + 30px));
 }
 #whtv-redux-app :is(.whtv-sort-options, .whtv-choice-options) legend {
   float: left;
@@ -983,9 +989,21 @@
 #whtv-redux-app .whtv-settings-tabs .whtv-navbutton:focus-visible {
   outline-offset: -2px;
 }
+/* The heading and the help pages stay in place, so that nothing scrolls behind the close button. */
 #whtv-redux-app .whtv-settings-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#whtv-redux-app .whtv-settings-head {
+  padding: 24px 32px 0;
+  border-block-end: 1px solid var(--line);
+}
+#whtv-redux-app .whtv-settings-body {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 24px 32px;
+  padding: 16px 32px;
 }
 #whtv-redux-app .whtv-settings-panel h3 {
   margin-bottom: 16px;
@@ -1008,7 +1026,6 @@
 #whtv-redux-app .whtv-settings-panel .whtv-segment {
   display: flex;
   gap: 8px;
-  margin-bottom: 16px;
   padding: 0;
   background: none;
 }
