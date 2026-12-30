@@ -44,7 +44,7 @@ function doorBolt(side, y) {
  * The lock in the middle of the closed doors. Each door holds a whole one and cuts it off at its edge, so
  * the two halves turn as one while the doors are shut and part with them.
  */
-function doorLock(side) {
+export function doorLock(side) {
   const rivets = [-1, 1].flatMap((x) =>
     [-1, 1].map((y) => shape('circle', { class: 'whtv-lock-rivet', cx: x * 124, cy: y * 72, r: 8 })),
   );

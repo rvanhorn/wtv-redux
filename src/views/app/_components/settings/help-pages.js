@@ -35,6 +35,16 @@ const TIPS = [
     touchText:
       'Open Filters above the videos and set Viewing Status to Unwatched. What you marked watched leaves the page.',
   },
+  {
+    picture: 'player',
+    title: 'Set the Speed and Quality',
+    text: 'The video player has a menu for each at its lower right. The next video keeps what you chose.',
+  },
+  {
+    picture: 'loading',
+    title: 'Choose a Loading Screen',
+    text: 'It covers the wait for the player. In Settings, open Display and choose Blast Doors or Classic.',
+  },
 ];
 
 const SHORTCUTS = [
