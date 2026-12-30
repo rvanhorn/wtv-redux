@@ -20,10 +20,13 @@ if (!before || /^0+$/.test(before)) {
   const currentParts = parseVersion(version);
   const previousParts = parseVersion(previous.version);
   const changedPart = currentParts.findIndex((part, index) => part !== previousParts[index]);
-  if (changedPart === -1) {
+  // A version whose checks failed has no tag yet, so the push that fixes them releases it.
+  const isReleased = execFileSync('git', ['tag', '--list', `v${version}`], { encoding: 'utf8' }).trim() !== '';
+  if (changedPart === -1 && isReleased) {
     console.log(`Version remains ${version}; no build or release.`);
   } else {
-    if (currentParts[changedPart] < previousParts[changedPart]) throw new Error('The package version decreased.');
+    if (changedPart !== -1 && currentParts[changedPart] < previousParts[changedPart])
+      throw new Error('The package version decreased.');
     const changelog = await fs.readFile('CHANGELOG.md', 'utf8');
     const headings = [...changelog.matchAll(/^##[ \t]+\[([^\]\r\n]+)\][^\r\n]*\r?$/gm)];
     const matches = headings.filter((heading) => heading[1] === version);
