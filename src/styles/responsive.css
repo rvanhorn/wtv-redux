@@ -451,14 +451,17 @@
     flex-basis: 100%;
   }
 }
+@media (max-width: 400px) {
+  /* Filters and Sort stay beside All and Collections in the wider fonts of Linux and Windows too. */
+  #whtv-redux-app .whtv-segment button {
+    padding-inline: 8px;
+  }
+}
 @media (max-width: 360px) {
   /* Each tab is as wide as its label asks, so that none breaks. */
   #whtv-redux-app .whtv-mobilenav {
     grid-template-columns: repeat(4, auto);
     padding-inline: 4px;
-  }
-  #whtv-redux-app .whtv-segment button {
-    padding-inline: 8px;
   }
   /* Without icons, Filters and Sort still fit beside All and Collections, and the banner's buttons in one row. */
   #whtv-redux-app :is(.whtv-toolbar, .whtv-hero .whtv-actions) .whtv-button .whtv-icon {
