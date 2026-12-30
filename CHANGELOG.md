@@ -1,5 +1,15 @@
 # WTV Redux Changelog
 
+## [1.0.1] - 2026-12-29
+
+### See Every Sort Option at Once
+
+The **Sort** menu above the videos now shows all seven options when you open it. Before, **Category** was cut off at the bottom until you scrolled inside the menu.
+
+### Fixed
+
+- In **Settings**, the title and the close button stay in place while you scroll, and so do the tabs in **Help and About**. The close button no longer covers the pictures in **How To**.
+
 ## [1.0.0] - 2026-12-29
 
 ### Pick Up Each Series Where You Left Off
@@ -205,5 +215,6 @@ Warhammer TV rebuilt its site in December 2026, and this version can no longer r
 - [Userscript] The overlay does not mount on the player route.
 - [Userscript] Missing source metadata remains hidden instead of being fabricated.
 
+[1.0.1]: https://github.com/rvanhorn/wtv-redux/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/rvanhorn/wtv-redux/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/rvanhorn/wtv-redux/releases/tag/v0.5.0
