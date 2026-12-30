@@ -67,6 +67,44 @@ first plays up to half a minute in the old version, so a choice seems to do noth
 another video. The site's own buttons fill a control bar narrower than 1100 pixels, so there the two menus
 stand in a row above it.
 
+A click on a video loads the player as a new page, which takes the site a few seconds.
+`src/views/app/loading-screen.js` covers that wait. It draws the screen over the catalog at the click and hands
+the video over in the session storage (`src/storage/opening-video.js`). On the player page it draws the screen
+again as soon as there is a body, and its animations go on from the time of the click. On both pages it stands in
+a shadow root, where the site's styles do not reach it: one of them keeps every picture as narrow as its parent.
+On the player page that root is the body's own, because the site's framework (React 18) compares the page with its
+own when it starts and builds all of it anew when it finds another element in it.
+
+The server of the pictures does not let a page read them, so the catalog cannot hand the artwork over as data. The
+player page takes it from the browser's own store of pictures. The server allows a browser to keep a picture for a
+day, and sends most pictures as already days old, so Firefox holds each copy for expired from the start and asks the
+server about it on every new page. On the player page it holds that question back until the page has been read,
+because it counts the picture server as a tracker, and the screen stood without its artwork for a third of a second.
+The server keeps a picture apart under each query and sends it as new under one it has not seen. So the catalog
+fetches the artwork just after the click under a query of the half day of the click, and the player page uses that
+copy when the browser has it ready. That is one more download of a picture per video and half day. The request starts
+a moment after the click, because Firefox drops the requests of a page as a click starts to leave it.
+
+A view transition between the two pages, which keeps the catalog's last frame on screen, was tried and taken out: the
+frame stands still, and the owner saw it stay for seconds.
+
+The site's framework reloads the page when a request for one of its own scripts fails, and Firefox drops those
+requests too. A click within a second or two of the catalog's start therefore ended in a reload of the catalog, not
+in the player. While the screen covers the catalog it refuses a reload that a script asks for.
+
+In the same moment the whole page element can go out of the document, and the catalog and the screen with it: the
+window then stood white until the next page came. That happened on a click in the first second after Back had brought
+the catalog, and on Back in the first second of the player page. `src/features/page-keeper.js` watches the document
+on both pages and puts the page element back before the next frame, and the screen opens again in it. The site's own
+scripts no longer hold a page that was put back, so the screen's Back button reloads the catalog then. It also
+reloads it when the page element goes within three seconds of that button, which stops the site's requests too.
+
+A manager that fetches the userscript after the page has begun, as Violentmonkey does by default, can start it after
+the player page's first frame. That frame then shows the page without the screen.
+
+The screen leaves when the player has a picture or an error. It also leaves four seconds after a player appears
+without either, as when the browser blocks autoplay, and twelve seconds after the page starts without a player.
+
 Three caches live only as long as the page and must stay correct when their source changes:
 `src/utils/url.js` keeps each parsed link, `src/state/catalog.js` keeps the links of each video
 record, which a merge replaces, and `src/state/store.js` keeps an index per saved or watched list,

@@ -1,6 +1,7 @@
 import { actionButton, createImage, iconButton, setImage, setText } from '../../../../components/icons.js';
 import { COLLECTION_SORT_ENTRIES, sortEntries } from '../../../../components/navbar.js';
 import { readImportFile } from '../../../../features/import-export.js';
+import { LOADING_SCREENS } from '../../../../features/loading-screens.js';
 import { readStore } from '../../../../state/store.js';
 import { makeElement } from '../../../../utils/dom.js';
 import { dateText } from '../../../../utils/url.js';
@@ -8,9 +9,9 @@ import {
   accentPicker,
   checkRadio,
   layoutPicker,
-  orderSelect,
   preferenceSwitch,
   settingRow,
+  settingSelect,
   settingStack,
 } from './controls.js';
 import { HELP_PAGES } from './help-pages.js';
@@ -45,12 +46,18 @@ export function createSettingsDialog(context) {
     const accent = accentPicker();
     const layout = layoutPicker();
     const banner = preferenceSwitch('whtv-setting-hero', 'showHero');
-    const order = orderSelect('whtv-setting-sort', 'sort', sortEntries(false));
-    const collectionOrder = orderSelect('whtv-setting-collections', 'collectionSort', COLLECTION_SORT_ENTRIES);
+    const loading = settingSelect('whtv-setting-loading', { preference: 'loadingScreen' }, LOADING_SCREENS);
+    const order = settingSelect('whtv-setting-sort', { filter: 'sort' }, sortEntries(false));
+    const collectionOrder = settingSelect(
+      'whtv-setting-collections',
+      { filter: 'collectionSort' },
+      COLLECTION_SORT_ENTRIES,
+    );
     updates.push(() => {
       checkRadio(accent, state.accent);
       checkRadio(layout, state.view);
       banner.checked = state.showHero;
+      loading.select.value = state.loadingScreen;
       order.select.value = state.sort;
       collectionOrder.select.value = state.collectionSort;
     });
@@ -58,6 +65,9 @@ export function createSettingsDialog(context) {
       settingStack('whtv-setting-accent', 'Accent Color', accent),
       settingStack('whtv-setting-layout', 'Video Layout', layout),
       settingRow('Featured Banner', 'The large picture at the top of a page.', [banner], { labelFor: banner.id }),
+      settingRow('Loading Screen', 'What you see after you click a video, until its player opens.', [loading.box], {
+        labelFor: loading.select.id,
+      }),
       settingRow('Order of Videos', 'In lists of videos. A series keeps the order of its episodes.', [order.box], {
         labelFor: order.select.id,
       }),

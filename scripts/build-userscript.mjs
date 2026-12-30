@@ -15,6 +15,7 @@ const cssFiles = [
   'views.css',
   'shelves.css',
   'player-menu.css',
+  'loading-screen.css',
   'animations.css',
   'responsive.css',
 ].map((file) => path.join(root, 'src', 'styles', file));

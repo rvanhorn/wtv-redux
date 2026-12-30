@@ -938,7 +938,7 @@
 /* The settings window keeps one size, so that the menu stays in place from group to group. */
 #whtv-redux-app .whtv-dialogpanel:has(> .whtv-settings) {
   width: min(960px, 100%);
-  height: min(680px, calc(100dvh - 40px));
+  height: min(720px, calc(100dvh - 40px));
   overflow: hidden;
 }
 #whtv-redux-app .whtv-settings {

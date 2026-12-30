@@ -1,5 +1,6 @@
 #whtv-redux-app,
-.whtv-player-menus {
+.whtv-player-menus,
+.whtv-loading {
   --bg: #0c0e12;
   --surface: #13161c;
   --raised: #1c2028;
@@ -51,6 +52,7 @@
   --glass: #0b0f17cf;
   --player-bar: #2b333fb3;
   --backdrop: #04060a9e;
+  --door-joint: #000a;
 
   /* Featured banner */
   --hero-bg: #171e25;

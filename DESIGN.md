@@ -184,6 +184,13 @@ and opens its own small menu of radio inputs, as wide as its longest row. The bu
 their text and stand 16px apart. In a window narrower than 1100px the site's buttons fill the
 bar, so the two stand in a 44px row above it, in the bar's color.
 
+A click on a video covers the window at once with a loading screen, until the player has a picture. Blast
+Doors, the default, shuts two halves of the artwork over the page background, which is solid from the first frame
+in both screens: Firefox makes a see-through one flash. A lock with a keyhole and two bolts holds the
+seam: the key turns and the bolts slide back before the doors part. The name stands on a plate cut like the lock.
+Classic grows the clicked picture into the shape of the player. Both keep a Back button at the top left, on a
+corner that hides the badge the site prints on its artwork, which the window's edge would cut in two.
+
 ## Interaction
 
 - Every mode or state the user can enter is visible on screen without opening anything.
@@ -193,7 +200,7 @@ bar, so the two stand in a 44px row above it, in the bar's color.
 
 ## Motion
 
-Interface motion stays under 300ms. Reduced motion turns off the banner rotation and its ring,
+Interface motion stays under 300ms, but for the two loading screens. Reduced motion turns off the banner rotation and its ring,
 disables the Pause button with a tooltip that says why, and stops the grid fade-in and every
 repeating animation.
 
@@ -225,3 +232,6 @@ repeating animation.
 - 2026-12-29 Do: Help and About has three topics, How To, Shortcuts, and About. How To shows each tip in a picture made of the app's own parts, and Shortcuts lights the keys on a drawn keyboard. Owner's pick.
 - 2026-12-29 Do: About opens on the name and version over a wall of covers, then has one row with a button each for your data, the original site, and a report, like the rows of the other groups. Owner's pick over boxes, large sentences, and two lists.
 - 2026-12-29 Don't: a help topic that gathers fixes for problems. Each fix stands in the group it belongs to, such as missing images in Catalog and lost lists in Your Lists. Owner's request.
+- 2026-12-29 Do: a loading screen from the click on a video until its player has a picture, Blast Doors by default. Settings, Display, Loading Screen also offers Classic. Owner's pick over five other designs.
+- 2026-12-29 Do: motion for the whole wait on the loading screens, and ways in of up to 700ms. A shorter one was over before it was noticed. Owner's complaint.
+- 2026-12-29 Don't: a lock with spokes on the Blast Doors; it looked like a ship's steering wheel. Use a keyhole in a cog that the seam divides, and bolts that slide. Owner's complaint.
