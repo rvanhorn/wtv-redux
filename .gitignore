@@ -10,8 +10,10 @@ test-results/
 playwright-report/
 
 # Local configuration
+.agents/
 .claude
 .codegraph/
+.codex/
 .mcp.json
 .playwright-server.json
 .env
