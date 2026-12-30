@@ -125,8 +125,9 @@ no runtime dependency on this repository or a development server.
 3. Run `pnpm run verify`, commit the source and release files, and push to `main`.
 
 GitHub Actions publishes `dist/WarhammerTV-Redux.user.js` when the package version increases and the matching
-changelog section exists. The first push to a branch establishes its version baseline and does not publish a release.
-Force pushes are not supported by the release detector.
+changelog section exists. When the checks fail, push the fix with the same version: a version without a release tag is
+still published. The first push to a branch establishes its version baseline and does not publish a release. Force pushes
+are not supported by the release detector.
 
 ---
 
