@@ -3,6 +3,7 @@ import { createCatalogClient } from '../../api/client.js';
 import { createSeriesService } from '../../api/series.js';
 import { createShell } from '../../components/navbar.js';
 import { applyAccent } from '../../features/accent.js';
+import { keepPageElement } from '../../features/page-keeper.js';
 import { createRouter } from '../../router/router.js';
 import { createCatalogStore } from '../../state/catalog.js';
 import { readStore, resetFilters } from '../../state/store.js';
@@ -27,6 +28,7 @@ import { createSearchPage } from './_components/search-page.js';
 import { createSettingsDialog } from './_components/settings/index.js';
 import { createShelves } from './_components/shelves.js';
 import { createToast } from './_components/toast.js';
+import { createLoadingScreenView } from './loading-screen.js';
 import { createPlayerMenu } from './player-menu.js';
 import { createSourceLoader } from './source-loading.js';
 
@@ -172,6 +174,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     createSourceLoader(context),
     createActionHandlers(context),
     createPlayerMenu(context),
+    createLoadingScreenView({ styleText }),
   );
 
   context.catalog = createCatalogStore({
@@ -217,7 +220,11 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     mountApp,
     removeApp,
     startPlayerMenu: context.startPlayerMenu,
-    stopPlayerMenu: context.stopPlayerMenu,
+    // The site can lead from the player page to another without loading it, such as to its sign-in page.
+    stopPlayerMenu: () => {
+      context.stopPlayerMenu();
+      context.hideLoadingScreen();
+    },
     restoreScroll,
     beginLoading: context.beginLoading,
     queueSourceRefresh: context.queueSourceRefresh,
@@ -234,6 +241,7 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     state.showHero = store.prefs.showHero !== false;
     state.accent = store.prefs.accent;
     state.collectionSort = store.prefs.collectionSort;
+    state.loadingScreen = store.prefs.loadingScreen;
     state.routeKey = currentRouteKey();
     const routeSeriesId = seriesIdFromHref(location.href);
     state.activeSeriesId = isExcludedSeriesId(routeSeriesId) ? '' : routeSeriesId;
@@ -242,8 +250,10 @@ export function createApplication({ state = createState(), styleText = '' } = {}
     series.loadCache();
     router.install();
     context.installKeyboardShortcuts();
+    keepPageElement(context.reopenLoadingScreen);
     // The player page starts before the page has a head. Its styles come with the menus.
     if (isPlayerPage()) {
+      context.resumeLoadingScreen();
       context.startPlayerMenu();
       return;
     }

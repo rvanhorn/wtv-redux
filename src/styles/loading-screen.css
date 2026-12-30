@@ -1,0 +1,490 @@
+/*
+ * The screen between the click on a video and its player. It stands outside the app, in a shadow root that the
+ * site's styles do not reach, so it repeats the few base rules it needs. Every way in counts from the click:
+ * `--elapsed` is the time since then, which the page before this one can have used up.
+ */
+.whtv-loading,
+.whtv-loading * {
+  box-sizing: border-box;
+}
+.whtv-loading {
+  --elapsed: 0ms;
+  --art-width: max(100vw, 100vh * 16 / 9);
+  /* The site prints a badge in the top left corner of its artwork, which the window's edge cuts in two. This is
+     how far along both edges a cover has to reach to hide what is left of it. */
+  --corner: max(
+    132px,
+    var(--art-width) * 0.15 - (var(--art-width) - 100vw) / 2 - (var(--art-width) * 9 / 16 - 100vh) / 2 + 8px
+  );
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  color-scheme: dark;
+  font:
+    400 14px/1.5 ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.whtv-loading:focus {
+  outline: none;
+}
+.whtv-loading::backdrop {
+  background: transparent;
+}
+.whtv-loading [hidden] {
+  display: none;
+}
+/* Solid from the first frame: Firefox drops a screen with see-through parts for some frames, and the page behind it
+   flashes up. */
+.whtv-loading:not([data-leaving]) {
+  background: var(--bg);
+}
+.whtv-loading-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--art-width);
+  aspect-ratio: 16 / 9;
+  translate: -50% -50%;
+  object-fit: cover;
+}
+.whtv-loading-words :is(h2, p) {
+  margin: 0;
+}
+.whtv-loading-words h2 {
+  font-size: 30px;
+  font-weight: 720;
+  line-height: 1.2;
+}
+.whtv-loading-words p {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.whtv-loading-back {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--glass-line);
+  border-radius: 50%;
+  background: var(--glass);
+  color: inherit;
+  cursor: pointer;
+}
+.whtv-loading-back:hover {
+  background: var(--raised);
+}
+.whtv-loading-back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.whtv-loading-back .whtv-icon {
+  width: 24px;
+  height: 24px;
+}
+.whtv-loading :is(.whtv-loading-words, .whtv-loading-back) {
+  animation: whtv-loading-appear 0.24s calc(0.48s - var(--elapsed)) both;
+}
+.whtv-loading[data-leaving] :is(.whtv-loading-words, .whtv-loading-back, .whtv-door-light) {
+  animation: whtv-loading-vanish 0.16s both;
+}
+
+/* Blast Doors */
+.whtv-doors {
+  position: absolute;
+  inset: 0;
+  /* Keeps the blend of the light to the doors. Without it Firefox drops the screen for some frames while the
+     player page is being built behind it. */
+  isolation: isolate;
+  animation: whtv-door-hit 0.28s calc(0.42s - var(--elapsed));
+}
+.whtv-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* Each door reaches past the window, so that the hit shows nothing behind them. */
+  width: calc(50% + 16px);
+  overflow: hidden;
+  background: var(--raised);
+  animation: whtv-door-shut 0.42s cubic-bezier(0.7, 0, 1, 0.6) calc(0s - var(--elapsed)) both;
+}
+.whtv-door-left {
+  --ajar: calc(-100% + 64px);
+  --away: -100%;
+  --back: -52px;
+  left: -16px;
+}
+.whtv-door-right {
+  --ajar: calc(100% - 64px);
+  --away: 100%;
+  --back: 52px;
+  right: -16px;
+}
+.whtv-door-left :is(.whtv-loading-art, .whtv-door-lock) {
+  left: 100%;
+}
+.whtv-door-right :is(.whtv-loading-art, .whtv-door-lock) {
+  left: 0;
+}
+.whtv-door .whtv-loading-art {
+  filter: brightness(0.7) contrast(1.1);
+}
+/* Steel plates, each with a dark joint and a light edge */
+.whtv-door::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 calc(25vh - 4px),
+      var(--door-joint) calc(25vh - 4px) calc(25vh - 1px),
+      var(--veil-strong) calc(25vh - 1px) 25vh
+    ),
+    linear-gradient(90deg, var(--door-joint), transparent 20% 80%, var(--door-joint));
+}
+/* A plate in the outer corner of each door. The left one holds Back. */
+.whtv-door::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: calc(var(--corner) + 16px);
+  height: calc(var(--corner) + 16px);
+  background: linear-gradient(
+    var(--corner-side),
+    var(--surface) calc(50% - 4px),
+    var(--bg) calc(50% - 4px) 50%,
+    transparent 50%
+  );
+}
+.whtv-door-left::after {
+  --corner-side: 135deg;
+  left: 0;
+}
+.whtv-door-right::after {
+  --corner-side: 225deg;
+  right: 0;
+}
+.whtv-door-stripes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 48px;
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 24px, var(--accent-text) 24px 48px);
+}
+.whtv-door-left .whtv-door-stripes {
+  right: 0;
+  border-right: 4px solid var(--bg);
+}
+.whtv-door-right .whtv-door-stripes {
+  left: 0;
+  border-left: 4px solid var(--bg);
+}
+/* A warning light that sweeps across the closed doors */
+.whtv-door-light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--accent) 50%, transparent) 50%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  animation: whtv-door-light 1.3s linear calc(0.5s - var(--elapsed)) infinite both;
+}
+.whtv-door-lock {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: min(360px, 62vw, 45vh);
+  translate: -50% -50%;
+}
+.whtv-lock-plate {
+  fill: var(--surface);
+  stroke: var(--bg);
+  stroke-width: 8;
+}
+.whtv-lock-bolt {
+  fill: var(--muted);
+  stroke: var(--bg);
+  stroke-width: 8;
+}
+.whtv-lock-rivet {
+  fill: var(--toast-line);
+  stroke: var(--bg);
+  stroke-width: 4;
+}
+.whtv-lock-well {
+  fill: var(--bg);
+  stroke: var(--panel-line);
+  stroke-width: 4;
+}
+.whtv-lock-cog {
+  fill: var(--toast-line);
+  animation: whtv-lock-step 0.9s cubic-bezier(0.8, 0, 0.2, 1) calc(0.5s - var(--elapsed)) infinite;
+}
+/* Three arcs of 24 and three gaps of 16, out of 120 */
+.whtv-lock-charge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-dasharray: 24 16;
+  animation: whtv-spin 2.4s linear calc(0s - var(--elapsed)) infinite reverse;
+}
+.whtv-lock-core {
+  fill: var(--raised);
+  stroke: var(--panel-line);
+  stroke-width: 4;
+}
+.whtv-lock-seam {
+  stroke: var(--bg);
+  stroke-width: 8;
+}
+.whtv-lock-key {
+  fill: var(--accent);
+}
+.whtv-loading-doors .whtv-loading-words {
+  position: absolute;
+  left: 50%;
+  bottom: min(64px, 6vh);
+  min-width: min(400px, 100vw - 40px);
+  max-width: calc(100vw - 40px);
+  padding: 20px 56px;
+  translate: -50% 0;
+  background: var(--bg);
+  clip-path: var(--plate);
+  text-align: center;
+  --plate: polygon(
+    24px 0,
+    calc(100% - 24px) 0,
+    100% 24px,
+    100% calc(100% - 24px),
+    calc(100% - 24px) 100%,
+    24px 100%,
+    0 calc(100% - 24px),
+    0 24px
+  );
+}
+/* The face of the plate, with a rivet at each end, like the plate of the lock */
+.whtv-loading-doors .whtv-loading-words::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 24px 50%, var(--toast-line) 5px, var(--bg) 6px 8px, transparent 9px),
+    radial-gradient(circle at calc(100% - 24px) 50%, var(--toast-line) 5px, var(--bg) 6px 8px, transparent 9px),
+    var(--surface);
+  clip-path: var(--plate);
+}
+/* The key turns, the bolts slide back into their housings, and the doors part. */
+.whtv-loading[data-leaving] .whtv-doors {
+  animation: none;
+}
+.whtv-loading[data-leaving] .whtv-lock-key {
+  animation: whtv-lock-open 0.2s cubic-bezier(0.8, 0, 0.2, 1) both;
+}
+.whtv-loading[data-leaving] .whtv-lock-bolt {
+  animation: whtv-bolt-back 0.2s cubic-bezier(0.6, 0, 0.3, 1) 0.12s both;
+}
+.whtv-loading[data-leaving] .whtv-door {
+  animation: whtv-door-part 0.6s cubic-bezier(0.6, 0, 0.3, 1) 0.28s both;
+}
+
+/* Classic: the clicked picture grows into the shape of the player */
+/* It grows on slowly for as long as the wait lasts. */
+.whtv-loading-classic .whtv-loading-art {
+  animation:
+    whtv-loading-grow 0.7s cubic-bezier(0.5, 0, 0.3, 1) calc(0s - var(--elapsed)) backwards,
+    whtv-loading-drift 12s linear calc(0.7s - var(--elapsed)) forwards;
+}
+.whtv-loading-classic:not([style*='--growth']) .whtv-loading-art {
+  animation:
+    whtv-loading-appear 0.3s calc(0s - var(--elapsed)) both,
+    whtv-loading-drift 12s linear calc(0.3s - var(--elapsed)) forwards;
+}
+.whtv-loading-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 0 0, var(--bg) calc(var(--corner) * 0.72), transparent calc(var(--corner) * 1.5)),
+    linear-gradient(var(--glass), var(--backdrop));
+  animation: whtv-loading-appear 0.4s calc(0.4s - var(--elapsed)) both;
+}
+.whtv-loading-classic .whtv-loading-words {
+  position: absolute;
+  top: 24px;
+  left: 84px;
+  right: 24px;
+}
+.whtv-loading-ring {
+  position: absolute;
+  left: calc(50% - 64px);
+  top: calc(50% - 64px);
+  width: 128px;
+  height: 128px;
+  border: 6px solid var(--spinner-track);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation:
+    whtv-spin 1s linear calc(0s - var(--elapsed)) infinite,
+    whtv-loading-appear 0.3s calc(0.5s - var(--elapsed)) both;
+}
+.whtv-loading-bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 72px;
+  padding: 0 24px;
+  background: var(--player-bar);
+  animation: whtv-loading-rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.45s - var(--elapsed)) both;
+}
+.whtv-loading-bar i {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--spinner-track);
+}
+.whtv-loading-line {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--spinner-track);
+}
+.whtv-loading-line::before {
+  content: '';
+  display: block;
+  width: 32%;
+  height: 100%;
+  background: var(--accent);
+  animation: whtv-loading-travel 1.4s ease-in-out calc(0s - var(--elapsed)) infinite;
+}
+.whtv-loading-classic[data-leaving] {
+  animation: whtv-loading-vanish 0.35s both;
+}
+
+@keyframes whtv-loading-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes whtv-loading-vanish {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes whtv-loading-grow {
+  from {
+    transform: var(--growth);
+  }
+}
+@keyframes whtv-loading-drift {
+  to {
+    scale: 1.5;
+  }
+}
+@keyframes whtv-loading-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes whtv-loading-travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+/* The stripes stand in the window from the first frame, so that a click never shows an empty one. */
+@keyframes whtv-door-shut {
+  from {
+    transform: translateX(var(--ajar));
+  }
+}
+@keyframes whtv-door-part {
+  to {
+    transform: translateX(var(--away));
+  }
+}
+@keyframes whtv-door-hit {
+  25% {
+    transform: translate(-12px, 4px);
+  }
+  50% {
+    transform: translate(8px, -4px);
+  }
+  75% {
+    transform: translate(-4px, 0);
+  }
+}
+@keyframes whtv-door-light {
+  from {
+    transform: translateX(-80%);
+  }
+  to {
+    transform: translateX(80%);
+  }
+}
+/* One tooth further, then a rest. The cog has twelve, so it looks the same after each step. */
+@keyframes whtv-lock-step {
+  60%,
+  to {
+    transform: rotate(30deg);
+  }
+}
+@keyframes whtv-lock-open {
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes whtv-bolt-back {
+  to {
+    transform: translateX(var(--back));
+  }
+}
+
+@media (max-width: 560px) {
+  .whtv-loading-words h2 {
+    font-size: 20px;
+  }
+  .whtv-loading-words p {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whtv-loading,
+  .whtv-loading *,
+  .whtv-loading *::before {
+    animation: none !important;
+  }
+  .whtv-door-light {
+    display: none;
+  }
+}

@@ -13,6 +13,7 @@ import { COLLECTION_SORTS } from '../constants.js';
 import { makeElement } from '../utils/dom.js';
 import { actionButton } from '../components/icons.js';
 import { isAccentId } from './accent.js';
+import { isLoadingScreen } from './loading-screens.js';
 import { usePreferences } from './preferences.js';
 import { matchingStoreKey, readStore, writeStore } from '../storage/storage.js';
 
@@ -97,6 +98,7 @@ export function validateBackup(data) {
   if (typeof prefs.showHero === 'boolean') result.prefs.showHero = prefs.showHero;
   if (isAccentId(prefs.accent)) result.prefs.accent = prefs.accent;
   if (COLLECTION_SORTS.includes(prefs.collectionSort)) result.prefs.collectionSort = prefs.collectionSort;
+  if (isLoadingScreen(prefs.loadingScreen)) result.prefs.loadingScreen = prefs.loadingScreen;
   return result;
 }
 

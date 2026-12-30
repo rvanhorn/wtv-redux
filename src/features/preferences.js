@@ -2,12 +2,13 @@ import { defaultStore } from '../constants.js';
 import { readStore, writeStore } from '../storage/storage.js';
 import { applyAccent } from './accent.js';
 
-const displayPreferences = ({ sort, view, showHero, accent, collectionSort }) => ({
+const displayPreferences = ({ sort, view, showHero, accent, collectionSort, loadingScreen }) => ({
   sort,
   view,
   showHero,
   accent,
   collectionSort,
+  loadingScreen,
 });
 
 /** Show the stored display preferences in the running app. The caller renders the catalog. */

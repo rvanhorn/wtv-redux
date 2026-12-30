@@ -60,7 +60,12 @@ export function createActionHandlers(context) {
 
   function handleFilterChange(event) {
     const target = event.target;
-    if (!target.matches('select[data-filter],input[data-filter],input[data-preference]')) return;
+    if (!target.matches(':is(select, input):is([data-filter], [data-preference])')) return;
+    if (target.dataset.preference === 'loadingScreen') {
+      state.loadingScreen = target.value;
+      savePreference(state, 'loadingScreen', state.loadingScreen, context.showToast);
+      return;
+    }
     if (target.dataset.preference === 'showHero') {
       state.showHero = target.checked;
       savePreference(state, 'showHero', state.showHero, context.showToast);
@@ -311,14 +316,18 @@ export function createActionHandlers(context) {
     });
   }
 
-  /** Note which video a link opens, also in a new tab, so that Home can offer it again. */
+  /** Note which video a link opens, also in a new tab, so that Home can offer it again, and cover the wait for it. */
   function noteOpenedVideo(event) {
     // The middle button opens a new tab too. The right button opens a menu.
     if (event.button > 1) return;
     const anchor = event.target.closest('a[href]');
     if (!anchor || !state.refs.app?.contains(anchor) || new URL(anchor.href).pathname !== PLAYER_PATH) return;
     const id = stableItemId(anchor.href);
-    const item = context.knownItems().find((candidate) => candidate.id === id);
+    // A record of the homepage alone can lack the artwork, so the merged ones come first.
+    const item = [...context.allVideoItems(), ...context.knownItems()].find((candidate) => candidate.id === id);
+    // A click that opens a new tab leaves this page as it is.
+    const isOpenedHere = event.type === 'click' && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+    if (isOpenedHere) context.showLoadingScreen(anchor.href, item, anchor.querySelector('img'));
     if (!item) return;
     rememberOpened(state, item);
     state.hasOpenedVideo = true;

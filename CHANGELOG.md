@@ -14,6 +14,8 @@
   Final Cut follow in the same rows under their own heading.
 - [Userscript] The video player has a Speed and a Quality menu beside Full Screen. Quality lists the versions the player
   offers for the video and starts on Automatic. The next video keeps both choices.
+- [Userscript] A click on a video shows a loading screen at once, until the player has a picture. Before, the page stood still
+  for a few seconds. Settings offers two: Blast Doors and Classic. Back or Escape returns to the videos.
 - [Userscript] Large collections are divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones, with
   a page head that says what the collection is about.
 - [Userscript] Marking a title watched shows a notification with Undo.

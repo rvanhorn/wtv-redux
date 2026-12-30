@@ -52,6 +52,7 @@ _Review synopsis, content guidance, topics, and watchlist actions before playbac
 - One search for collections and videos, in every video, My Watchlist, Watched, or one collection.
 - Series that run from the first episode, offer the next unwatched one, and mark each episode watched in place.
 - Large collections divided into the parts Warhammer TV gives them, such as Kill Team or Skin Tones.
+- A loading screen from the click on a video until its player is ready, in two styles.
 - Speed and Quality menus in the video player, which keep your choices for the next video.
 - Grid, compact, and detailed list layouts with filters and sorting.
 - Keyboard use: `/` searches, Skip to Videos passes the navigation, and the arrow keys move between videos.
@@ -82,8 +83,9 @@ pnpm run dev
 
 The command prints a local URL for `WTV-Redux-Dev-Loader.user.js`. Open the URL in Firefox and install the loader in
 Greasemonkey or Tampermonkey. Disable the production userscript while the loader is enabled because both scripts
-match the same pages.
+match the same pages. When the loader's version changes, start the command again and open the URL once more.
 
+The tab keeps the current build, so the next page starts it at once, as with the production userscript.
 Keep the command running while you edit. A successful build reloads an open Warhammer TV tab. A failed build keeps
 the last successful bundle. The server listens only on `127.0.0.1`.
 

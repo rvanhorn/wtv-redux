@@ -11,6 +11,7 @@ import { fieldText } from '../utils/url.js';
 import { migrateStore } from '../storage/migrations.js';
 import { CURRENT_SCHEMA_VERSION } from '../storage/schema.js';
 import { DEFAULT_ACCENT_ID, isAccentId } from '../features/accent.js';
+import { isLoadingScreen } from '../features/loading-screens.js';
 import { isPlaybackSpeed, isQualityChoice } from '../features/playback.js';
 
 export function readStore() {
@@ -28,6 +29,9 @@ export function readStore() {
         collectionSort: COLLECTION_SORTS.includes(parsed.prefs?.collectionSort)
           ? parsed.prefs.collectionSort
           : defaultStore.prefs.collectionSort,
+        loadingScreen: isLoadingScreen(parsed.prefs?.loadingScreen)
+          ? parsed.prefs.loadingScreen
+          : defaultStore.prefs.loadingScreen,
         playerQuality: isQualityChoice(parsed.prefs?.playerQuality)
           ? parsed.prefs.playerQuality
           : defaultStore.prefs.playerQuality,

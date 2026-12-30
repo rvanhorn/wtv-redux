@@ -111,11 +111,14 @@ export function preferenceSwitch(id, name) {
   return input;
 }
 
-/** A native select, so that its choices open over the edge of the window and as a phone's own picker. */
-export function orderSelect(id, filter, entries) {
+/**
+ * A native select, so that its choices open over the edge of the window and as a phone's own picker.
+ * `setting` names what it changes, as the `filter` or the `preference` it holds.
+ */
+export function settingSelect(id, setting, entries) {
   const select = makeElement('select', 'whtv-button');
   select.id = id;
-  select.dataset.filter = filter;
+  Object.assign(select.dataset, setting);
   for (const [value, label] of entries) select.append(new Option(label, value));
   const box = makeElement('span', 'whtv-setting-select');
   box.append(select, icon('down'));

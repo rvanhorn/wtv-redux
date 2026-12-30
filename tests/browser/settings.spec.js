@@ -38,6 +38,7 @@ const viewerStore = {
     showHero: false,
     accent: 'crimson',
     collectionSort: 'alphabetical',
+    loadingScreen: 'classic',
     playerQuality: '1080',
     playerSpeed: 1.5,
   },
@@ -53,7 +54,14 @@ const backup = {
     ...listEntry(402, 'Painting Desk Video 3', 'savedAt', 1751000001000),
   },
   watched: listEntry(403, 'Painting Desk Video 4', 'watchedAt', 1751000002000),
-  prefs: { sort: 'alphabetical', view: 'list', showHero: true, accent: 'ultramarine', collectionSort: 'updated' },
+  prefs: {
+    sort: 'alphabetical',
+    view: 'list',
+    showHero: true,
+    accent: 'ultramarine',
+    collectionSort: 'updated',
+    loadingScreen: 'doors',
+  },
 };
 
 const storedLists = (page) =>
@@ -111,6 +119,7 @@ async function expectViewerDisplay(page) {
   await expect(page.locator('.whtv-hero')).toBeHidden();
   await expect(page.locator('.whtv-grid .whtv-card:not([hidden])').first()).not.toContainText('Brush Control');
   await expect(page.locator('.whtv-collection-label').first()).toHaveText('Example Series');
+  await expect(page.getByLabel('Loading Screen')).toHaveValue('classic');
 }
 
 async function expectBackupDisplay(page) {
@@ -119,6 +128,7 @@ async function expectBackupDisplay(page) {
   await expect(page.locator('.whtv-hero')).toBeVisible();
   await expect(page.locator('.whtv-grid .whtv-card:not([hidden])').first()).toContainText('Brush Control');
   await expect(page.locator('.whtv-collection-label').first()).toHaveText('Painting Desk');
+  await expect(page.getByLabel('Loading Screen')).toHaveValue('doors');
 }
 
 test('clears one list at a time, and Undo keeps what another tab added since', async ({ page, context }) => {
@@ -202,7 +212,7 @@ test('imports a backup only once confirmed, and Undo restores what was there', a
   await expectViewerDisplay(page);
 });
 
-test('keeps the display settings when the imported file holds none', async ({ page }) => {
+test('keeps each display setting that the imported file does not hold', async ({ page }) => {
   const settings = await openYourLists(page, viewerStore);
   const { prefs: _prefs, ...listsOnly } = backup;
 
@@ -213,6 +223,15 @@ test('keeps the display settings when the imported file holds none', async ({ pa
     .toEqual(hrefsOf({ ...viewerStore.watched, ...backup.watched }));
   expect((await storedLists(page)).prefs).toEqual(viewerStore.prefs);
   await expectViewerDisplay(page);
+
+  // A backup from before the loading screen was a setting holds the others only.
+  const { loadingScreen: _loadingScreen, ...olderPrefs } = backup.prefs;
+  await chooseFile(settings, { ...backup, prefs: olderPrefs });
+  await settings.getByRole('button', { name: 'Add to My Lists' }).click();
+  await expect
+    .poll(async () => (await storedLists(page)).prefs)
+    .toEqual({ ...viewerStore.prefs, ...olderPrefs, loadingScreen: 'classic' });
+  await expect(page.getByLabel('Loading Screen')).toHaveValue('classic');
 });
 
 test('refuses a file that lacks a list, also after a valid one was chosen', async ({ page }) => {
