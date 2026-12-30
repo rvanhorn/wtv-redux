@@ -11,6 +11,8 @@ playwright-report/
 
 # Local configuration
 .claude
+.codegraph/
+.mcp.json
 .playwright-server.json
 .env
 .env.*
