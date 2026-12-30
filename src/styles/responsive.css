@@ -389,7 +389,13 @@
     position: absolute;
     clip-path: inset(50%);
   }
-  #whtv-redux-app .whtv-settings-panel {
+  #whtv-redux-app .whtv-settings-head {
+    padding: 0 16px;
+  }
+  #whtv-redux-app .whtv-settings-head:not(:has(.whtv-segment)) {
+    border: 0;
+  }
+  #whtv-redux-app .whtv-settings-body {
     padding: 16px;
   }
   #whtv-redux-app .whtv-settings-panel .whtv-segment {

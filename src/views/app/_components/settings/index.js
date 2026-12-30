@@ -242,7 +242,7 @@ export function createSettingsDialog(context) {
       body.append(...build(artwork));
       return body;
     });
-    return [pages, ...bodies];
+    return { pages, bodies };
   }
 
   function showHelpPage(id) {
@@ -253,7 +253,7 @@ export function createSettingsDialog(context) {
     dialog.querySelectorAll('[data-action="help-page"]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.page === id));
     });
-    dialog.querySelector('#whtv-settings-help').scrollTop = 0;
+    dialog.querySelector('#whtv-settings-help .whtv-settings-body').scrollTop = 0;
   }
 
   /** Show one group and select its tab. A button inside another group can lead here, so the tab takes the focus. */
@@ -317,14 +317,20 @@ export function createSettingsDialog(context) {
     updates = [];
     const body = makeElement('div', 'whtv-settings');
     body.append(groupMenu());
-    const rows = { display: displayGroup(), lists: listsGroup(), catalog: catalogGroup(), help: helpGroup() };
+    const help = helpGroup();
+    const rows = { display: displayGroup(), lists: listsGroup(), catalog: catalogGroup(), help: help.bodies };
     GROUPS.forEach(([id, label], index) => {
       const panel = makeElement('section', 'whtv-settings-panel');
       panel.id = `whtv-settings-${id}`;
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', `whtv-settings-tab-${id}`);
       panel.hidden = index > 0;
-      panel.append(makeElement('h3', '', label), ...rows[id]);
+      const head = makeElement('div', 'whtv-settings-head');
+      head.append(makeElement('h3', '', label));
+      if (id === 'help') head.append(help.pages);
+      const content = makeElement('div', 'whtv-settings-body');
+      content.append(...rows[id]);
+      panel.append(head, content);
       body.append(panel);
     });
     updateSettings();
