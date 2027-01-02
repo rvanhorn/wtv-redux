@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T14:21:10.587Z",
+  "updatedAt": "2027-01-02T13:45:25.872Z",
   "series": [
     {
       "id": "24905",
@@ -242,7 +242,7 @@
     {
       "id": "31474",
       "title": "Astartes",
-      "lastKnownVideoCount": 3,
+      "lastKnownVideoCount": 4,
       "videoCountIsExact": true
     },
     {
@@ -299,6 +299,13 @@
       "title": "Kill Lupercal – Original Score",
       "lastKnownVideoCount": 1,
       "videoCountIsExact": true
+    },
+    {
+      "id": "32072",
+      "title": "Astartes II – Original Score",
+      "lastKnownVideoCount": 1,
+      "videoCountIsExact": true,
+      "year": 2027
     }
   ],
   "videos": []
